@@ -229,6 +229,14 @@ Only after v3-v4 keep the running fleet boring.
 
 Nothing here is queued; each entry names the trigger that files
 its story.
+- **n8n workflows** (operator request 2026-11-28; designs
+  recorded in
+  [design/n8n-workflow-ideas.md](./design/n8n-workflow-ideas.md),
+  doctrine: NO NEWS IS GOOD NEWS -- success is silent, only
+  exceptions notify): backup verification (silent-when-green)
+  first, then the feed digest with the taste-learning loop,
+  then the staged self-repair loop. Trigger: operator calls
+  one up; the first two ride the v3 keeps' completion.
 - **FxA research-pass reading list** (operator-sourced
   2026-11-27, feeds the decision-#21 gate): mozilla/fxa,
   mozilla.github.io/ecosystem-platform (the umbrella),

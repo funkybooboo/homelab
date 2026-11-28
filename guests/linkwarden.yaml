@@ -1,0 +1,42 @@
+# linkwarden.yaml -- USER-7: the read-it-later archive, restored.
+# The database is NOT fresh: 1,930 links / 106 collections / the
+# operator's account were dumped from the old CT 112's system
+# postgres 16 (dump 112, Nov-21) and restored into the shared
+# cluster (CT 101, database `linkwarden`, role-per-service) --
+# the pre-build survey note in the story covers why the
+# original "restore from PGDATA" premise was stale.
+name: linkwarden
+vmid: 219
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: pve-shared
+cores: 2
+memory: 1024
+swap: 512
+disk: 8
+ip: 192.168.1.63
+role: container_guest
+container:
+  image: ghcr.io/linkwarden/linkwarden
+  digest: "sha256:368eadbe62a439e26dfe827e055a811ddd51044273cff4657395638ccdd0f173"   # v2.17.0 amd64
+  port: 3000
+  target: 3000
+  data_dir: { owner: "1000", group: "1000" }   # the image's node user
+  volumes:
+    - "/opt/app/data:/data/data"   # archives + screenshots (empty in
+                                   # the old install; the db is the value)
+  env:
+    NEXTAUTH_URL: "https://linkwarden.tail54538d.ts.net/api/v1/auth"
+    NEXTAUTH_SECRET: "env:LINKWARDEN_NEXTAUTH_SECRET"   # the OLD secret,
+                          # carried over so sessions/links stay intact
+    DATABASE_URL: "env:LINKWARDEN_DATABASE_URL"   # shared postgres CT 101
+    MEILI_HOST: "http://192.168.1.64:7700"    # the meilisearch guest
+    MEILI_MASTER_KEY: "env:LINKWARDEN_MEILI_MASTER_KEY"
+    NEXT_PUBLIC_DISABLE_REGISTRATION: "true"   # single-user, no signups
+    NEXT_PUBLIC_CREDENTIALS_ENABLED: "true"   # the old account logs in
+                                              # with its old password
+tailnet: true
+tailnet_serve: 3000      # https://linkwarden.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)
