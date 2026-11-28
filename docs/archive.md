@@ -16,8 +16,13 @@ reference for what remains in the archive and how to pull it.
 ## How to pull
 
 ```sh
-sudo ./scripts/extract-legacy.sh --copy-from-dump <ctid>
+./scripts/extract-legacy.sh --copy-from-dump <ctid>
 ```
+
+(2026-11-28: --copy-from-dump now streams the newest vzdump
+over ssh to truenas -- no NFS mount, no root needed. The walk
+modes still need mounts. The debbie mount regression is
+recorded as a quirk; not diagnosed yet.)
 
 The script mounts the truenas backup export read-only and extracts
 the newest archive to `legacy-extraction/from-dump-<ctid>/`. Run it

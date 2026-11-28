@@ -120,6 +120,27 @@ mount_ro() { # mount_ro <what> <where>
   MOUNTED+=("$2")
 }
 
+# 2026-11-28: the debbie NFS mounts regressed (mount.nfs EPERM
+# with open exports -- cause not yet diagnosed; bare-metal debbie,
+# worked in earlier runs). --copy-from-dump no longer needs ANY
+# mount: it streams the newest vzdump over ssh (the operator's
+# key auth to truenas) and extracts locally. The walk modes still
+# mount; they are untouched.
+if [ -n "$DUMP_CTID" ]; then
+  DUMP_DIR="/mnt/volume1/pve/backups/dump"
+  DUMP_FILE=$(ssh "root@$TRUENAS" "ls -1t $DUMP_DIR/vzdump-lxc-$DUMP_CTID-*.tar.zst 2>/dev/null | head -1")
+  [ -n "$DUMP_FILE" ] || die "no vzdump found for ctid $DUMP_CTID in $DUMP_DIR"
+  DEST="$OUT/from-dump-$DUMP_CTID"
+  mkdir -p "$DEST"
+  echo "== streaming $DUMP_FILE over ssh (no mounts, no root) =="
+  ssh "root@$TRUENAS" "cat $DUMP_FILE" | tee >(
+      sha256sum > "$DEST/.sha256"
+    ) | tar -I zstd -C "$DEST" -x
+  echo "== extracted to $DEST =="
+  echo "$(cat "$DEST/.sha256")  from-dump-$DUMP_CTID" >> "$MANIFEST"
+  exit 0
+fi
+
 mount_ro "$TRUENAS:$SHARED_EXPORT" "$SHARED_MNT"
 mount_ro "$TRUENAS:$BACKUPS_EXPORT" "$BACKUPS_MNT"
 
