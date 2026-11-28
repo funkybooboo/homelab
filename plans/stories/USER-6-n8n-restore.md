@@ -16,6 +16,20 @@ FRESH START, no restore. The Nov-21 dump 106 stays in the
 archive untouched; the workflow/credential restore criteria
 below are superseded, kept for the record of what was NOT done.
 
+## Follow-on: the Assistant code sandbox (2026-11-28)
+
+Operator set up the Assistant with OpenRouter and requested the
+code sandbox. Shipped as a dedicated CT 108 (n8n-sandbox,
+thermaltake .21, local-lvm, 2c/4G) running the official
+n8n-sandbox-service 1.16.0 images (api + privileged DinD runner
++ one-shot mTLS certs), all digest-pinned. Isolation on record:
+dedicated CT, different node than n8n, LAN-only, inside the
+unprivileged LXC ring; the sysbox-on-k8s production path stays
+the k3s story's first natural tenant. Verified: runner
+registered, sandbox image pulled into the inner dockerd,
+healthz green from the n8n CT. New role n8n_sandbox; docker
+install extracted to a shared tasks file.
+
 ## Acceptance criteria (re-scoped)
 
 - [x] Manifest + role; n8n pinned (2.50.3, digest sha256:ef5931e3...)

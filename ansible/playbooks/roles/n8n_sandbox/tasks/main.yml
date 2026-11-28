@@ -1,0 +1,50 @@
+# n8n_sandbox tasks -- the n8n Assistant code sandbox stack
+# (certs + api + privileged DinD runner) in this dedicated CT.
+# The stack definition + isolation reasoning lives in the compose
+# template header. Docker itself is installed by guest_common's
+# nesting posture (features [nesting] in the manifest).
+- name: fail loud if sandbox secrets are missing (controller env
+        local/n8n-sandbox.env, sourced by make converge)
+  ansible.builtin.fail:
+    msg: "missing N8N_SANDBOX_{{ item }} in the controller environment"
+  when: lookup('ansible.builtin.env', 'N8N_SANDBOX_' ~ item) == ''
+  loop:
+    - API_KEY
+    - REG_TOKEN
+    - RUNNER_KEY
+
+- name: docker install (the shared container_guest tasks file)
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/container_guest/tasks/docker.yml"
+
+- name: compose dir present
+  ansible.builtin.file:
+    path: /opt/n8n-sandbox
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: compose file deployed
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/n8n-sandbox/docker-compose.yml
+    owner: root
+    group: root
+    mode: "0640"      # carries rendered secrets
+  notify: restart n8n sandbox compose
+
+- name: compose unit deployed
+  ansible.builtin.template:
+    src: n8n-sandbox.service.j2
+    dest: /etc/systemd/system/n8n-sandbox.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart n8n sandbox compose
+
+- name: compose unit enabled and started
+  ansible.builtin.systemd:
+    name: n8n-sandbox
+    state: started
+    enabled: true
+    daemon_reload: true

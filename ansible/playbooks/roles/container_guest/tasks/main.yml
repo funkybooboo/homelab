@@ -82,27 +82,10 @@
           This marker present = the restore RAN.
 
 # ---- docker (official repo, trixie; the ONCE pattern: docker +
-# ---- compose inside a nesting-enabled CT)
-- name: Docker apt repo (official, per-release)
-  ansible.builtin.deb822_repository:
-    name: docker
-    types: [deb]
-    uris: https://download.docker.com/linux/debian
-    suites: ["{{ ansible_facts['distribution_release'] }}"]
-    components: [stable]
-    signed_by: https://download.docker.com/linux/debian/gpg
-    state: present
-
-- name: docker installed (forced refresh -- the repo was just added)
-  ansible.builtin.apt:
-    name:
-      - docker-ce
-      - docker-ce-cli
-      - containerd.io
-      - docker-compose-plugin
-    state: present
-    update_cache: true   # no cache_valid_time: the repo above is
-                          # minutes old and the cache predates it
+# ---- compose inside a nesting-enabled CT) -- shared tasks file,
+# ---- also included by stack roles that need docker (n8n_sandbox)
+- name: docker install (shared tasks file)
+  ansible.builtin.include_tasks: docker.yml
 
 - name: app dir present
   ansible.builtin.file:

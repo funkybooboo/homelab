@@ -1,0 +1,24 @@
+# docker.yml -- shared docker install (official repo, trixie; the
+# ONCE pattern: docker + compose inside a nesting-enabled CT).
+# Included by container_guest/tasks/main.yml and by other stack
+# roles (n8n_sandbox) via its absolute path.
+- name: Docker apt repo (official, per-release)
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: [deb]
+    uris: https://download.docker.com/linux/debian
+    suites: ["{{ ansible_facts['distribution_release'] }}"]
+    components: [stable]
+    signed_by: https://download.docker.com/linux/debian/gpg
+    state: present
+
+- name: docker installed (forced refresh -- the repo was just added)
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: true   # no cache_valid_time: the repo above is
+                          # minutes old and the cache predates it

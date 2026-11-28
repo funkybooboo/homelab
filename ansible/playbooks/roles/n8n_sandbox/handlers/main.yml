@@ -1,0 +1,5 @@
+- name: restart n8n sandbox compose
+  ansible.builtin.systemd:
+    name: n8n-sandbox
+    state: restarted
+    daemon_reload: true

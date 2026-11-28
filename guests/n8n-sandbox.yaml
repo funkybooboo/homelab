@@ -1,0 +1,37 @@
+# n8n-sandbox.yaml -- the n8n Assistant code sandbox (USER-6
+# follow-on, operator request 2026-11-28). Runs the official
+# n8n-sandbox-service stack (certs + api + runner) from the
+# versioned 1.16.0 images, digest-pinned.
+#
+# ISOLATION REASONING (on record): the docs call the DinD runner
+# weak isolation and prescribe "a dedicated host or VM with
+# nothing else on it, never internet-exposed". This CT satisfies
+# the intent: dedicated (nothing else runs here), on a DIFFERENT
+# node than n8n (thermaltake, not framework), LAN-only (no
+# tailnet serve, no internet), inside an unprivileged LXC -- a
+# boundary the bare-VM deployment in the docs does not even have.
+# A sandbox escape reaches this CT, not the node, not n8n.
+#
+# The production-grade path (sysbox runners on kubernetes) is the
+# k3s story's first natural tenant when decision #22 triggers.
+name: n8n-sandbox
+vmid: 108
+state: present
+node: pve-thermaltake
+# local-lvm (not pve-shared): the DinD runner's inner docker
+# storage does sustained IO -- the soft-NFS D-stall class of risk
+# (quirks, USER-6) is not acceptable for the execution host.
+# Certs ride the sandbox-tls named volume; nothing here is
+# precious, a rebuild regenerates everything.
+template: debian-13-standard_13.6-1_amd64.tar.zst
+ostemplate: pve-shared:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst   # local-lvm cannot host vztmpl (vaultwarden pattern)
+storage: local-lvm
+cores: 2
+memory: 4096      # DinD runner headroom (docs minimum: 2 vCPU + 4 GB)
+swap: 512
+disk: 16          # inner docker images + workspace layers
+ip: 192.168.1.21  # extends the infra row (.11-.20)
+role: n8n_sandbox
+tailnet: true     # enrolled (fleet posture) but NEVER served
+mounts: []
+features: [nesting]   # docker-in-LXC + the DinD runner

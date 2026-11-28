@@ -1,0 +1,14 @@
+[Unit]
+Description=n8n sandbox compose (n8n Assistant code sandbox)
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/n8n-sandbox
+ExecStart=/usr/bin/docker compose up -d --wait
+ExecStop=/usr/bin/docker compose down
+
+[Install]
+WantedBy=multi-user.target

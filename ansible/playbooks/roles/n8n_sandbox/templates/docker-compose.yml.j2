@@ -1,0 +1,84 @@
+# Managed by make converge (n8n_sandbox role).
+#
+# The n8n Assistant code sandbox: sandbox-certs (one-shot mTLS
+# bootstrap), sandbox-api (the control plane n8n talks to; the
+# ONLY LAN-published port), sandbox-runner-1 (privileged
+# Docker-in-Docker -- the isolation trade-off is accepted and
+# contained: this CT is dedicated (nothing else in it), lives on
+# a different node than n8n, is never internet- or tailnet-facing,
+# and sits inside an unprivileged LXC boundary).
+#
+# Secrets are resolved from the controller env (local/
+# n8n-sandbox.env) with fail-loud guards -- never rendered empty.
+volumes:
+  sandbox-tls:
+
+services:
+  sandbox-certs:
+    image: n8nio/n8n-sandbox-service-api:1.16.0@sha256:90f3fdde1892de040ca1836a9ba76985054b3fc3184305340cab3994a16a0dd3
+    user: '0:0'
+    entrypoint: ['sh', '-c']
+    command:
+      - >
+        bootstrap-mtls.sh --out-dir /tls --api-san sandbox-api
+        --control-san-prefix sandbox-runner --world-readable &&
+        chown -R sandbox-api:sandbox-api /tls/api && chmod -R a+rX /tls
+    environment:
+      NUM_RUNNERS: '1'
+    volumes:
+      - sandbox-tls:/tls
+
+  sandbox-api:
+    image: n8nio/n8n-sandbox-service-api:1.16.0@sha256:90f3fdde1892de040ca1836a9ba76985054b3fc3184305340cab3994a16a0dd3
+    depends_on:
+      sandbox-certs:
+        condition: service_completed_successfully
+    environment:
+      SANDBOX_API_KEYS: "{{ lookup('ansible.builtin.env', 'N8N_SANDBOX_API_KEY') }}"
+      SANDBOX_API_RUNNER_REGISTRATION_TOKEN: "{{ lookup('ansible.builtin.env', 'N8N_SANDBOX_REG_TOKEN') }}"
+      SANDBOX_API_RUNNER_API_KEY: "{{ lookup('ansible.builtin.env', 'N8N_SANDBOX_RUNNER_KEY') }}"
+      SANDBOX_API_GRPC_TLS_CERT_FILE: /tls/api/grpc-server.crt
+      SANDBOX_API_GRPC_TLS_KEY_FILE: /tls/api/grpc-server.key
+      SANDBOX_API_GRPC_TLS_CLIENT_CA_FILE: /tls/api/ca.crt
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_CA_FILE: /tls/api/ca.crt
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_CERT_FILE: /tls/api/control-grpc-api-client.crt
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_KEY_FILE: /tls/api/control-grpc-api-client.key
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_SERVER_NAME: sandbox-runner-1
+    volumes:
+      - sandbox-tls:/tls:ro
+    ports:
+      # the one LAN-published port: n8n (framework CT 218) reaches
+      # the control plane here. Never tailnet- or internet-facing.
+      - "0.0.0.0:8080:8080"
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:8080/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  sandbox-runner-1:
+    image: n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:50c5eaaeeb7c33c349df71192559c9f439d8e6d93a0b03af35be9a236a8fabe4
+    privileged: true
+    depends_on:
+      sandbox-api:
+        condition: service_healthy
+    environment:
+      SANDBOX_RUNNER_API_KEYS: "{{ lookup('ansible.builtin.env', 'N8N_SANDBOX_RUNNER_KEY') }}"
+      SANDBOX_RUNNER_REGISTRATION_TOKEN: "{{ lookup('ansible.builtin.env', 'N8N_SANDBOX_REG_TOKEN') }}"
+      SANDBOX_RUNNER_API_GRPC_ADDR: sandbox-api:9090
+      SANDBOX_RUNNER_HTTP_BASE_URL: https://sandbox-runner-1:8080
+      SANDBOX_RUNNER_CONTROL_GRPC_LISTEN_ADDR: ':9091'
+      SANDBOX_RUNNER_CONTROL_GRPC_ADVERTISE_ADDR: sandbox-runner-1:9091
+      SANDBOX_RUNNER_ID: runner-1
+      SANDBOX_RUNNER_DOCKER_SANDBOX_IMAGE: n8nio/n8n-sandbox-service-sandbox:1.16.0@sha256:004131f0f136fe23a0c819142f996b9314d3c705a712df5f10b33fc045fd73c9
+      SANDBOX_RUNNER_REGISTRATION_GRPC_CA_FILE: /tls/runner/ca.crt
+      SANDBOX_RUNNER_REGISTRATION_GRPC_CERT_FILE: /tls/runner/grpc-client.crt
+      SANDBOX_RUNNER_REGISTRATION_GRPC_KEY_FILE: /tls/runner/grpc-client.key
+      SANDBOX_RUNNER_REGISTRATION_GRPC_SERVER_NAME: sandbox-api
+      SANDBOX_RUNNER_CONTROL_GRPC_TLS_CERT_FILE: /tls/runner/control-grpc-server.crt
+      SANDBOX_RUNNER_CONTROL_GRPC_TLS_KEY_FILE: /tls/runner/control-grpc-server.key
+      SANDBOX_RUNNER_CONTROL_GRPC_TLS_CLIENT_CA_FILE: /tls/runner/ca.crt
+    volumes:
+      - sandbox-tls:/tls:ro
+    # no published ports, ever: it runs privileged Docker-in-Docker
