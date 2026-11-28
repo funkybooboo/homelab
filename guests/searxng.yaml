@@ -20,6 +20,11 @@ container:
   digest: "sha256:d1595bd9cf464bd84e30a07f4199e2cf2cddfbb633aed966b9c8458f6df62018"
   port: 8080
   target: 8080
+  # LAN-listen (the mysql/postgres posture): the n8n Assistant
+  # (CT 218) calls the JSON API over the LAN -- serve-only guests
+  # cannot reach each other's tailnet fronts (no tun, no magicDNS
+  # resolution in-CT). Tailnet serve stays for humans.
+  listen_ip: "0.0.0.0"
   volumes:
     - "/opt/app/config/settings.yml:/etc/searxng/settings.yml"
   config_files:
