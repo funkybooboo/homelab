@@ -385,3 +385,25 @@ where the fix lives. Code comments link here instead of retelling.
   shapes get silently truncated in the app's parser: a
   "ntfy-watch" id displays as "ntfy-watc" and the API 404s on
   the full string. The watchdog is id ntfy-wtch.
+
+- **USER-6 build traps (2026-11-28)**: (1) a FRESH CT's first
+  converge can lose its ssh mid-role -- needrestart bounces sshd
+  after the package pass; the fleet playbook marks the host
+  UNREACHABLE and the role half-finishes. The cure is the scratch
+  re-converge, and the scratch playbook must replicate guests.yml's
+  manifest bridge (manifest_item from the yaml file + role params
+  app_container/app_restore + the tailnet_serve play var -- the
+  serve task's when-guard silently skips without it, leaving the
+  front dark with no error). (2) tailscale enrolled BEFORE the
+  fresh CT's hostname settled -> node name derived as
+  192-168-1-60, so serve certs keyed to the wrong name and
+  n8n.tail54538d.ts.net stayed dark; cure = tailscale set
+  --hostname n8n + re-apply the serve command (cert re-keys in
+  seconds). (3) pve-shared NFS is a SOFT mount (timeo=5 retrans=2)
+  and a fresh CT's first big apt pass stalled 40+ min with dpkg
+  in D on jbd2_log_wait_commit -- a soft-mount IO stall inside a
+  loop-mounted ext4. It cleared on its own, but soft+database
+  rootfs is a latent fleet risk; a hard-mount re-decide belongs
+  on the backlog. (4) CT raw disks live under pve-shared images/,
+  not private/ -- the debug detour cost; pvesm list names them
+  218/vm-218-disk-0.raw but the on-disk path is images/218/.

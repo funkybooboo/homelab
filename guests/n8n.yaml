@@ -1,0 +1,48 @@
+# n8n.yaml -- USER-6: workflow automation, fresh instance.
+#
+# Operator directive (2026-11-28): the old fleet's n8n held no
+# useful data -- start fresh, no restore. The story's original
+# restore criteria (workflows + encryption key from dump 106)
+# are superseded; the value now is the capability, not the data.
+#
+# n8n keeps its embedded sqlite under /home/node/.n8n (the
+# tier-0 isolation precedent: an automation tool must not depend
+# on the shared postgres guest being up -- deliberate sqlite per
+# the no-sqlite directive's carve-outs, same class as
+# vaultwarden).
+name: n8n
+vmid: 218
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: pve-shared        # rootfs migrates instantly; the sqlite
+                           # lives in /opt/app/data on this rootfs
+cores: 1
+memory: 1024
+swap: 512
+disk: 8
+ip: 192.168.1.60
+role: container_guest
+container:
+  image: n8nio/n8n
+  digest: "sha256:ef5931e3e9d65732e7587a00d864f99ab567563f1535c311e5361a69e74148d1"   # 2.50.3 amd64
+  port: 5678               # CT-local listen (tailnet serve fronts it)
+  target: 5678
+  data_dir: { owner: "1000", group: "1000" }   # n8n runs as uid 1000
+  volumes:
+    - "/opt/app/data:/home/node/.n8n"
+  env:
+    N8N_HOST: "n8n.tail54538d.ts.net"
+    N8N_PROTOCOL: "https"   # tailscale serve terminates TLS
+    N8N_PORT: "5678"
+    N8N_SECURE_COOKIE: "true"
+    WEBHOOK_URL: "https://n8n.tail54538d.ts.net/"   # webhook nodes
+                             # generate correct external URLs
+    # no phone-home (house posture)
+    N8N_DIAGNOSTICS_ENABLED: "false"
+    N8N_PERSONALIZATION_ENABLED: "false"
+    N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+tailnet: true
+tailnet_serve: 5678      # https://n8n.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)

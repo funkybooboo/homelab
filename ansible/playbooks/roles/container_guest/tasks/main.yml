@@ -168,6 +168,16 @@
   loop_control:
     label: "{{ item.key }}"
 
+- name: data dir present (manifest data_dir; owned by the
+        container's runtime uid so its bind mount is writable)
+  when: app_container.data_dir is defined
+  ansible.builtin.file:
+    path: /opt/app/data
+    state: directory
+    owner: "{{ app_container.data_dir.owner | default('root') }}"
+    group: "{{ app_container.data_dir.group | default('root') }}"
+    mode: "0755"
+
 - name: compose file deployed
   ansible.builtin.template:
     src: docker-compose.yml.j2
