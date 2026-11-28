@@ -15,7 +15,7 @@ cores: 2
 memory: 1024
 swap: 512
 disk: 8
-ip: 192.168.1.63
+ip: 192.168.1.66
 role: container_guest
 container:
   image: ghcr.io/linkwarden/linkwarden
