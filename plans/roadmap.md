@@ -103,8 +103,12 @@ is the design context for USER-5 and any story that follows it.
   inherits -- the trio's stories stay as written) 
 - The keeps (each a restore from the dump archive, see
   [docs/archive.md](../docs/archive.md)):
-  [USER-6 n8n](./stories/USER-6-n8n-restore.md),
-  [USER-7 linkwarden](./stories/USER-7-linkwarden-restore.md),
+  [USER-6 n8n](./stories/USER-6-n8n-restore.md) -- DONE
+  2026-11-28, re-scoped to a fresh instance (operator: no useful
+  data in the old one); the Assistant stack (OpenRouter + code
+  sandbox CT 108 + searxng JSON search) shipped with it,
+  [USER-7 linkwarden](./stories/USER-7-linkwarden-restore.md)
+  (NEXT -- the recorded order),
   [USER-8 omnivore](./stories/USER-8-omnivore-restore.md)
   (upstream dead; frozen-pin caveat accepted),
   [USER-9 opengist](./stories/USER-9-opengist-restore.md),

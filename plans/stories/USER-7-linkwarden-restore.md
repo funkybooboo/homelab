@@ -26,6 +26,18 @@ CT 101's instance, database-per-service, role-per-service --
 the forgejo DO-block pattern transfers (restored tables are
 postgres-owned and need the per-relkind reassignment).
 
+## Pre-build survey (2026-11-28, at USER-6 close)
+
+The acceptance criterion "Database live from the restored
+PGDATA" is STALE: the live shared postgres (CT 101) IS the
+restored old-108 cluster (marker /var/lib/postgresql/.restored-
+from-108, Nov-23 swap, fresh cluster set aside as main.fresh)
+and it carries only postgres/freshrss/forgejo -- no linkwarden
+database. The Nov-21 vzdump of old CT 112 is 2.3 GB, which
+suggests linkwarden's data lived inside CT 112 itself (embedded
+store or its own db). Story-open action: extract CT 112
+(operator's one command) and survey before writing the restore.
+
 ## Re-baseline (2026-11-28)
 
 The body above was written against the old cluster. For the
