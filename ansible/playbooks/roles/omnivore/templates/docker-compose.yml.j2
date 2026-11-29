@@ -1,0 +1,83 @@
+# omnivore docker-compose -- adapted from the upstream
+# self-hosting/docker-compose/docker-compose.yml at the pinned
+# commit ({{ omnivore_src_commit }}). Differences from upstream:
+# - images pinned by DIGEST (resolved 2026-11-29), not :latest
+# - the migrate build context points at the frozen source tree
+#   in /opt/omnivore/src (no repo clone needed)
+# - api/web ports keep the upstream host mappings (4000/3000) for
+#   LAN debugging; the served front is web :3000 (tailscale serve)
+# - content-fetch/redis/minio stay disabled exactly as upstream
+#   ships them for self-hosting (the api runs the fetch workers
+#   inline via RUN_CONTENT_FETCH_AS_WORKER)
+x-postgres:
+  &postgres-common
+  image: "ankane/pgvector@{{ omnivore_pgvector_digest }}"
+  user: postgres
+  healthcheck:
+    test: "exit 0"
+    interval: 2s
+    timeout: 12s
+    retries: 3
+
+services:
+  postgres:
+    <<: *postgres-common
+    container_name: "omnivore-postgres"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    env_file:
+      - .env
+
+  migrate:
+    build:
+      context: /opt/omnivore/src
+      dockerfile: ./packages/db/Dockerfile
+    container_name: "omnivore-migrate"
+    # setup.sh also creates a demo user (demo@omnivore.work /
+    # demo_password) -- replace/remove it after the operator
+    # claims their own account.
+    command: '/bin/sh ./packages/db/setup.sh'
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    image: "ghcr.io/omnivore-app/nsh-backend@{{ omnivore_api_digest }}"
+    container_name: "omnivore-api"
+    ports:
+      - "4000:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 0.0.0.0 8080 || exit 1"]
+      interval: 15s
+      timeout: 90s
+      retries: 6
+    environment:
+      - "RUN_QUEUE_AS_WORKER=true"
+      - "RUN_DISCOVER_AS_WORKER=true"
+      - "RUN_CONTENT_FETCH_AS_WORKER=true"
+      - "SLIM_MODE=true"
+      - "SKIP_UPLOAD_ORIGINAL=true"
+      - "NODE_OPTIONS=--max-old-space-size=2048"
+    env_file:
+      - .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: "ghcr.io/omnivore-app/sh-web@{{ omnivore_web_digest }}"
+    container_name: "omnivore-web"
+    ports:
+      - "3000:8080"
+    env_file:
+      - .env
+    environment:
+      - "NODE_OPTIONS=--max-old-space-size=1024"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

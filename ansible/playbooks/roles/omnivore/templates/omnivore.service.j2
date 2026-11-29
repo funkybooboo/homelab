@@ -1,0 +1,17 @@
+[Unit]
+Description=omnivore self-host compose (USER-8)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/omnivore
+# up -d: builds the migrate image on first run, then no-ops when
+# everything matches. The migrate one-shot re-runs on every
+# compose up (upstream behavior; its setup.sh is re-runnable).
+ExecStart=/usr/bin/docker compose -f /opt/omnivore/docker-compose.yml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -f /opt/omnivore/docker-compose.yml down
+
+[Install]
+WantedBy=multi-user.target

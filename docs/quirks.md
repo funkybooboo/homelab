@@ -499,3 +499,10 @@ where the fix lives. Code comments link here instead of retelling.
   expiry). Bearer-vs-cookie both rejected. Unresolved -- parked;
   the API was not needed for the cleanup (SQL + master key did
   everything).
+- **killing a converge mid-compose-start leaves the ExecStart
+  running**: the systemd start task only appears failed; docker
+  keeps pulling/building under the unit. A re-run's restart
+  handler then races the still-running first up (two concurrent
+  `docker compose up` on one build context -> "Directory not
+  empty" / cache-key errors). Cure: check the unit journal and let
+  the first run finish (or stop the unit) before re-converging.

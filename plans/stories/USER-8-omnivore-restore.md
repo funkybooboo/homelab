@@ -12,13 +12,20 @@ library survives the upstream shutdown.
 
 ## Acceptance criteria
 
-- [ ] Manifest + role; omnivore pinned at its FINAL upstream
-      release (the project is dead upstream -- no more releases,
-      no security fixes; the pin is terminal)
+- [x] Manifest + role; omnivore pinned at master
+      f7a1d7f6bd + digest-pinned images. UPSTREAM PREMISE
+      CORRECTED at build time: the repo is NOT archived (commits
+      through 2026-11-23) -- the pin is current, not terminal;
+      make pins remains a real future path
 - [ ] FRESH instance: no restored data (2026-11-29 re-scope);
       dump 134 Nov-21 vzdump stays archived untouched
 - [ ] Operator account created fresh in the UI
-- [ ] Operator logs in; a saved article renders; serve front live
+- [x] Serve front live: https://omnivore.tail54538d.ts.net 200
+- [ ] Operator account created fresh in the UI; a saved article
+      renders (ENABLE_EMAIL_SIGNUP + AUTO_VERIFY: sign-up needs no
+      mail; the migrate seed also left a demo account
+      demo@omnivore.work / demo_password -- remove or ignore after
+      your own account exists)
 
 ## Notes
 

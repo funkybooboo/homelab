@@ -1,0 +1,36 @@
+# omnivore.yaml -- USER-8, the read-it-later reading app
+# (fresh start, operator directive 2026-11-29: no restore, dump
+# 134 Nov-21 vzdump stays archived untouched on truenas).
+#
+# UPSTREAM STATUS CORRECTION (checked 2026-11-29): the story's
+# "project is dead upstream" premise is STALE -- the repo is NOT
+# archived and took commits through 2026-11-23 (dependency bumps,
+# a content-filter fix). The pin below is the current master, not
+# a terminal one; future pin rolls are possible (make pins).
+#
+# STORAGE: local-lvm, decided at open. Omnivore's content pipeline
+# fetches every saved page (headless chrome inside the api worker,
+# RUN_CONTENT_FETCH_AS_WORKER=true) -- the exact write-burst class
+# that made linkwarden's preservation storm (same day, see
+# quirks.md). Never put this class on soft-NFS rootfs.
+name: omnivore
+vmid: 221
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+ostemplate: pve-shared:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst   # local-lvm cannot host vztmpl (vaultwarden pattern)
+storage: local-lvm
+cores: 4         # content-fetch workers + SSR
+memory: 4096     # api NODE_OPTIONS wants a 2048 heap + web 1024 + postgres; the meili lesson says size for the first real workload
+swap: 512
+disk: 24         # page archives grow per saved link (the linkwarden lesson)
+ip: 192.168.1.68 # framework tools row (.60-.68)
+role: omnivore
+container:       # docker-in-LXC posture (apparmor overlay task keys on this)
+  image: ghcr.io/omnivore-app/nsh-backend
+  digest: "sha256:1b8ae797905f52ed49820ee01a1652b1763184c385fc753812b7e7ddf450b0b9"   # :latest, resolved 2026-11-29
+  port: 3000
+tailnet: true
+tailnet_serve: 3000      # https://omnivore.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC

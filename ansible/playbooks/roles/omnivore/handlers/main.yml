@@ -1,0 +1,7 @@
+# omnivore handlers -- the compose unit owns convergence; restart
+# re-runs `docker compose up -d` which applies config changes.
+- name: restart omnivore compose
+  ansible.builtin.systemd:
+    name: omnivore
+    state: restarted
+    daemon_reload: true

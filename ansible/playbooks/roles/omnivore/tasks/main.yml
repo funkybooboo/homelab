@@ -1,0 +1,108 @@
+# omnivore tasks -- the self-host compose adapted from the
+# upstream self-hosting/docker-compose (pinned source + images).
+# The stack: pgvector postgres + one-shot migrate (built from the
+# pinned source tarball, creates the schema) + api (with the
+# queue/discover/content-fetch workers inline, SLIM_MODE) + web.
+# Secrets come from the controller env (local/omnivore.env,
+# sourced by make converge; the scratch converge sources it too).
+- name: fail loud if omnivore secrets are missing (controller env
+        local/omnivore.env, sourced by make converge)
+  ansible.builtin.fail:
+    msg: "missing OMNIVORE_{{ item }} in the controller environment"
+  when: lookup('ansible.builtin.env', 'OMNIVORE_' ~ item) == ''
+  loop:
+    - PG_SUPERUSER_PW
+    - PG_APP_PW
+    - JWT_SECRET
+    - SSO_JWT_SECRET
+    - IMAGE_PROXY_SECRET
+    - VERIFICATION_TOKEN
+    - WATCHER_API_KEY
+
+- name: docker install (the shared container_guest tasks file)
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/container_guest/tasks/docker.yml"
+
+- name: compose dir present
+  ansible.builtin.file:
+    path: /opt/omnivore
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# The pinned source. Upstream ships the migrate step as a BUILD
+# from the repo (packages/db/Dockerfile + setup.sh), so the CT
+# carries the exact frozen tree. The tarball URL embeds the
+# commit, making the pin self-documenting; the marker file makes
+# re-converges skip the download (idempotent).
+- name: pinned source marker (skips the download on re-runs)
+  ansible.builtin.stat:
+    path: /opt/omnivore/.src-pin
+  register: _src_pin
+
+- name: pinned source tree present
+  when: not _src_pin.stat.exists
+  block:
+    - name: download the pinned source tarball
+      ansible.builtin.get_url:
+        url: "https://github.com/omnivore-app/omnivore/archive/{{ omnivore_src_commit }}.tar.gz"
+        dest: /tmp/omnivore-src.tar.gz
+        mode: "0644"
+
+    - name: unpack the source tree
+      ansible.builtin.unarchive:
+        src: /tmp/omnivore-src.tar.gz
+        dest: /tmp
+        remote_src: true
+
+    - name: move the tree into place
+      ansible.builtin.command:
+        argv:
+          - mv
+          - /tmp/omnivore-{{ omnivore_src_commit }}
+          - /opt/omnivore/src
+
+    - name: write the pin marker
+      ansible.builtin.copy:
+        dest: /opt/omnivore/.src-pin
+        content: "{{ omnivore_src_commit }}\n"
+        mode: "0644"
+
+    - name: clean the tarball
+      ansible.builtin.file:
+        path: /tmp/omnivore-src.tar.gz
+        state: absent
+
+- name: env file deployed (rendered; carries secrets)
+  ansible.builtin.template:
+    src: omnivore.env.j2
+    dest: /opt/omnivore/.env
+    owner: root
+    group: root
+    mode: "0640"
+  notify: restart omnivore compose
+
+- name: compose file deployed
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/omnivore/docker-compose.yml
+    owner: root
+    group: root
+    mode: "0640"
+  notify: restart omnivore compose
+
+- name: compose unit deployed
+  ansible.builtin.template:
+    src: omnivore.service.j2
+    dest: /etc/systemd/system/omnivore.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart omnivore compose
+
+- name: compose unit enabled and started
+  ansible.builtin.systemd:
+    name: omnivore
+    state: started
+    enabled: true
+    daemon_reload: true
