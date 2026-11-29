@@ -49,6 +49,20 @@ suggests linkwarden's data lived inside CT 112 itself (embedded
 store or its own db). Story-open action: extract CT 112
 (operator's one command) and survey before writing the restore.
 
+## Post-close re-scope (2026-11-29, operator directive)
+
+After verifying the restore (sign-in + archive live, story
+closed ba09637), the operator directed a FULL WIPE: all links,
+collections, tags, highlights, dashboard sections deleted; the
+user row + auth kept (login intact). Motivation: linkwarden is
+the go-forward read-it-later tool with a CLEAN slate, not a
+restored archive. The meili index was cleared separately (raw
+SQL bypasses the app's search sync). Nothing is lost: dump 112
+and the debbie extraction copy remain -- re-restoring is a
+re-run, not a recovery. (The operator had already bulk-deleted
+most content via the UI beforehand; SQL cleaned the residual
+407 links / 11 collections.)
+
 ## Re-baseline (2026-11-28)
 
 The body above was written against the old cluster. For the
