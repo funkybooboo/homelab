@@ -108,7 +108,9 @@ is the design context for USER-5 and any story that follows it.
   data in the old one); the Assistant stack (OpenRouter + code
   sandbox CT 108 + searxng JSON search) shipped with it,
   [USER-7 linkwarden](./stories/USER-7-linkwarden-restore.md)
-  (NEXT -- the recorded order),
+  -- CLOSED 2026-11-29 (data was in dump 112's own system
+  postgres, not the shared cluster; 1930 links restored,
+  meilisearch sidecar shipped with it),
   [USER-8 omnivore](./stories/USER-8-omnivore-restore.md)
   (upstream dead; frozen-pin caveat accepted),
   [USER-9 opengist](./stories/USER-9-opengist-restore.md),

@@ -4,13 +4,24 @@ As the operator, I want my linkwarden instance back -- the saved
 links, collections, and user accounts -- so that my read-it-later
 archive keeps growing where it left off.
 
-**Status**: planned
+**Status**: CLOSED 2026-11-29 (operator signed in with old
+            credentials; links + collections live)
 **Arc**: v3 (carved out of USER-3's build list per operator
 directive 2026-11-23)
 
 ## Acceptance criteria
 
-- [ ] Manifest + role; linkwarden pinned
+- [x] Manifest + role; linkwarden pinned (v2.17.0 digest sha256:368eadbe...)
+- [x] Database live from the REAL source (correction below): dump 112's
+      system postgres 16 -> pg_dump -> shared postgres CT 101 as database
+      `linkwarden`, role-per-service, forgejo DO-pattern ownership;
+      prisma reports NO pending migrations (restored schema compatible)
+- [x] `.env` auth secrets carried (old NEXTAUTH_SECRET reused from
+      dump 112; db creds from root/linkwarden.creds; local/linkwarden.env)
+- [x] Operator logs in with old credentials (2026-11-29); front
+      https://linkwarden.tail54538d.ts.net 200; 1930 links / 106
+      collections restored; meilisearch sidecar CT 220 (1024MB --
+      the 512MB cgroup-OOM lesson) building the full-text index
 - [ ] Database live from the restored PGDATA (old CT 108 rode
       postgres; OPS-10 restored it) -- verify the schema against
       the pinned app version before first boot
