@@ -407,3 +407,33 @@ where the fix lives. Code comments link here instead of retelling.
   on the backlog. (4) CT raw disks live under pve-shared images/,
   not private/ -- the debug detour cost; pvesm list names them
   218/vm-218-disk-0.raw but the on-disk path is images/218/.
+
+- **THE 2026-11-28 FLEET-SLOWNESS INCIDENT (root cause: truenas
+  NIC RX drops, not the databases).** Symptom: every service
+  "takes forever", searxng included; write+sync inside pve-shared
+  CTs measured 21+ SECONDS. Diagnosis chain: no CPU consumers,
+  no scrub, no vzdump, both endpoint PHYs clean at 1G -- but
+  truenas enp1s0 (Realtek RTL8125B on the in-kernel r8169
+  driver) had dropped ~303K of 316M received packets (~0.1%)
+  with a hardware ring max of only 256; framework and
+  thermaltake were both retransmitting TCP at 1+/s, spiking to
+  8.6/s under burst storms. Each drop stalls an NFS RPC; the
+  SOFT pve-shared mount (timeo=5 retrans=2) turns stalls into
+  multi-second syncs; jbd2 loop journals D-pile per CT; every
+  fsync-writing service (sqlite, apt, log writes) degrades
+  while page-cache-only writes look fine. Cure sequence that
+  worked: (1) restart the wedged CTs (loop re-attach gets a
+  fresh handle; 21s -> 145ms), (2) STOP write-burst pressure
+  (converge apt storms on two fresh CTs were the amplifier;
+  killing them let the queue drain instantly, load 71 -> 0.5).
+  GRO disabled on truenas (ethtool -K enp1s0 gro off) as
+  r8169 hygiene; effect unclear, kept off. RECURRING RISK: the
+  256-ring drops are structural under burst loads -- vzdump
+  nights and parallel converges will re-trigger it.
+  STRUCTURAL FIXES (backlog, priority raised): Intel NIC for
+  truenas (matches the open-hardware purchasing preference;
+  the i226 class is cheap), the r8125 out-of-tree driver as a
+  software-only option, and the pve-shared mount re-decide
+  (hard + sane timeouts, or move write-heavy guests to
+  local-lvm). ALSO: this retroactively explains the USER-6
+  40-min dpkg stall and the CT-creation timeouts on pve-shared.

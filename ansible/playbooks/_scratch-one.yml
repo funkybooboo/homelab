@@ -1,0 +1,22 @@
+- hosts: "{{ target | mandatory }}"
+  become: true
+  gather_facts: true
+  vars:
+    manifest_item: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../guests/' + inventory_hostname + '.yaml') | from_yaml }}"
+  tasks:
+    - name: tailnet_serve fact (set ONLY when the manifest serves; the
+            serve task's when-guard then skips cleanly for LAN-only guests)
+      when: manifest_item.tailnet_serve is defined
+      ansible.builtin.set_fact:
+        tailnet_serve: "{{ manifest_item.tailnet_serve }}"
+
+    - name: guest_common (idempotent; carries the serve front task)
+      ansible.builtin.include_role:
+        name: guest_common
+
+    - name: the manifest's role
+      ansible.builtin.include_role:
+        name: "{{ manifest_item.role }}"
+      vars:
+        app_container: "{{ manifest_item.container | default({}) }}"
+        app_restore: "{{ manifest_item.restore | default({}) }}"
