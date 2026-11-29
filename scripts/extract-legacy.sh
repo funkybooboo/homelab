@@ -84,11 +84,10 @@ trap cleanup EXIT
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 # --- preflight ---------------------------------------------------------
-
-if [ "$(id -u)" -ne 0 ]; then
-  die "needs root (mounts) -- run with sudo yourself"
-fi
-
+# Root is only needed by the walk modes (they mount NFS). The
+# --copy-from-dump mode streams over ssh and needs no root; the
+# check is deferred to after arg parsing (2026-11-29 fix: it used
+# to fire unconditionally and block the no-root path).
 command -v mount.nfs >/dev/null 2>&1 \
   || die "mount.nfs missing -- install nfs-utils (util-linux 2.41+ tries a native NFS mount path when it is absent, and the kernel rejects it: 'mount program didn't pass remote address')"
 
@@ -99,6 +98,11 @@ while [ $# -gt 0 ]; do
     *) die "unknown arg: $1" ;;
   esac
 done
+
+# walk modes mount NFS: they are the operator's sudo command.
+if [ -z "$DUMP_CTID" ] && [ "$(id -u)" -ne 0 ]; then
+  die "needs root (mounts) -- run with sudo yourself"
+fi
 
 mkdir -p "$OUT"
 MANIFEST="$OUT/manifest.txt"

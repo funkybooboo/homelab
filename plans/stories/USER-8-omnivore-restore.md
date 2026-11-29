@@ -4,7 +4,10 @@ As the operator, I want my omnivore read-it-later archive back --
 saved articles with their extracted content -- so that the reading
 library survives the upstream shutdown.
 
-**Status**: planned (operator-confirmed keep, 2026-11-23)
+**Status**: RE-SCOPED fresh start 2026-11-29 (operator
+            directive: "no need to restore omnivore, start fresh"
+            -- restore criteria superseded, dump 134 stays archived
+            untouched on truenas)
 **Arc**: v3
 
 ## Acceptance criteria
@@ -12,9 +15,9 @@ library survives the upstream shutdown.
 - [ ] Manifest + role; omnivore pinned at its FINAL upstream
       release (the project is dead upstream -- no more releases,
       no security fixes; the pin is terminal)
-- [ ] App data from the Nov-21 vzdump of old CT 134
-- [ ] Database from the restored PGDATA, schema verified against
-      the pinned version
+- [ ] FRESH instance: no restored data (2026-11-29 re-scope);
+      dump 134 Nov-21 vzdump stays archived untouched
+- [ ] Operator account created fresh in the UI
 - [ ] Operator logs in; a saved article renders; serve front live
 
 ## Notes
@@ -26,6 +29,16 @@ overlapping ground and is alive upstream; the two are being
 restored side by side per the operator's keep-everything directive
 -- retiring omnivore later is a one-line manifest change (state:
 absent) plus the dumps staying in the archive.
+
+## Build notes (2026-11-29)
+
+Storage posture decided at open: local-lvm rootfs, NOT pve-shared
+-- omnivore's content-fetch runs playwright chrome per saved page,
+the exact write-burst class that made linkwarden (a) storm the soft
+NFS and (b) get moved to local-lvm the same day. Starts at 4 cores
+/ 2GB / 24GB (the linkwarden-calibrated sizing). Image pinning:
+upstream is dead -- pin by digest whatever ghcr.io/omnivore-app
+serves as the final tag; the pin is terminal.
 
 ## Re-baseline (2026-11-28)
 
