@@ -10,8 +10,9 @@ node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: pve-shared
 cores: 1
-memory: 1024     # 512 got cgroup-OOM-killed during linkwarden's first
-                  # full index of 1930 links (exit 137, unmarked OOM)
+memory: 2048     # 512 OOM at first index; 1024 OOM-crash-looped during
+                  # the full rebuild (exit 137, unmarked OOM); 2048 holds
+                  # 3091 docs + concurrent app pushes
 swap: 512
 disk: 4
 ip: 192.168.1.67

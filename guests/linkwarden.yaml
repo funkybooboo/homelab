@@ -10,11 +10,11 @@ vmid: 219
 state: present
 node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: pve-shared
-cores: 2
-memory: 1024
+storage: local-lvm   # 2026-11-29: moved rootfs off soft-NFS -- the preservation
+cores: 4       # archiver bursts (chrome/monolith) need headroom
+memory: 2048     # 1024 was cgroup-tight with chrome in-CT
 swap: 512
-disk: 8
+disk: 24      # archives/screenshots grow per link
 ip: 192.168.1.66
 role: container_guest
 container:

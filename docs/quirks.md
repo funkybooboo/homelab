@@ -447,3 +447,55 @@ where the fix lives. Code comments link here instead of retelling.
   survive linkwarden's first full index of 1930 links; 1024MB
   settles at ~70MB resident after. Manifests: 512 was a guess,
   measure after the first real workload.
+
+- **linkwarden preservation worker = fleet-scale burst load** (the
+  2026-11-29 import storm): importing 3,091 browser bookmarks
+  queues a preservation job per link; the in-container worker
+  (worker.ts + playwright chrome + monolith) ground the pve-shared
+  rootfs hard enough to pin host load at 34-38 with a D-pile.
+  No pause/toggle exists in v2.17. Cures applied, in order:
+  (1) pct stop the CT to kill in-flight storms (import rows are
+  already committed; nothing is lost); (2) pct move-volume the
+  rootfs pve-shared -> local-lvm (4GB copied, matches the
+  n8n-sandbox precedent -- sustained-IO guests never ride soft
+  NFS); (3) the surgical queue-clear: UPDATE "Link" SET
+  "lastPreserved" = now() -- the worker sweeps links whose
+  lastPreserved is null/old, so marking everything done empties
+  the backlog instantly (reversible per-link: set null again to
+  archive on demand). Load 34 -> 6. Links, titles, and search are
+  untouched by this; only screenshots/readable copies are
+  foregone until re-triggered.
+
+- **pct exec / pct pull corrupt long lines through the pty**
+  (2026-11-29): any stdout longer than ~80 columns through
+  `pct exec` gets wrapped or truncated (an 806-char JSON line
+  survived; 5.8KB single-line base64 did not), and pct pull has
+  the same problem for long lines. Binary-safe paths instead:
+  (a) talk to the service directly over TCP (psycopg from the
+  ops box with the service credentials -- no pty anywhere), or
+  (b) fold payloads to <=76-char lines first (fold -w 76 in the
+  CT) so nothing is long enough to wrap.
+
+- **postgres COPY text-format escaping mangles JSON**: row_to_json
+  output passed through COPY gets backslashes doubled and quotes
+  left raw (`\"` = invalid JSON). The LIKE escape also bites:
+  `name like '%\%'` matches literal-PERCENT, not backslash -- use
+  position(E'\\' in name) > 0. Robust JSON out of postgres:
+  base64-wrap it (encode(convert_to(json,'UTF8'),'base64')) or
+  skip COPY entirely and use a SQL client over TCP.
+
+- **meilisearch caps estimatedTotalHits at 1000 by default**
+  (pagination.maxTotalHits): a 3,091-doc index reports
+  estimatedTotalHits=1000 on the search route forever. Ground
+  truth = GET /indexes/{uid}/stats numberOfDocuments (cached a
+  few seconds) or a direct document GET. NOTE this INVERTS the
+  earlier small-index lesson ("stats cached, trust the search
+  route") -- pick the tool by index size.
+
+- **linkwarden API access tokens are JWEs; the DB stores the
+  inner UUID**: the pasted Bearer JWE returned 401 "You must be
+  logged in" against /api/v1/links on 2026-11-29 even though the
+  token row exists (AccessToken.id 1, name "homelab", no
+  expiry). Bearer-vs-cookie both rejected. Unresolved -- parked;
+  the API was not needed for the cleanup (SQL + master key did
+  everything).
