@@ -23,6 +23,11 @@ services:
   postgres:
     <<: *postgres-common
     container_name: "omnivore-postgres"
+    # the api's request path is connection-hungry under import
+    # bursts (the 2026-11-29 pdf import hit the 100-connection
+    # default at ~21 rapid uploads); raise the server ceiling
+    # rather than throttle the app
+    command: postgres -c max_connections=400
     volumes:
       - pgdata:/var/lib/postgresql/data
     env_file:
@@ -79,5 +84,26 @@ services:
       api:
         condition: service_healthy
 
+  # Object storage for PDF uploads + exports (operator directive
+  # 2026-11-29: rustfs instead of minio -- minio's community
+  # edition was gutted when development moved to the proprietary
+  # product; rustfs is Apache-2.0, S3-compatible incl. SigV4
+  # presigned URLs). Upstream's compose ships minio commented out;
+  # this is its replacement. Console (9001) stays disabled.
+  rustfs:
+    image: "rustfs/rustfs@{{ omnivore_rustfs_digest }}"
+    container_name: "omnivore-rustfs"
+    ports:
+      - "9000:9000"
+    environment:
+      - "RUSTFS_VOLUMES=/data"
+      - "RUSTFS_ADDRESS=0.0.0.0:9000"
+      - "RUSTFS_CONSOLE_ENABLE=false"
+      - "RUSTFS_ACCESS_KEY={{ lookup('ansible.builtin.env', 'OMNIVORE_RUSTFS_ACCESS_KEY') }}"
+      - "RUSTFS_SECRET_KEY={{ lookup('ansible.builtin.env', 'OMNIVORE_RUSTFS_SECRET_KEY') }}"
+    volumes:
+      - rustfs_data:/data
+
 volumes:
   pgdata:
+  rustfs_data:

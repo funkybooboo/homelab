@@ -21,11 +21,15 @@ library survives the upstream shutdown.
       dump 134 Nov-21 vzdump stays archived untouched
 - [ ] Operator account created fresh in the UI
 - [x] Serve front live: https://omnivore.tail54538d.ts.net 200
-- [ ] Operator account created fresh in the UI; a saved article
-      renders (ENABLE_EMAIL_SIGNUP + AUTO_VERIFY: sign-up needs no
-      mail; the migrate seed also left a demo account
-      demo@omnivore.work / demo_password -- remove or ignore after
-      your own account exists)
+- [x] Operator account created fresh in the UI (nate.stott@pm.me,
+      2026-11-29; the demo seed account has been removed). PDF
+      library imported end to end: all 152 ~/Books pdfs ride the
+      rustfs-backed upload pipeline (operator directive: rustfs,
+      not minio -- minio's community edition was gutted); one
+      request/PUT per book, verified against bucket objects + a
+      ghost/dup cleanup after the first burst run (the api
+      commits the library item BEFORE the presigned PUT, so
+      failed uploads leave items -- recorded in quirks).
 
 ## Notes
 

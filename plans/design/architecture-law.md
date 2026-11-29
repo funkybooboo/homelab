@@ -1,0 +1,68 @@
+# The architecture law (decision #23, operator-confirmed 2026-11-29)
+
+One application per CT, self-contained; zero shared stateful infra
+between applications; fleet control-plane exempt; k3s is a hosting
+platform, not an isolation mechanism.
+
+## The law
+
+1. **Every application is self-contained in its CT** -- including
+   whatever containers its own upstream compose ships: its
+   database, its search engine, its object storage. The CT is the
+   isolation unit for an *application*, not a process; most
+   self-hosted apps are born multi-container and stay whole.
+2. **Apps may call other apps' public APIs** over the LAN; apps may
+   never share a *stateful backing service*. n8n calling searxng's
+   JSON API is an integration (like calling any external API);
+   two apps reading one database or one search index is the
+   violation. The boundary is shared STATE, not network calls.
+3. **Fleet control-plane is exempt, by definition**: ntfy
+   (alerting), prometheus/loki/grafana (observation), cronmaster
+   (scheduling), the tailnet layer, backup verification. These
+   exist to watch the things that die -- they cannot live inside
+   what they watch. An app that bundles its own alerting dies
+   silently with the app.
+4. **k3s is a hosting platform for self-made software and
+   helm-shaped apps (FXA), never an isolation mechanism.** CTs
+   already deliver isolation (proven twice on 2026-11-29:
+   linkwarden's preservation storm and omnivore's connection
+   exhaustion each stayed inside their own CT). The k3s trigger is
+   unchanged: the first self-made-software story or the FXA gate.
+   If that arc never happens, k3s never needs to happen.
+5. **New apps follow the law at build time.** Existing violations
+   are grandfathered and retired one application at a time, lowest
+   risk first, crown jewels last -- never a big-bang retrofit.
+
+## Why (the evidence, from this fleet's own incidents)
+
+- 2026-11-29, linkwarden: the preservation worker storm (load
+  38) degraded the whole pve-shared tier -- a shared-storage
+  failure mode; the cure moved the app's whole rootfs to
+  local-lvm, i.e. toward self-containment.
+- 2026-11-29, omnivore: a pdf-import burst exhausted the app's
+  postgres connections. Because the database was bundled in the
+  app's CT, linkwarden/forgejo/freshrss never felt it. The
+  shared cluster would have taken all four apps down together.
+- The single-operator scale argument: ~25 services, 3 nodes, one
+  person. The problems k8s solves (multi-team coordination,
+  hundred-workload scheduling) do not exist here; the problems it
+  creates (a second convergence doctrine, control-plane upkeep,
+  etcd backups, CNI debugging surface) do.
+
+## Compliance audit (2026-11-29) and the retirement schedule
+
+| Guest | Verdict | Action |
+|---|---|---|
+| omnivore CT 221 (bundled pgvector postgres + rustfs) | COMPLIANT | first citizen of the law |
+| n8n CT 218 (sqlite), n8n-sandbox CT 108 | COMPLIANT | -- |
+| searxng CT 212 | COMPLIANT | user-facing application; n8n consumes its public API (rule 2) |
+| meilisearch CT 220 | VIOLATION (phase 1) | folds into linkwarden's CT -- it is linkwarden's private engine, no other consumer, no user front |
+| freshrss (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
+| linkwarden (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
+| forgejo (db in shared postgres CT 101) | VIOLATION (phase 3 -- crown jewel) | own bundled postgres; one maintenance window, backup-first |
+| syncstorage (mysql CT 107, the operator's live browser data) | VIOLATION (phase 3 -- crown jewel) | own bundled mysql; one maintenance window, backup-first |
+| ntfy, prometheus/loki, grafana, cronmaster | EXEMPT | fleet control-plane (rule 3) |
+
+Phase 1 may proceed at the next maintenance window (linkwarden
+restart required). Phases 2-3 are one app per window, each gated
+on a verified vzdump taken AFTER the migration.

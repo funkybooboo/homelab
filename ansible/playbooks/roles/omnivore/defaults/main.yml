@@ -7,3 +7,4 @@ omnivore_src_commit: "f7a1d7f6bdf897c78b8a525257c51c0447669e33"
 omnivore_pgvector_digest: "sha256:d3a9d8ac27bb7e05e333ef25b634d2625adaa85336ab729954b9e94859bf6fa7"
 omnivore_api_digest: "sha256:1b8ae797905f52ed49820ee01a1652b1763184c385fc753812b7e7ddf450b0b9"
 omnivore_web_digest: "sha256:43180fe19b409d4cbdb682fe4baf0cc190bbdfc3ffd110bd56fae8b7e69067ef"
+omnivore_rustfs_digest: "sha256:a5d5067b6461a2b027df02984cd939947b154ad58ca3e05d5f141193c81a53de"   # 1.0.7-glibc

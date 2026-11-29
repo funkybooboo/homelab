@@ -312,6 +312,22 @@ cross-service dashboards.
    choice per-app stays honest (compose-in-CT for simple things
    remains the default; k8s is for what outgrows it).
 
+- **Decision #23 (2026-11-29): the architecture law -- zero shared
+  stateful infra between applications.** One application per CT,
+  self-contained (its own database, search, storage, however many
+  containers its upstream compose ships). Apps may call other
+  apps' public APIs (integrations, not sharing); apps may never
+  share a stateful backing service. Fleet control-plane (ntfy,
+  monitoring, cronmaster, tailnet) is exempt by definition.
+  k3s is amended: it is a HOSTING PLATFORM for self-made software
+  and helm-shaped apps (fxa), never an isolation mechanism --
+  CTs already isolate, proven twice on 2026-11-29. If the
+  self-made arc never happens, k3s never needs to happen.
+  Existing violations grandfathered and retired one app at a time
+  (meili -> freshrss/linkwarden -> forgejo -> syncstorage); the
+  full law, evidence, and schedule:
+  [design/architecture-law.md](./design/architecture-law.md).
+
 - Research traps (oxlorg version pinning, OPNsense ACPI hang, HA-only
   balancing, Telmate dead) live in
   [design/greenfield-rebuild.md](./design/greenfield-rebuild.md) -- they

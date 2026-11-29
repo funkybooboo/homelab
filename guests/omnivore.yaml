@@ -38,5 +38,9 @@ tailnet_serve_paths:
   - { path: /api/client/auth, port: 3000, to: /api/client/auth }
   - { path: /api/save, port: 3000, to: /api/save }
   - { path: /api, port: 4000, to: /api }
+  # the S3 bucket rides the same front: presigned upload URLs +
+  # public reads land on /omnivore (the bucket name as path
+  # prefix, matching how S3StorageClient builds them)
+  - { path: /omnivore, port: 9000, to: /omnivore }
 mounts: []
 features: [nesting]   # docker-in-LXC

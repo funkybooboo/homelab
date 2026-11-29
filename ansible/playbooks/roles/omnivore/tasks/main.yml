@@ -18,6 +18,8 @@
     - IMAGE_PROXY_SECRET
     - VERIFICATION_TOKEN
     - WATCHER_API_KEY
+    - RUSTFS_ACCESS_KEY
+    - RUSTFS_SECRET_KEY
 
 - name: docker install (the shared container_guest tasks file)
   ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/container_guest/tasks/docker.yml"
