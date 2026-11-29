@@ -31,7 +31,7 @@ container:
     NEXTAUTH_SECRET: "env:LINKWARDEN_NEXTAUTH_SECRET"   # the OLD secret,
                           # carried over so sessions/links stay intact
     DATABASE_URL: "env:LINKWARDEN_DATABASE_URL"   # shared postgres CT 101
-    MEILI_HOST: "http://192.168.1.64:7700"    # the meilisearch guest
+    MEILI_HOST: "http://192.168.1.67:7700"    # the meilisearch guest
     MEILI_MASTER_KEY: "env:LINKWARDEN_MEILI_MASTER_KEY"
     NEXT_PUBLIC_DISABLE_REGISTRATION: "true"   # single-user, no signups
     NEXT_PUBLIC_CREDENTIALS_ENABLED: "true"   # the old account logs in
