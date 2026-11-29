@@ -32,5 +32,11 @@ container:       # docker-in-LXC posture (apparmor overlay task keys on this)
   port: 3000
 tailnet: true
 tailnet_serve: 3000      # https://omnivore.tail54538d.ts.net
+# one public domain, upstream nginx.conf layout: /api -> backend
+# (:4000) with two web-owned overrides; everything else -> web
+tailnet_serve_paths:
+  - { path: /api/client/auth, port: 3000 }
+  - { path: /api/save, port: 3000 }
+  - { path: /api, port: 4000 }
 mounts: []
 features: [nesting]   # docker-in-LXC

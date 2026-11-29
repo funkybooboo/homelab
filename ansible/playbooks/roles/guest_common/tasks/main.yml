@@ -267,3 +267,24 @@
       - --https=443
       - http://localhost:{{ tailnet_serve }}
   changed_when: false   # serve state is tailscaled's, not ansible's
+
+# Path mounts for guests whose upstream shape is one public domain
+# routing different paths to different services (omnivore: /api ->
+# backend, with /api/client/auth and /api/save overriding back to
+# web -- upstream's own nginx.conf layout). Mounts accumulate in
+# tailscaled's serve config; longest-prefix wins; each rule is
+# its own idempotent re-apply.
+- name: https serve path mounts (manifest tailnet_serve_paths)
+  when: tailnet_serve_paths is defined
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/tailscale
+      - serve
+      - --bg
+      - --https=443
+      - --set-path={{ item.path }}
+      - "http://localhost:{{ item.port }}"
+  loop: "{{ tailnet_serve_paths }}"
+  loop_control:
+    label: "{{ item.path }} -> :{{ item.port }}"
+  changed_when: false   # serve state is tailscaled's, not ansible's
