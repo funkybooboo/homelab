@@ -42,6 +42,13 @@ container:
     N8N_DIAGNOSTICS_ENABLED: "false"
     N8N_PERSONALIZATION_ENABLED: "false"
     N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+    # instance-level MCP server (Settings > Instance-level MCP, the
+    # declarative path): lets pi-agent on debbie build/edit/run
+    # workflows directly via the MCP endpoint /mcp-server/http with
+    # a Bearer personal-access token. Workflows are exposed
+    # individually -- blanket exposure is impossible by design.
+    N8N_MCP_MANAGED_BY_ENV: "true"
+    N8N_MCP_ACCESS_ENABLED: "true"
 tailnet: true
 tailnet_serve: 5678      # https://n8n.tail54538d.ts.net
 mounts: []
