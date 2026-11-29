@@ -87,3 +87,72 @@ Every workflow below is built exception-first.
 - Exception-first means: every workflow ends with a gate --
   "is there anything worth the operator's attention?" -- and
   exits silently when the answer is no.
+
+## THE DIVIDING LINE (operator doctrine question, 2026-11-28)
+
+"All you need is bash" and n8n are not competitors -- they are
+different tiers. The rule of thumb:
+
+**If it ends when the script ends, it is bash. If it WAITS for
+something -- a click, a model, a webhook, a human -- it is n8n.**
+
+### Belongs to bash + cronmaster
+
+- Deterministic run-to-completion jobs: backups, dumps,
+  rsyncs, vault syncs, repo migration. Exit codes are the
+  contract; no judgment in the loop. (mysqldump timer,
+  protonpass job, vzdump hook -- all already right.)
+- The WATCHDOG tier -- the layer that reports when everything
+  else is broken must not itself depend on the watched
+  platform. ntfy-wtch watching n8n makes sense; n8n watching
+  n8n does not. The 2026-11-28 incident proved this:
+  cronmaster kept working while the pve-shared tier stalled.
+- Terminal-pipeline logic: find / grep / stat / curl / diff.
+  Writing that as a node graph is more work and less
+  transparent than 20 lines of sh.
+- Anything where the job must run even when the app tier is
+  down. cronmaster is a bare-run CT: no database, no
+  containers in the critical path, one moving part.
+
+### Belongs to n8n
+
+- A MODEL in the loop: scoring, summarizing, diagnosing.
+  Hand-writing LLM JSON plumbing in bash is misery and
+  fragile; n8n's AI nodes make it first-class.
+- HUMAN-IN-THE-LOOP: a webhook that waits for a click
+  ("approve fix", "more like this") with state carried across
+  the pause. In bash that means building a web server in sh.
+- Rich HTTP integrations: Discord, pagination, retries with
+  backoff, credentialed APIs, JSON transforms.
+- Flows the operator iterates on by eye: open the execution,
+  see the data at every step, tweak, re-run. That loop is how
+  the Assistant session worked; printf-debugging is its bash
+  counterpart.
+
+### The split case (workflow 3, the repair loop)
+
+The repair loop should be BOTH, divided exactly along the
+operator-is-the-sudo-boundary doctrine: cronmaster DETECTS
+(the ntfy-wtch bash job) and EXECUTES the allow-listed repair
+scripts (mutation authority stays in the bash/repo tier);
+n8n DIAGNOSES (the model reads the logs, ranks causes) and
+MEDIATES the approval click. n8n proposes, cronmaster
+disposes.
+
+### Honest cost note
+
+n8n adds a CT, a database, an update surface, and -- the
+incident proved -- coupling to the pve-shared stall: it is a
+CONSUMER of the healthy tier, not part of it. Bash adds none
+of that; its ceiling is that nothing in it can wait, think,
+or click.
+
+### Workflow 1 in this light
+
+The backup-verify workflow being built right now is honestly
+bash-SHAPED (find files, compare mtimes, curl midclt, POST on
+failure -- 30 lines of sh). Building it in n8n is a legitimate
+choice anyway: training wheels for the Assistant, and the
+execution view is genuinely nicer than a log file. But if it
+were only about the task, bash wins on simplicity. Know which
+kind each idea is before choosing.
