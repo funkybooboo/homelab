@@ -506,3 +506,15 @@ where the fix lives. Code comments link here instead of retelling.
   `docker compose up` on one build context -> "Directory not
   empty" / cache-key errors). Cure: check the unit journal and let
   the first run finish (or stop the unit) before re-converging.
+- **tailscale serve path mounts STRIP the mount prefix** (2026-11-29,
+  the omnivore signup bug): a mount at /api proxies to the target
+  WITHOUT the /api prefix -- backends that route by full path
+  (express routers under /api/auth, Next.js pages/api) never match
+  and fall through to whatever catch-all answers (omnivore's apollo
+  is mounted at /, so GraphQL kept working and MASKED the bug until
+  a path-sensitive form POST fell into apollo's CSRF check and
+  returned {"errors":[{}]}). Fix: give the target URL its own path
+  (`--set-path /api http://localhost:4000/api`) -- the guest_common
+  serve task takes a per-mount `to:` for exactly this. Diagnostic
+  tell: a route works DIRECT against the backend but fails through
+  the front = prefix stripped.

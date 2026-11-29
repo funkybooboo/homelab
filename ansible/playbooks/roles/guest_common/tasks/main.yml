@@ -283,7 +283,13 @@
       - --bg
       - --https=443
       - --set-path={{ item.path }}
-      - "http://localhost:{{ item.port }}"
+      # tailscale serve STRIPS the mount prefix from the proxied
+      # path; backends that route by full path (express routers,
+      # Next.js pages/api) need the prefix re-appended via the
+      # target URL's own path (`to:`). Path-insensitive catch-alls
+      # (apollo mounted at /) work either way -- which HIDES the
+      # bug until a path-sensitive route 404s into them.
+      - "http://localhost:{{ item.port }}{{ item.to | default('') }}"
   loop: "{{ tailnet_serve_paths }}"
   loop_control:
     label: "{{ item.path }} -> :{{ item.port }}"

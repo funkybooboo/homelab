@@ -35,8 +35,8 @@ tailnet_serve: 3000      # https://omnivore.tail54538d.ts.net
 # one public domain, upstream nginx.conf layout: /api -> backend
 # (:4000) with two web-owned overrides; everything else -> web
 tailnet_serve_paths:
-  - { path: /api/client/auth, port: 3000 }
-  - { path: /api/save, port: 3000 }
-  - { path: /api, port: 4000 }
+  - { path: /api/client/auth, port: 3000, to: /api/client/auth }
+  - { path: /api/save, port: 3000, to: /api/save }
+  - { path: /api, port: 4000, to: /api }
 mounts: []
 features: [nesting]   # docker-in-LXC
