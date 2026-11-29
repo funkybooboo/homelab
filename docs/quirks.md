@@ -437,3 +437,13 @@ where the fix lives. Code comments link here instead of retelling.
   (hard + sane timeouts, or move write-heavy guests to
   local-lvm). ALSO: this retroactively explains the USER-6
   40-min dpkg stall and the CT-creation timeouts on pve-shared.
+
+- **exit 137 in a memory-limited LXC = UNMARKED cgroup OOM** (the
+  USER-7 meilisearch lesson): docker reports OOMKilled=false and
+  no journal OOM line, but the PVE cgroup limit kills the process
+  with SIGKILL anyway. Symptom: container restart-loop every
+  ~15-30s right after its consumer connects. Diagnostic: the
+  137 + a workload spike window. meilisearch at 512MB could not
+  survive linkwarden's first full index of 1930 links; 1024MB
+  settles at ~70MB resident after. Manifests: 512 was a guess,
+  measure after the first real workload.
