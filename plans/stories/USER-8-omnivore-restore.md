@@ -40,6 +40,23 @@ restored side by side per the operator's keep-everything directive
 -- retiring omnivore later is a one-line manifest change (state:
 absent) plus the dumps staying in the archive.
 
+## Follow-up fix (2026-11-30): /home 404
+
+The operator reported /home (and any library URL) 404ing after the
+wasm-fix image landed. Root cause: the stock packages/web
+Dockerfile BLANKS next.config.js at build time (`RUN echo
+"module.exports = {}"`), and the role's type-debt override kept
+blanking it too -- but omnivore's routes are REWRITES (/home,
+/library, /search... -> /l/[section]) that live in next.config.js.
+Upstream ships the answer ready-made: next.config.self.js (the
+self-host config: those rewrites + ignoreBuildErrors). The role
+now swaps the blanking line for `RUN cp next.config.self.js
+next.config.js` and the image was rebuilt -- /home, /library,
+/home?q= search all 200 again. Note upstream's own sh-web image
+is built from Dockerfile-self and never had this bug; only our
+self-build did. (CT disk also hit full during the rebuild --
+docker builder prune freed it.)
+
 ## Close note (2026-11-30): the pdf.js image fix
 
 The operator reported images missing from uploaded pdfs. Root

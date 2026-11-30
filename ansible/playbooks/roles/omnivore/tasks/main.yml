@@ -107,15 +107,21 @@
     replace: "cMapUrl: window.location.origin + '/pdfjs-dist/cmaps/',\n      wasmUrl: window.location.origin + '/pdfjs-dist/wasm/',"
   notify: rebuild omnivore web image
 
-- name: web build tolerates upstream's type debt (their tree does
-        not typecheck under next 16; the shipped image was built
-        the same way -- checks off)
+- name: web build uses upstream's SELF-HOST next config
+  # next.config.self.js is upstream's self-hosting config: it
+  # carries the rewrites the app's routes depend on (/home, /library,
+  # /search... all rewrite to /l/[section]) AND ignoreBuildErrors
+  # (the type debt). The stock Dockerfile blanks next.config.js
+  # instead -- building with it 404s the whole library surface
+  # (found 2026-11-30: /home 404 while /article 200). Idempotent:
+  # the replacement does not match the regexp, so re-runs no-op.
+  # eslint needs nothing here: next 16 dropped build-time linting.
   ansible.builtin.replace:
     path: /opt/omnivore/src/packages/web/Dockerfile
-    # matches the pristine echo line OR any previously-mangled
-    # rewrite attempt; always rewrites to the canonical printf form
+    # matches the pristine blanking line OR the 2026-11-29 printf
+    # override (which wiped the rewrites); both become the cp
     regexp: 'RUN (echo|printf).*next\.config\.js'
-    replace: 'RUN printf ''module.exports = { typescript: { ignoreBuildErrors: true }, eslint: { ignoreDuringBuilds: true } }\n'' > ./packages/web/next.config.js'
+    replace: 'RUN cp ./packages/web/next.config.self.js ./packages/web/next.config.js'
   notify: rebuild omnivore web image
 
 - name: web build heap tempered for the CT (8192 -> 3072)
