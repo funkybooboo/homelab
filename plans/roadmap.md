@@ -29,8 +29,9 @@ Two tracks run in parallel from here:
 
 One line each; detail lives where the item points.
 
-- **New NAS purchase** (operator, 2026-11-30: the current NAS
-  cannot take an internal NIC swap) -- gates OPS-32 phase 0.
+- **NAS decision** ([design/nas-replacement.md](./design/nas-replacement.md)):
+  free mitigation + two vzdump nights of counters -> keep at $0
+  or a used F2-424/F4-424 (~$260-360) -- gates OPS-32 phase 0.
 - **Key rotation** (operator, into Proton Pass): n8n public-api
   key, MCP token, B2 key, omnivore API key, the cronmaster GitHub
   token.

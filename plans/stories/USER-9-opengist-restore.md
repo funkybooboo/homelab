@@ -3,8 +3,9 @@
 As the operator, I want my opengist instance back on-cluster -- the
 snippet/gist tool for sharing code with the household.
 
-**Status**: doing (FRESH START per operator directive 2026-11-30:
-the old CT 113 archive held nothing important; no restore)
+**Status**: DONE 2026-11-30 (operator verified: gists work;
+FRESH START, no restore; signups STAY OPEN per operator --
+household accounts welcome)
 **Arc**: v3
 
 ## As built (2026-11-30)
@@ -26,7 +27,8 @@ the old CT 113 archive held nothing important; no restore)
 
 - [x] Manifest + container_guest role; opengist pinned
 - [x] Fresh start (no restore; operator directive 2026-11-30)
-- [ ] Operator registers at /-/register (the first account),
-      creates a gist, it renders; then signups get disabled
-      (OG_SIGNUP_DISABLED=true, one converge)
+- [x] Operator registered (the admin account) and created a
+      gist, verified live
+- [x] Signups stay OPEN (operator choice 2026-11-30; the front
+      is tailnet-only, so exposure is the household's)
 - [x] Serve front live

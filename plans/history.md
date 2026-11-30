@@ -588,3 +588,19 @@ Two scanner findings on the public repo, both closed same-day:
   (the app's own convention). Remaining for close: operator
   registers (first account = admin), creates a gist, then
   OG_SIGNUP_DISABLED=true converge.
+
+- USER-9 CLOSED: the operator registered and verified gists work;
+  signups STAY OPEN per operator choice (the front is
+  tailnet-only). CT 222 stays as built.
+
+- NAS research recorded
+  ([design/nas-replacement.md](./design/nas-replacement.md),
+  operator-supplied 2026-11-30): the F2-425 base has NO M.2/PCIe
+  (no internal NIC or boot disk possible; USB boot is
+  structural). P0 for OPS-32 becomes a measured decision: free
+  mitigation (ring 4096 + backlog sysctls + vzdump
+  max-workers/bwlimit), two vzdump nights of counter readings,
+  then keep at $0 or a used TerraMaster F2-424/F4-424
+  (~$260-360; M.2 NVMe boot + M.2 i226 adapter, B+M key).
+  Baseline counters captured 2026-11-30 (idle: ring 256, all
+  zero, link already 1Gbps).
