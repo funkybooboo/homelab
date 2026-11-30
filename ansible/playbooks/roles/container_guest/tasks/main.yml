@@ -32,6 +32,19 @@
     name: rsync
     state: present
 
+- name: restore destination parent present (the synchronize
+        receiver creates the leaf but not intermediates; this
+        role runs the restore BEFORE the data-dir task, so the
+        dest_parent is ours to create -- found at bichon's
+        first restore: mkdir /opt/app/data failed, no /opt/app)
+  when: app_restore.src is defined
+  ansible.builtin.file:
+    path: "{{ app_restore.dest_parent }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: restore marker present? (once-only gate)
   when: app_restore.src is defined
   ansible.builtin.stat:

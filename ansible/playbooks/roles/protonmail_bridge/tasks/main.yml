@@ -12,6 +12,12 @@
     home: "{{ bridge_home }}"
     shell: /usr/sbin/nologin
 
+- name: rsync installed (the restore block's synchronize needs
+        it on BOTH ends; the container_guest convention)
+  ansible.builtin.apt:
+    name: rsync
+    state: present
+
 - name: the deb fetched (official GitHub release asset,
         sha256-pinned; Proton publishes no apt repo)
   ansible.builtin.get_url:
