@@ -1,5 +1,18 @@
 # omnivore handlers -- the compose unit owns convergence; restart
 # re-runs `docker compose up -d` which applies config changes.
+# The web image is a SELF-BUILD: when the pdf.js wasm patch or the
+# wasm assets change, the image must rebuild before the restart
+# applies it (handler order: rebuild first, restart second).
+- name: rebuild omnivore web image
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/docker
+      - compose
+      - -f
+      - /opt/omnivore/docker-compose.yml
+      - build
+      - web
+
 - name: restart omnivore compose
   ansible.builtin.systemd:
     name: omnivore

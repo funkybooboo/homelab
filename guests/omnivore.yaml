@@ -21,7 +21,8 @@ template: debian-13-standard_13.6-1_amd64.tar.zst
 ostemplate: pve-shared:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst   # local-lvm cannot host vztmpl (vaultwarden pattern)
 storage: local-lvm
 cores: 4         # content-fetch workers + SSR
-memory: 4096     # api NODE_OPTIONS wants a 2048 heap + web 1024 + postgres; the meili lesson says size for the first real workload
+memory: 6144     # +2GB over runtime need: the web image SELF-BUILDS in-CT
+                  # (pdf.js wasm fix; next.js build heap ~3072)
 swap: 512
 disk: 24         # page archives grow per saved link (the linkwarden lesson)
 ip: 192.168.1.68 # framework tools row (.60-.68)

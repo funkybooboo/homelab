@@ -71,8 +71,24 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # web: SELF-BUILD from the pinned source tree + the pdf.js wasm
+  # patch (2026-11-29): upstream's prebuilt image ships pdf.js
+  # 6.3.289 without its WASM decoders and never passes wasmUrl --
+  # every JPX (JPEG2000) or JBIG2 image in uploaded pdfs renders
+  # blank (Crafting Interpreters' cover is the canonical repro;
+  # desktop viewers use poppler and are unaffected). The role
+  # patches the reader to pass wasmUrl and stages the wasm files
+  # into public/pdfjs-dist/wasm/ before this build runs.
   web:
-    image: "ghcr.io/omnivore-app/sh-web@{{ omnivore_web_digest }}"
+    build:
+      context: /opt/omnivore/src
+      dockerfile: ./packages/web/Dockerfile
+      args:
+        APP_ENV: "prod"
+        BASE_URL: "https://omnivore.tail54538d.ts.net"
+        SERVER_BASE_URL: "https://omnivore.tail54538d.ts.net"
+        HIGHLIGHTS_BASE_URL: "https://omnivore.tail54538d.ts.net"
+    image: "omnivore-web:{{ omnivore_src_commit[:8] }}-wasmfix"
     container_name: "omnivore-web"
     ports:
       - "3000:8080"

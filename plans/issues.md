@@ -328,6 +328,18 @@ cross-service dashboards.
   full law, evidence, and schedule:
   [design/architecture-law.md](./design/architecture-law.md).
 
+- **Decision #24 (2026-11-29): the classic shared-storage path.**
+  After hearing the incident counter-evidence, the operator chose
+  the classic architecture: every guest's storage on pve-shared,
+  Proxmox HA (watchdog fencing), native DLB -- no ProxLB, no ZFS
+  re-platform. Stance on record: hardware that fails gets replaced
+  (the truenas Intel NIC purchase is GO). Supersedes decision
+  #23's storage-direction element; the law's app isolation,
+  control-plane exemption, and k3s rationale survive. Preconditions
+  recorded in [stories/OPS-32-shared-storage-ha.md](../stories/OPS-32-shared-storage-ha.md):
+  NIC first, soft mounts -> hard+sane timeouts, vzdump-gated
+  phases, maintenance-mode acceptance.
+
 - Research traps (oxlorg version pinning, OPNsense ACPI hang, HA-only
   balancing, Telmate dead) live in
   [design/greenfield-rebuild.md](./design/greenfield-rebuild.md) -- they

@@ -1,5 +1,14 @@
 # The architecture law (decision #23, operator-confirmed 2026-11-29)
 
+> **AMENDED by decision #24 (2026-11-29)**: the storage-layer
+> element is REVERSED by operator directive -- the classic path
+> wins: every guest's storage moves to pve-shared with Proxmox
+> HA + native DLB. What survives from #23: one app per CT, no
+> app sharing another app's stateful backing, the control-plane
+> exemption, and k3s as a hosting platform (never isolation).
+> Hardware stance: what fails gets replaced. Full context:
+> OPS-32-shared-storage-ha.md.
+
 One application per CT, self-contained; zero shared stateful infra
 between applications; fleet control-plane exempt; k3s is a hosting
 platform, not an isolation mechanism.

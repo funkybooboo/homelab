@@ -75,6 +75,54 @@
         path: /tmp/omnivore-src.tar.gz
         state: absent
 
+# --- pdf.js wasm fix (2026-11-29) -------------------------------------
+# Upstream ships pdf.js 6.3.289 with NO wasm decoders and never
+# passes wasmUrl to getDocument -- every JPX/JBIG2-encoded image
+# (Crafting Interpreters' cover smask is jpx) renders blank. The
+# self-host web image therefore self-builds from this patched
+# tree. All three steps are idempotent re-runs.
+
+- name: wasm decoder assets staged (version-matched npm tarball)
+  ansible.builtin.shell: |
+    set -eu
+    DEST=/opt/omnivore/src/packages/web/public/pdfjs-dist/wasm
+    if test -f "$DEST/.staged"; then exit 0; fi
+    cd /tmp
+    curl -fsSL -o pdfjs-wasm.tgz https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.3.289.tgz
+    mkdir -p "$DEST"
+    tar xzf pdfjs-wasm.tgz -C "$DEST" --strip-components=2 package/wasm/
+    rm -f pdfjs-wasm.tgz
+    touch "$DEST/.staged"
+    echo STAGED
+  register: _wasm_stage
+  changed_when: "'STAGED' in _wasm_stage.stdout"
+  notify: rebuild omnivore web image
+
+- name: reader patched to pass wasmUrl
+  ansible.builtin.replace:
+    path: /opt/omnivore/src/packages/web/components/templates/article/pdf.js/PdfArticleContainer.tsx
+    regexp: "cMapUrl: window.location.origin \\+ '/pdfjs-dist/cmaps/',"
+    replace: "cMapUrl: window.location.origin + '/pdfjs-dist/cmaps/',\n      wasmUrl: window.location.origin + '/pdfjs-dist/wasm/',"
+  notify: rebuild omnivore web image
+
+- name: web build tolerates upstream's type debt (their tree does
+        not typecheck under next 16; the shipped image was built
+        the same way -- checks off)
+  ansible.builtin.replace:
+    path: /opt/omnivore/src/packages/web/Dockerfile
+    # matches the pristine echo line OR any previously-mangled
+    # rewrite attempt; always rewrites to the canonical printf form
+    regexp: 'RUN (echo|printf).*next\.config\.js'
+    replace: 'RUN printf ''module.exports = { typescript: { ignoreBuildErrors: true }, eslint: { ignoreDuringBuilds: true } }\n'' > ./packages/web/next.config.js'
+  notify: rebuild omnivore web image
+
+- name: web build heap tempered for the CT (8192 -> 3072)
+  ansible.builtin.replace:
+    path: /opt/omnivore/src/packages/web/Dockerfile
+    regexp: "NODE_OPTIONS=--max-old-space-size=8192"
+    replace: "NODE_OPTIONS=--max-old-space-size=3072"
+  notify: rebuild omnivore web image
+
 - name: env file deployed (rendered; carries secrets)
   ansible.builtin.template:
     src: omnivore.env.j2
