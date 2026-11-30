@@ -9,39 +9,47 @@ file's.
 
 ## Where we stand
 
-v3 (curation) is ACTIVE and over half shipped: media fleet
+v3 (curation) is ACTIVE and its keeps are done: media fleet
 (USER-2), daily tools (USER-3), firefox sync (USER-5), cronmaster
 (OPS-24), n8n fresh + the Assistant stack (USER-6), linkwarden
-clean-slate with 3,091 bookmarks (USER-7), omnivore fresh with the
-152-book library (USER-8; upstream PR #4768 open for the pdf
-wasm fix). The router exit-node + Proton blanket arc (OPS-28) is
-shipped and closed. The secrets incident is fully closed.
+clean-slate with 3,091 bookmarks (USER-7), omnivore fresh with
+the 152-book library (USER-8; upstream PR #4768 open for the pdf
+wasm fix), opengist fresh (USER-9), jupyter fresh (USER-10).
+The router exit-node + Proton blanket arc (OPS-28) is shipped and
+closed. The secrets incident is fully closed. The knowledge
+base has a committed home: writebook
+([ADR-0025](../docs/adr/0025-writebook-knowledge-base.md)) --
+the operator cleans the vault first, then the topics become
+books.
 
 Two tracks run in parallel from here:
 
-- **v3 remainder** -- the keeps and personal-content stories,
-  in numeric order.
-- **Storage + HA** (ADR-0024, OPS-32) -- gated on a new NAS, with
-  the isolation retirements (ADR-0023) interleaved where they
-  touch the same guests.
+- **v3 remainder** -- the bichon/bridge pair, the ONCE trio,
+  the personal-content family, the router 26.1 closer.
+- **Storage + HA** (ADR-0024, OPS-32) -- P0 is a measured
+  decision: mitigation shipped, night 1 passed with zero drops;
+  Saturday's scheduled run confirms. Then mount hardening and
+  the moves, with the isolation retirements (ADR-0023)
+  interleaved where they touch the same guests.
 
 ## Standing items
 
 One line each; detail lives where the item points.
 
 - **NAS decision** ([design/nas-replacement.md](./design/nas-replacement.md)):
-  free mitigation + two vzdump nights of counters -> keep at $0
-  or a used F2-424/F4-424 (~$260-360) -- gates OPS-32 phase 0.
+  mitigation shipped + night 1 clean; Saturday's scheduled
+  run is confirmation. Clean -> keep the box at $0; drops ->
+  used F2-424/F4-424 (~$260-360).
 - **Key rotation** (operator, into Proton Pass): n8n public-api
   key, MCP token, B2 key, omnivore API key, the cronmaster GitHub
   token.
-- **Operator cleanup**: `sudo rm -rf
-  ~/Projects/homelab/legacy-extraction/from-dump-134` (root-owned
-  partial extraction).
 - **Watch**: upstream PR #4768 (omnivore wasm fix; the local
   self-build patch retires at the next pin roll if merged);
-  the backup-verify n8n workflow's first green silence; vzdump
-  Saturday 21:00 stall risk until the new NAS lands.
+  the backup-verify n8n workflow's first green silence;
+  Saturday 21:00 vzdump -- the first scheduled run under the
+  serialized posture and the tmpdir fix (expect ALL nodes'
+  archives; fewer than the guest count = check the per-node
+  task log).
 - **GS1900 switch** (ordered): bench-flash OpenWrt on arrival,
   which opens the VLAN rung (ADR-0019).
 - **Codeberg cap**: [issues.md](./issues.md) item 1.
@@ -54,8 +62,8 @@ sessions, L = an era's backbone.
 
 | Track | State | Opens when | Size | Ends with |
 |-------|-------|------------|------|-----------|
-| v3 curation | ACTIVE (half shipped) | - | L | the curated list running and documented |
-| Storage + HA (OPS-32 + ADR-0023 retirements) | parallel, gated | new NAS purchased | L | any node dies, the fleet keeps running |
+| v3 curation | ACTIVE (keeps done; trio + family remain) | - | L | the curated list running and documented |
+| Storage + HA (OPS-32 + ADR-0023 retirements) | parallel; P0 in progress | Saturday's confirmation, then hardening | L | any node dies, the fleet keeps running |
 | v4 automation polish | queued | v3 close + the opening protocol | L | durability + visibility + automation |
 | v5 platform refresh | queued | v4 close, hardware appetite | M/L | router re-platform, QDevice re-role |
 | Backlog | demand recorded | a named trigger fires | - | nothing queued silently |
@@ -90,17 +98,14 @@ container-guest mechanism (official images, digest-pinned).
 
 Remaining order:
 
-1. [USER-9 opengist](./stories/USER-9-opengist-restore.md) --
-   next up
-2. [USER-10 jupyter](./stories/USER-10-jupyter-notebooks.md)
-3. [USER-11 bichon](./stories/USER-11-bichon-mail-archive.md) +
+1. [USER-11 bichon](./stories/USER-11-bichon-mail-archive.md) +
    [USER-12 protonmail-bridge](./stories/USER-12-protonmail-bridge.md)
-   (paired)
-4. [USER-13 speedtest](./stories/USER-13-speedtest-tracker.md)
-5. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
+   (paired) -- next up
+2. [USER-13 speedtest](./stories/USER-13-speedtest-tracker.md)
+3. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
    [USER-15 fizzy](./stories/USER-15-fizzy.md),
    [USER-16 writebook](./stories/USER-16-writebook.md)
-6. The personal-content family:
+4. The personal-content family:
    [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
    (writebook, per [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
    the operator cleans the vault first, then the topics become
@@ -121,14 +126,20 @@ re-verification of the Proton blanket, tailscale exit node, and
 subnet routing. Never a button-click on a one-day-old tier-0
 release mid-project.
 
-## Parallel track: storage + HA (gated on the new NAS)
+## Parallel track: storage + HA (P0 in progress)
 
 ADR-0024 is the decision; [OPS-32](./stories/OPS-32-shared-storage-ha.md)
-is the story. Precondition order:
+is the story; the measured P0 record is
+[design/nas-replacement.md](./design/nas-replacement.md).
+Order from here:
 
-1. New NAS purchased and installed (P0; also resolves the
-   boot-pool-on-USB risk).
-2. Mount hardening (soft -> hard + sane timeouts) + a burst test.
+1. Saturday's scheduled vzdump = confirmation night (night 1,
+   the controlled burst, passed with zero drops under the
+   serialized posture). Clean -> keep the box at $0; drops ->
+   the used F2-424/F4-424 candidates.
+2. Mount hardening (soft -> hard + sane timeouts) + a burst
+   test (apt storm on a fresh CT; no D-pile, write+sync under
+   1s).
 3. [OPS-33](./stories/OPS-33-meili-into-linkwarden.md): meili
    folds into linkwarden's CT -- BEFORE OPS-32's P1 storage move,
    so the merged CT moves once.
