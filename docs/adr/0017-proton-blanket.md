@@ -23,4 +23,4 @@ whole-LAN SNAT to the tunnel.
 - Away-from-home exit traffic carries the household exit.
 - The split design text survives inside OPS-28 as the
   recommended-not-chosen record; the built reality is in
-  docs/network.md.
+  [diagrams.md](../diagrams.md).

@@ -36,7 +36,7 @@ house rides Proton; the ISP sees one encrypted stream.
 
 ```mermaid
 flowchart LR
-    LAN["the house<br/>(5 nodes, 19 guests,<br/>every client)"]
+    LAN["the house<br/>(5 nodes, 27 guests,<br/>every client)"]
     RT["OPNsense router .1"]
     WG["Proton WireGuard<br/>US-UT#42, NetShield"]
     WWW((the internet))
@@ -71,10 +71,11 @@ flowchart TB
         TT1["jellyfin .55"]
         TT2["navidrome .56"]
         TT3["audiobookshelf .57"]
-        TT4["postgres .14<br/>(the shared database)"]
-        TT45["mysql .20<br/>(the other shared database)"]
+        TT4["postgres .14<br/>(shared, retiring per ADR-0023)"]
+        TT45["mysql .20<br/>(shared, retiring per ADR-0023)"]
         TT5["vaultwarden .51"]
         TT6["loki .19"]
+        TT7["n8n-sandbox .21<br/>(local-lvm by design)"]
     end
     subgraph FW["pve-framework .4 -- the tools tier"]
         FW1["it-tools .61"]
@@ -83,6 +84,10 @@ flowchart TB
         FW4["drawio .64"]
         FW5["freshrss .65"]
         FW6["firefox sync .58<br/>(sync.tail54538d.ts.net)"]
+        FW7["n8n .60 + cronmaster .59"]
+        FW8["linkwarden .66 + meili .67"]
+        FW9["omnivore .68"]
+        FWA["opengist .69 + jupyter .70"]
     end
     subgraph A15["pve-aspiree15 .5 -- forge + metrics"]
         A1["forgejo .52"]
@@ -119,7 +124,7 @@ flowchart LR
         SR["OPNsense router<br/>exit node + subnet route<br/>+ serve relay"]
     end
     subgraph HOME["the house (via the approved route)"]
-        GUESTS["https fronts<br/>name.tail54538d.ts.net<br/>19 guests + node UIs"]
+        GUESTS["https fronts<br/>name.tail54538d.ts.net<br/>21 fronts + node UIs"]
         LAN["raw LAN access<br/>ssh, appliances, everything"]
     end
     PHONE --> SR

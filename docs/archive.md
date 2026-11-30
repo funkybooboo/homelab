@@ -45,9 +45,14 @@ Two facts about the output:
   Re-extraction stays possible for all of them.
 - **firefox sync (CT 131)**: no dump exists; USER-5 opens with a
   B2 check and expects a fresh start.
-- **linkwarden, omnivore, opengist, jupyter, bichon,
-  protonmail-bridge, speedtest**: dumps exist; each restores in
-  its own story.
+- **linkwarden, omnivore**: RESTORED 2026-11-29 (linkwarden
+  clean-slate then the operator's bookmark import; omnivore
+  fresh + the 152-book library).
+- **opengist, jupyter**: shipped 2026-11-30 as FRESH STARTS
+  (operator: nothing important in the old CTs; the dumps
+  remain on truenas, unconsumed).
+- **bichon, protonmail-bridge, speedtest**: dumps exist; each
+  restores (or starts fresh) in its own story.
 - **freshrss (CT 104)**: dump exists; restores in USER-3 via the
   container-guest mechanism (`restore:` block in the manifest;
   the extraction is the operator's one command below).

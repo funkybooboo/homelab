@@ -106,10 +106,9 @@ a time) clears the flags; guests recover via onboot, quorum holds.
 ## 7. The cluster (the PVE view)
 
 `https://192.168.1.3:8006` (or the tailnet front) -> Datacenter:
-12 CTs (101 postgres, 102 adminer, 103 ntfy, 104 prometheus,
-105 grafana, 106 loki, 201 vaultwarden, 202 forgejo,
-203 gitea-mirror, 205 jellyfin, 206 navidrome, 207 audiobookshelf),
-5/5 quorate.
+27 CTs across 4 nodes (13 framework, 8 thermaltake, 4
+aspiree15, 2 aspires -- the truth is `ls guests/`, the picture
+below is a snapshot), 4/4 quorate + the Pi QDevice.
 
 CLI: `source local/pve-api.env` + the storage/guest API calls the
 scripts use; or just `curl -sk -H "Authorization: Bearer ..."`.
