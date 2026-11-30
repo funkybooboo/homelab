@@ -4,10 +4,9 @@ As the operator, I want my omnivore read-it-later archive back --
 saved articles with their extracted content -- so that the reading
 library survives the upstream shutdown.
 
-**Status**: RE-SCOPED fresh start 2026-11-29 (operator
-            directive: "no need to restore omnivore, start fresh"
-            -- restore criteria superseded, dump 134 stays archived
-            untouched on truenas)
+**Status**: CLOSED 2026-11-30 -- books verified rendering
+            correctly by the operator; image fix deployed AND
+            upstreamed as omnivore-app/omnivore#4768
 **Arc**: v3
 
 ## Acceptance criteria
@@ -40,6 +39,27 @@ overlapping ground and is alive upstream; the two are being
 restored side by side per the operator's keep-everything directive
 -- retiring omnivore later is a one-line manifest change (state:
 absent) plus the dumps staying in the archive.
+
+## Close note (2026-11-30): the pdf.js image fix
+
+The operator reported images missing from uploaded pdfs. Root
+cause chain: omnivore's reader embeds pdf.js 6.3.289, which
+decodes JPX (JPEG2000) and JBIG2 images via WASM modules; the
+app never passes wasmUrl to getDocument and ships no wasm
+assets -- so every jpx/smask image (e.g. Crafting Interpreters'
+cover) silently renders blank. Served bytes were verified
+sha256-identical to the originals; purely a decode-path bug.
+
+Fix: web image is now a SELF-BUILD from the pinned source
+(omnivore-web:f7a1d7f6-wasmfix): the role patches the reader to
+pass wasmUrl, stages the version-matched wasm assets from the
+pdfjs-dist npm tarball, and tempers the build (next 16 type debt
+-- checks off, matching how upstream's shipped image was built).
+Verified: openjpeg.wasm/jbig2.wasm serve 200 through the front;
+operator compared omnivore's render against ~/Books originals --
+MATCHING. Upstreamed as PR omnivore-app/omnivore#4768 (operator
+account funkybooboo); if merged, the local patch retires at the
+next pin roll.
 
 ## Build notes (2026-11-29)
 

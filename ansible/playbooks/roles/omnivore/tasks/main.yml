@@ -101,7 +101,9 @@
 - name: reader patched to pass wasmUrl
   ansible.builtin.replace:
     path: /opt/omnivore/src/packages/web/components/templates/article/pdf.js/PdfArticleContainer.tsx
-    regexp: "cMapUrl: window.location.origin \\+ '/pdfjs-dist/cmaps/',"
+    # negative lookahead: no match once wasmUrl already follows
+    # (prevents double-insert on converge re-runs)
+    regexp: "cMapUrl: window.location.origin \\+ '/pdfjs-dist/cmaps/',(?!\\s*wasmUrl)"
     replace: "cMapUrl: window.location.origin + '/pdfjs-dist/cmaps/',\n      wasmUrl: window.location.origin + '/pdfjs-dist/wasm/',"
   notify: rebuild omnivore web image
 
