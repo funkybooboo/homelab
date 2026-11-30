@@ -51,8 +51,12 @@ Two facts about the output:
 - **opengist, jupyter**: shipped 2026-11-30 as FRESH STARTS
   (operator: nothing important in the old CTs; the dumps
   remain on truenas, unconsumed).
-- **bichon, protonmail-bridge, speedtest**: dumps exist; each
-  restores (or starts fresh) in its own story.
+- **bichon, protonmail-bridge**: RESTORED 2026-11-30 (both from
+  the Nov-21 dumps; the pairing survived byte-identical, the
+  bridge re-synced the full mailbox, bichon's watermark held and
+  the gap month back-filled automatically).
+- **speedtest**: dump exists; restores (or starts fresh) in its
+  own story.
 - **freshrss (CT 104)**: dump exists; restores in USER-3 via the
   container-guest mechanism (`restore:` block in the manifest;
   the extraction is the operator's one command below).

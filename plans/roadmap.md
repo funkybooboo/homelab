@@ -103,14 +103,12 @@ container-guest mechanism (official images, digest-pinned).
 
 Remaining order:
 
-1. [USER-11 bichon](./stories/USER-11-bichon-mail-archive.md) +
-   [USER-12 protonmail-bridge](./stories/USER-12-protonmail-bridge.md)
-   (paired) -- next up
-2. [USER-13 speedtest](./stories/USER-13-speedtest-tracker.md)
-3. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
+1. [USER-13 speedtest](./stories/USER-13-speedtest-tracker.md)
+   -- next up
+2. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
    [USER-15 fizzy](./stories/USER-15-fizzy.md),
    [USER-16 writebook](./stories/USER-16-writebook.md)
-4. The personal-content family:
+3. The personal-content family:
    [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
    (writebook, per [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
    the operator cleans the vault first, then the topics become

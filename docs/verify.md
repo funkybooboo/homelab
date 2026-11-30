@@ -28,6 +28,7 @@ https://linkwarden.tail54538d.ts.net    -> 302 (login redirect)
 https://omnivore.tail54538d.ts.net      -> 200 (reading app UI)
 https://opengist.tail54538d.ts.net     -> 302 (login redirect; /-/login -> 200)
 https://jupyter.tail54538d.ts.net      -> 302 (token login redirect)
+https://bichon.tail54538d.ts.net        -> 200 (mail archive UI)
 ```
 
 The list is the manifests' `tailnet_serve` fields; a new front
@@ -106,7 +107,7 @@ a time) clears the flags; guests recover via onboot, quorum holds.
 ## 7. The cluster (the PVE view)
 
 `https://192.168.1.3:8006` (or the tailnet front) -> Datacenter:
-27 CTs across 4 nodes (13 framework, 8 thermaltake, 4
+29 CTs across 4 nodes (15 framework, 8 thermaltake, 4
 aspiree15, 2 aspires -- the truth is `ls guests/`, the picture
 below is a snapshot), 4/4 quorate + the Pi QDevice.
 

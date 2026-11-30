@@ -4,17 +4,20 @@ As the operator, I want my bichon mail archive back -- the whole
 point of bichon: a searchable, on-cluster archive of my mail --
 so that the archive keeps accumulating.
 
-**Status**: in progress (2026-11-30): restore set extracted and
-verified on truenas. Old CT 125 survey: data =
+**Status**: SHIPPED 2026-11-30 (operator-verified chain: fresh
+"test bichon" email Proton -> bridge -> bichon; gap-month mail
+pulled automatically; old-thread search live at the front).
+Old CT 125 restore evidence: data =
 `/opt/bichon-data/` (627 MB: bichon-storage journals+keyspaces,
 bichon-indices tantivy, memdb), version stamp `/root/.bichon` =
 1.6.2, deployment `/opt/bichon/` (binaries + bichon.env +
 service unit). Upstream = rustmailer/bichon, official image
 `rustmailer/bichon` with the SAME interface at 1.6.2 as current
 (port 15630, /data volume, user 1000:1000) -> container_guest,
-RESTORE AT 1.6.2 DIGEST-PINNED
+restored AT 1.6.2 DIGEST-PINNED
 (sha256:1f15a8e3...), roll to 2.4.4 only after verification.
-BICHON_ENCRYPT_PASSWORD moves to local/bichon.env.
+BICHON_ENCRYPT_PASSWORD lives in local/bichon.env; the app's
+API key (operator-issued) in local/bichon-api.env.
 **Arc**: v3
 
 ## Acceptance criteria

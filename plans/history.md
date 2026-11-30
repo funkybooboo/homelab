@@ -658,3 +658,22 @@ Two scanner findings on the public repo, both closed same-day:
   the token, work volume live. The wedged-first-converge trap:
   a play orphaned by the wrapper timeout shows PID churn but
   zero effects -- kill by exact PID, re-run detached with a log.
+
+- USER-11 + USER-12 SHIPPED TOGETHER (2026-11-30, the mail
+  pair): bichon CT 224 (.71, container_guest,
+  rustmailer/bichon 1.6.2 digest-pinned = byte-exact with the
+  restored 627MB archive + tantivy indices; restore via the
+  role's only-while-unmarked gate) and protonmail-bridge CT 225
+  (.72, new role: the official GitHub-release deb, sha256-pinned,
+  headless service + socket-proxied 143/587, keychain stack
+  dbus/libsecret/pass). The pairing survived byte-identical --
+  no re-login, no 2FA; the bridge re-synced the full mailbox.
+  Operator-verified chain: a fresh "test bichon" email ran
+  Proton -> bridge -> bichon, and the gap-month mail back-filled
+  automatically (bichon's watermark held). GOTCHAS recorded in
+  both stories: the bridge's 3.25->3.27.2 migration regenerates
+  the local IMAP/SMTP password (read via CLI 'info 0' + pty;
+  pushed into bichon via its REST API; saved in Proton Pass).
+  School email (M365, tenant-locked) folds in via bichon's
+  native PST/MBOX/EML import -- Thunderbird-OAuth first, else
+  OWA forward-to-Proton.

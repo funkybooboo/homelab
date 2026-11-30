@@ -4,18 +4,26 @@ As the operator, I want the protonmail-bridge back with its
 credentials intact -- so that mail flows to on-cluster consumers
 without the re-login + 2FA + re-pairing dance.
 
-**Status**: in progress (2026-11-30): restore set extracted and
-verified on truenas. Old CT 126 survey: state =
+**Status**: SHIPPED 2026-11-30 (the pairing survived the restore
+byte-identical -- no re-login, no 2FA, no re-pairing; the
+account re-synced the full mailbox from Proton and bichon pulls
+through it). Old CT 126 restore evidence: state =
 `/home/protonbridge/` (the .gnupg keyring + the
 `bridge-v3/gluon/backend/store` account store + the initialized
 stamp; 615 MB compressed) + the systemd units (service runs the
 official deb headless as `protonbridge`; socket-proxyd exposes
-143 -> 127.0.0.1:1143 and 587 -> 1025). Old deb = v3.25.0.
-Current build = the same shape (official Proton apt repo deb, no
-official docker image exists), vmid 225, new state restored
-only-while-absent. Pairing risk on record: if Proton invalidated
-the device server-side since Nov 21, degrade to fresh pairing,
-operator-run.
+143 -> 127.0.0.1:1143 and 587 -> 1025). Old deb = v3.25.0;
+CURRENT = v3.27.2 (official GitHub release asset, sha256-pinned;
+Proton publishes no apt repo -- the old installer fetched GitHub
+releases the same way). GOTCHAS ON RECORD: (1) the bridge needs
+the keychain stack (dbus, libsecret, pass) -- the vault key
+lives in protonbridge's password-store; without them the vault
+runs unencrypted. (2) the 3.25->3.27.2 migration REGENERATES the
+local IMAP/SMTP credentials -- bichon's restored password was
+stale; the current pair was read via the bridge CLI ('info 0',
+needs a pty via script(1), service stopped) and pushed into
+bichon through its REST API; saved in Proton Pass (personal
+vault, 'protonmail-bridge (homelab)').
 **Arc**: v3
 
 ## Acceptance criteria

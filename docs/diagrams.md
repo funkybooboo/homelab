@@ -36,7 +36,7 @@ house rides Proton; the ISP sees one encrypted stream.
 
 ```mermaid
 flowchart LR
-    LAN["the house<br/>(5 nodes, 27 guests,<br/>every client)"]
+    LAN["the house<br/>(5 nodes, 29 guests,<br/>every client)"]
     RT["OPNsense router .1"]
     WG["Proton WireGuard<br/>US-UT#42, NetShield"]
     WWW((the internet))
@@ -88,6 +88,7 @@ flowchart TB
         FW8["linkwarden .66 + meili .67"]
         FW9["omnivore .68"]
         FWA["opengist .69 + jupyter .70"]
+        FWB["bichon .71 + bridge .72<br/>(the mail pair: USER-11/12)"]
     end
     subgraph A15["pve-aspiree15 .5 -- forge + metrics"]
         A1["forgejo .52"]
