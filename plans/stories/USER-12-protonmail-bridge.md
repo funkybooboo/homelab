@@ -4,7 +4,18 @@ As the operator, I want the protonmail-bridge back with its
 credentials intact -- so that mail flows to on-cluster consumers
 without the re-login + 2FA + re-pairing dance.
 
-**Status**: planned (operator-confirmed keep, 2026-11-23)
+**Status**: in progress (2026-11-30): restore set extracted and
+verified on truenas. Old CT 126 survey: state =
+`/home/protonbridge/` (the .gnupg keyring + the
+`bridge-v3/gluon/backend/store` account store + the initialized
+stamp; 615 MB compressed) + the systemd units (service runs the
+official deb headless as `protonbridge`; socket-proxyd exposes
+143 -> 127.0.0.1:1143 and 587 -> 1025). Old deb = v3.25.0.
+Current build = the same shape (official Proton apt repo deb, no
+official docker image exists), vmid 225, new state restored
+only-while-absent. Pairing risk on record: if Proton invalidated
+the device server-side since Nov 21, degrade to fresh pairing,
+operator-run.
 **Arc**: v3
 
 ## Acceptance criteria
