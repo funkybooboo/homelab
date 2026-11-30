@@ -631,3 +631,28 @@ Two scanner findings on the public repo, both closed same-day:
   confirms the error). Fixed live on all nodes
   (/etc/tmpfiles.d/vzdump.conf) and made declarative in the
   node_glue role (files/vzdump-tmpfiles.conf + handler).
+
+## 2026-11-30: ADR-0025 writebook committed; USER-10 jupyter
+## shipped fresh; USER-9 closed
+
+- ADR-0025: the operator commits to writebook as the knowledge
+  base AFTER hearing the fit analysis (no formal import/export =
+  a one-way door; mobile is a reading claim). The plan is
+  operator-led: clean up and reorganize the vault FIRST, then
+  topics become books, authored in deliberately. USER-17
+  rewritten with the survey map (369 Notes md: Programming 73,
+  Linux 55, Cloud 53, Apache 44, Certifications 44; School 26
+  across 12 courses; Daily 13; non-md examples to fold by hand).
+  USER-16 carries the dependency. Laptop vault stays as the
+  staging copy; the writebook CT's vzdump becomes the tier-0
+  backup of record.
+
+- USER-10 jupyter SHIPPED FRESH (operator: old CT 118 held
+  nothing): CT 223 (framework .70, pve-shared, 2c/2GB/12G),
+  container_guest, quay.io/jupyter/scipy-notebook digest-pinned
+  at the dated tag 2026-11-29. Single-user JupyterLab, token
+  auth (local/jupyter.env, env:NAME mechanism), notebooks under
+  /home/jovyan/work. Front verified: / -> 302, API auths with
+  the token, work volume live. The wedged-first-converge trap:
+  a play orphaned by the wrapper timeout shows PID churn but
+  zero effects -- kill by exact PID, re-run detached with a log.

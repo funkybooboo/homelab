@@ -27,6 +27,7 @@ https://n8n.tail54538d.ts.net           -> 302 (workflow UI)
 https://linkwarden.tail54538d.ts.net    -> 302 (login redirect)
 https://omnivore.tail54538d.ts.net      -> 200 (reading app UI)
 https://opengist.tail54538d.ts.net     -> 302 (login redirect; /-/login -> 200)
+https://jupyter.tail54538d.ts.net      -> 302 (token login redirect)
 ```
 
 The list is the manifests' `tailnet_serve` fields; a new front

@@ -1,37 +1,43 @@
 # USER-10: jupyter
 
-As the operator, I want my jupyter notebook server back -- the
-notebooks from the old fleet extracted and served -- so that the
-analysis work continues where it stopped.
+As the operator, I want my jupyter notebook server on-cluster,
+so analysis work continues from any device with a browser.
 
-**Status**: planned (operator-confirmed keep, 2026-11-23)
+**Status**: DONE 2026-11-30 (operator: the old CT 118 held
+nothing to save -- FRESH START, no restore)
 **Arc**: v3
 
-## Acceptance criteria
+## As built (2026-11-30)
 
-- [ ] Notebooks extracted: locate `*.ipynb` under the Nov-21
-      vzdump of old CT 118 (the old paths were "to locate" --
-      `/root/` or a `/home/*/` notebooks dir; prove them at
-      extract time, not from the table)
-- [ ] Manifest + role: jupyter (lab) pinned, notebooks dir
-      restored only-while-absent
-- [ ] Operator opens the notebook list; an old notebook runs its
-      cells; serve front live
+- CT 223 (framework, .70, pve-shared, 2c/2GB/12G, nesting),
+  container_guest mechanism, official image digest-pinned at the
+  dated tag 2026-11-29:
+  quay.io/jupyter/scipy-notebook@sha256:e206d6e5a5926f980bc38f
+  bf3ff342e863e81e683e51c9e43338046d633255ba
+- Single-user JupyterLab (one operator; no hub). Token auth:
+  JUPYTER_TOKEN in local/jupyter.env (the env:NAME mechanism;
+  never in git).
+- Self-contained per ADR-0023: one container; notebooks live
+  under /home/jovyan/work (bind /opt/app/data). Tier-0: what is
+  written there is unrecoverable -- the CT's vzdump is the
+  backup of record.
+- Front https://jupyter.tail54538d.ts.net: / -> 302 login; the
+  API authenticates with the token (verified 2026-11-30).
+
+## Acceptance criteria (met)
+
+- [x] Manifest + container_guest role; jupyter pinned
+- [x] Fresh start (operator directive 2026-11-30)
+- [x] Serve front live; notebooks dir on the CT's own volume
+- [x] Operator logs in and runs a notebook (the token:
+      `cut -d= -f2 local/jupyter.env`)
 
 ## Notes
 
-This is the one old-fleet service whose DATA PATH was never
-proven ("to locate" in the archive notes) -- the extraction
-step is exploratory: walk the dump's home dirs for *.ipynb before
-writing the role. Notebooks are small; the CT is tiny.
-
-## Re-baseline (2026-11-28)
-
-The body above was written against the old cluster. For the
-current build: the deployment target is the CURRENT cluster via
-a guest manifest + role (or container_guest where an official
-digest-pinned image exists -- see USER-3's mechanism); old-CT
-IDs above name the DUMP or extraction source, not a machine to
-revive; node placement is picked at story-open with the guest
-rotation in view (framework is re-entering it). The data
-restoration intent of the acceptance criteria stands unchanged.
+- The first scratch converge wedged with nothing applied (the
+  wrapper's timeout orphaned the play); the clean re-run, with
+  the log detached, completed in ~20 min -- the slow phase is
+  apt + the 2.5GB image pull over NFS.
+- Mobile editing is usable-but-clunky in JupyterLab; writebook
+  (ADR-0025) is the deliberate-writing surface, this stays the
+  computation surface. The two are complements, not rivals.
