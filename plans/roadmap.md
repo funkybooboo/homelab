@@ -13,8 +13,9 @@ v3 (curation) is ACTIVE and its keeps are done: media fleet
 (USER-2), daily tools (USER-3), firefox sync (USER-5), cronmaster
 (OPS-24), n8n fresh + the Assistant stack (USER-6), linkwarden
 clean-slate with 3,091 bookmarks (USER-7), omnivore fresh with
-the 152-book library (USER-8; upstream PR #4768 open for the pdf
-wasm fix), opengist fresh (USER-9), jupyter fresh (USER-10).
+the 152-book library (USER-8; the pdf wasm fix went upstream,
+merged as PR #4768 2026-11-30), opengist fresh (USER-9),
+jupyter fresh (USER-10).
 The router exit-node + Proton blanket arc (OPS-28) is shipped and
 closed. The secrets incident is fully closed. The knowledge
 base has a committed home: writebook
@@ -43,9 +44,13 @@ One line each; detail lives where the item points.
 - **Key rotation** (operator, into Proton Pass): n8n public-api
   key, MCP token, B2 key, omnivore API key, the cronmaster GitHub
   token.
-- **Watch**: upstream PR #4768 (omnivore wasm fix; the local
-  self-build patch retires at the next pin roll if merged);
-  the backup-verify n8n workflow's first green silence;
+- **Omnivore upstream fix MERGED** (PR #4768, 2026-11-30,
+  merge bc8edc97): the local self-build web patch retires at
+  the next omnivore image release pin roll (latest release
+  still predates the merge). The fork (funkybooboo/omnivore)
+  is delete-now -- operator call; deleting it also clears the
+  GitGuardian test-fixture noise.
+- **Watch**: the backup-verify n8n workflow's first green silence;
   Saturday 21:00 vzdump -- the first scheduled run under the
   serialized posture and the tmpdir fix (expect ALL nodes'
   archives; fewer than the guest count = check the per-node

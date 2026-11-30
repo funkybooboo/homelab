@@ -540,8 +540,10 @@ Two scanner findings on the public repo, both closed same-day:
   web image self-built as omnivore-web:f7a1d7f6-wasmfix).
   Upstream PR #4768 opened (omnivore-app/omnivore, account
   funkybooboo, branch fix/pdf-wasm-decoders) -- two one-line
-  changes, CLA signed; the local patch retires at the next pin
-  roll if it merges. USER-18 (books library) is COMPLETE --
+  changes, CLA signed. MERGED upstream 2026-11-30 (merge
+  bc8edc97a, by Podginator) -- the first upstream contribution;
+  the local self-build patch retires at the next image release
+  pin roll. USER-18 (books library) is COMPLETE --
   shipped as the omnivore import; the calibre/kavita options
   were not needed.
 
