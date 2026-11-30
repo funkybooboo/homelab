@@ -1,11 +1,15 @@
 # USER-16: Writebook
 
-As a household member, I want ONCE Writebook -- instantly
-publish books on the web -- running on-cluster, so that
-long-form writing gets a durable home that is ours.
+As a household member, I want ONCE Writebook running on-cluster,
+so that long-form writing gets a durable home that is ours --
+and, per [ADR-0025](../../docs/adr/0025-writebook-knowledge-base.md),
+it IS the knowledge base service for
+[USER-17](./USER-17-knowledge-base.md) (the operator commits to
+the book-shaped model; the vault gets cleaned and reorganized
+into books deliberately).
 
 **Status**: planned (operator request 2026-11-23; one of the
-ONCE trio with USER-14/USER-15)
+ONCE trio with USER-14/USER-15; carries USER-17's dependency)
 **Arc**: v3
 
 ## Acceptance criteria

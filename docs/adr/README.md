@@ -24,3 +24,4 @@ only by a superseding ADR, never by editing an old one.
 - [0022 k3s as hosting platform](./0022-k3s-hosting.md)
 - [0023 application isolation](./0023-application-isolation.md)
 - [0024 shared storage + HA](./0024-shared-storage-ha.md)
+- [0025 writebook as the knowledge base](./0025-writebook-knowledge-base.md)

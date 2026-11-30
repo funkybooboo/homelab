@@ -102,7 +102,9 @@ Remaining order:
    [USER-16 writebook](./stories/USER-16-writebook.md)
 6. The personal-content family:
    [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
-   (the Obsidian vault),
+   (writebook, per [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
+   the operator cleans the vault first, then the topics become
+   books -- depends on USER-16),
    [USER-19 youtube queue](./stories/USER-19-youtube-queue.md),
    [USER-21 immich](./stories/USER-21-immich.md),
    [USER-22 offline docs](./stories/USER-22-offline-docs-library.md),
