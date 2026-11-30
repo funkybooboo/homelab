@@ -574,3 +574,17 @@ Two scanner findings on the public repo, both closed same-day:
   the manifests (20 fronts); diagrams.md's "all rootfs on
   pve-shared" claim corrected (four local-lvm exceptions);
   quirks.md's structural-fix note updated to the new-NAS path.
+
+## 2026-11-30: USER-9 opengist shipped (fresh start)
+
+- Operator directive: the old CT 113 archive held nothing
+  important -- FRESH START, no restore. CT 222 (framework .69,
+  pve-shared, 1c/512MB/8G) via the container_guest mechanism,
+  official image digest-pinned at tag 1.16.0
+  (ghcr.io/thomiceli/opengist@sha256:a6f90c5c...). Self-contained
+  per ADR-0023: one container, sqlite + gist repos under
+  /opengist. Front https://opengist.tail54538d.ts.net:
+  healthcheck 200 through the front; web routes live under /-/
+  (the app's own convention). Remaining for close: operator
+  registers (first account = admin), creates a gist, then
+  OG_SIGNUP_DISABLED=true converge.

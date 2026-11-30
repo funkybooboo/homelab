@@ -33,6 +33,7 @@ watch.
 | --- | --- | --- |
 | omnivore CT 221 | bundled pgvector postgres + rustfs, in-CT | first citizen of the policy |
 | n8n, n8n-sandbox | sqlite, in-CT | compliant; self-contained |
+| opengist CT 222 | sqlite + gist repos, in-CT | compliant; the vaultwarden shape |
 | vaultwarden | SQLite (deliberate) | tier-0: its availability must not depend on shared infra; dumped + B2'd independently |
 | jellyfin, navidrome, audiobookshelf | embedded DBs | metadata is derived state; the media FILES on NFS are the data |
 | prometheus, loki | their own stores | purpose-built; forcing metrics/logs into a RDBMS is an anti-pattern |

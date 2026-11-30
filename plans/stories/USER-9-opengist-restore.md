@@ -1,34 +1,32 @@
 # USER-9: opengist
 
-As the operator, I want my opengist instance back -- the gist
-collection with their revisions -- so that my snippet archive keeps
-living on-cluster.
+As the operator, I want my opengist instance back on-cluster -- the
+snippet/gist tool for sharing code with the household.
 
-**Status**: planned (operator-confirmed keep, 2026-11-23)
+**Status**: doing (FRESH START per operator directive 2026-11-30:
+the old CT 113 archive held nothing important; no restore)
 **Arc**: v3
+
+## As built (2026-11-30)
+
+- CT 222 (framework, .69, pve-shared, 1c/512MB/8G, nesting),
+  container_guest mechanism, official image digest-pinned:
+  ghcr.io/thomiceli/opengist@sha256:a6f90c5c... (tag 1.16.0,
+  the latest release)
+- Self-contained per ADR-0023: one container, sqlite + gist
+  repos under /opengist (bind /opt/app/data:/opengist), no
+  external backing services
+- OG_EXTERNAL_URL=https://opengist.tail54538d.ts.net; web
+  routes live under /-/ (login = /-/login; the app's own quirk,
+  not an error)
+- Front live: https://opengist.tail54538d.ts.net (healthcheck
+  200: {"database":"ok"})
 
 ## Acceptance criteria
 
-- [ ] Manifest + role; opengist pinned (single Go binary, sqlite
-      by default)
-- [ ] `/var/lib/opengist/` from the Nov-21 vzdump of old CT 113,
-      restored only-while-absent (the established pattern)
-- [ ] Operator logs in; an old gist renders with history; serve
-      front live
-
-## Notes
-
-Self-contained and cheap: one binary + one data dir + sqlite --
-the vaultwarden shape, no postgres dependency. Reads live over
-https on the tailnet front.
-
-## Re-baseline (2026-11-28)
-
-The body above was written against the old cluster. For the
-current build: the deployment target is the CURRENT cluster via
-a guest manifest + role (or container_guest where an official
-digest-pinned image exists -- see USER-3's mechanism); old-CT
-IDs above name the DUMP or extraction source, not a machine to
-revive; node placement is picked at story-open with the guest
-rotation in view (framework is re-entering it). The data
-restoration intent of the acceptance criteria stands unchanged.
+- [x] Manifest + container_guest role; opengist pinned
+- [x] Fresh start (no restore; operator directive 2026-11-30)
+- [ ] Operator registers at /-/register (the first account),
+      creates a gist, it renders; then signups get disabled
+      (OG_SIGNUP_DISABLED=true, one converge)
+- [x] Serve front live
