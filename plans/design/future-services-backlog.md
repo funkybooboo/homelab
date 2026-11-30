@@ -26,20 +26,20 @@ take the documented container-exception path.
 | sonarr / seerr / bazarr / configarr | USER-2 extension notes -- the *arr automation layer on top of the media fleet, when curation demands it |
 | gpu-passthrough | prerequisite machinery for the frigate / LLM eras below |
 
-## Architecture-law retirements (decision #23 -- one app at a time)
+## Isolation retirements (ADR-0023 -- one app at a time)
 
 Phased retirement of shared stateful infra, lowest risk first;
 each phase is one maintenance window, each gated on a verified
-vzdump taken AFTER the migration. Full law + evidence:
-[architecture-law.md](./architecture-law.md).
+vzdump taken AFTER the migration. Full policy + evidence:
+[application-isolation.md](./application-isolation.md).
 
 | Phase | Story | What moves |
 |---|---|---|
-| 1 | LAW-1: meili folds into linkwarden's CT | meilisearch CT 220 -> a container in CT 219's compose; the CT 220 vmid is then freed (or reassigned) |
-| 2 | LAW-2: freshrss own postgres | db out of shared CT 101 |
-| 2 | LAW-3: linkwarden own postgres | db out of shared CT 101 |
-| 3 | LAW-4: forgejo own postgres (crown jewel) | the repo's git db; backup-first, one window |
-| 3 | LAW-5: syncstorage own mysql (crown jewel) | the operator's live browser data; one window, after LAW-4 is proven |
+| 1 | [OPS-33](../stories/OPS-33-meili-into-linkwarden.md): meili folds into linkwarden's CT | meilisearch CT 220 -> a container in CT 219's compose; the CT 220 vmid is then freed (or reassigned) |
+| 2 | freshrss own postgres | db out of shared CT 101 |
+| 2 | linkwarden own postgres | db out of shared CT 101 |
+| 3 | forgejo own postgres (crown jewel) | the repo's git db; backup-first, one window |
+| 3 | syncstorage own mysql (crown jewel) | the operator's live browser data; one window, after forgejo is proven |
 
 ## New candidates, with the era they suggest
 

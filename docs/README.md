@@ -3,6 +3,11 @@
 Each doc answers one question. This index lists each exactly once,
 grouped by what the reader is trying to do.
 
+## Decide
+
+- [`adr/`](./adr/) -- every standing decision, one record each
+  (numbered; supersessions named in place)
+
 ## Run the fleet
 
 - [`maintenance.md`](./maintenance.md) -- how updates, the fleet

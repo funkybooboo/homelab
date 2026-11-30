@@ -18,11 +18,12 @@ record, write one first.
 | Path | What it is |
 |------|------------|
 | [identity.md](./identity.md) | The constitution: the homelab's identity + the rules every change obeys |
-| [roadmap.md](./roadmap.md) | The queue: where we stand + the arcs, each arc carrying its stories |
+| [roadmap.md](./roadmap.md) | The queue: where we stand + the eras and the parallel track, each carrying its stories |
 | [stories/](./stories/) | One file per story, named by role + number |
-| [design/](./design/) | Design records (the former `ideas/`): the "why" + "how" depth behind stories |
+| [design/](./design/) | Design records: the "why" + "how" depth behind stories |
 | [history.md](./history.md) | The shipped record: what ran, as built, and when it ended |
-| [issues.md](./issues.md) | Open questions + self-audit notes -- story input, kept verbatim |
+| [issues.md](./issues.md) | Open questions -- story input |
+| [../docs/adr/](../docs/adr/) | Architecture decision records: every standing decision, one file each |
 
 ## Story IDs
 
@@ -63,11 +64,11 @@ links to the design records behind it.
 - An arc is a milestone that ends with something running -- "v1" means
   "the first fleet that runs," not a package release.
 - Design records in `design/` are historical once written: decisions
-  change by superseding (a new record + a status header), never by
-  editing old content in place.
-- Differences from erledigen's `plans/`: `design/` here plays the role
-  erledigen gives docs/build ADRs (this repo has no ADR system), and
-  arcs play the role of versions.
+  change by superseding (a new record + a status header; standing
+  decisions live as ADRs in `docs/adr/`), never by editing old
+  content in place.
+- `design/` holds the depth behind stories; `docs/adr/` holds the
+  standing decisions themselves.
 
 ## Writing rules
 

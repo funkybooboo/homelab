@@ -430,12 +430,12 @@ where the fix lives. Code comments link here instead of retelling.
   r8169 hygiene; effect unclear, kept off. RECURRING RISK: the
   256-ring drops are structural under burst loads -- vzdump
   nights and parallel converges will re-trigger it.
-  STRUCTURAL FIXES (backlog, priority raised): Intel NIC for
-  truenas (matches the open-hardware purchasing preference;
-  the i226 class is cheap), the r8125 out-of-tree driver as a
-  software-only option, and the pve-shared mount re-decide
-  (hard + sane timeouts, or move write-heavy guests to
-  local-lvm). ALSO: this retroactively explains the USER-6
+  STRUCTURAL FIXES (backlog, priority raised): replace the
+  truenas hardware -- a NEW NAS per ADR-0024 (2026-11-30: the
+  current NAS cannot take an internal NIC swap; operator
+  prefers replacing the box), the r8125 out-of-tree driver as
+  the interim software option, and the pve-shared mount
+  re-decide (hard + sane timeouts; resolved by ADR-0024). ALSO: this retroactively explains the USER-6
   40-min dpkg stall and the CT-creation timeouts on pve-shared.
 
 - **exit 137 in a memory-limited LXC = UNMARKED cgroup OOM** (the

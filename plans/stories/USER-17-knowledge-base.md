@@ -1,42 +1,52 @@
 # USER-17: host the knowledge base
 
-As the operator, I want my knowledge base (Daily/, Notes/, Personal/,
-School/ + loose md like regex.md, numerical_bases.md) served to me
-from the homelab so it is reachable from any device and backed up
-with the fleet instead of living only on my laptop.
+As the operator, I want my personal notes vault served from the
+homelab so I can read, write, and edit my markdown notes from any
+device -- laptop, phone, tablet -- instead of the vault living
+only on my laptop (I used Obsidian for this; I no longer want an
+editor-tethered vault).
 
-**Status**: planned (idea recorded 2026-11-25)
-**Corpus**: ~/Documents/knowlege_base (~markdown, organized in dirs)
+**Status**: planned (vision confirmed 2026-11-30)
+**Corpus**: /home/nate/Documents/knowlege_base (yes, spelled that
+way) -- an Obsidian vault, ~3.2MB: Daily/ (journal + dashboard),
+Notes/ (topic trees, e.g. Notes/AI, Notes/Apache), Personal/,
+School/, loose md (regex.md, numical_bases.md, thoughts.md)
 **Arc**: v3 (personal-content family)
 
-## The operator's instinct + the options
+## Requirement
 
-The idea on the table: **writebook** (the ONCE trio, USER-16).
-Writebook is book-shaped -- writing and PUBLISHING volumes with
-structure and polish. A living knowledge base is notes-shaped:
-edited often, browsed by topic, never "finished". The fit is
-workable (organize each topic as a book) but it fights the tool.
+- Markdown in, markdown out: the files stay plain .md on disk,
+  no proprietary store, no lock-in (the Obsidian corpus imports
+  as-is).
+- Read + EDIT from a phone and tablet browser (not just a reader).
+- Tailnet-reachable; the corpus is tier-0 (original writing,
+  unrecoverable) so it moves under the fleet's backup umbrella.
+- Wikilinks/relative links between notes are nice-to-have;
+  plain-link and relative-path support is the minimum.
 
-Options, recorded for the build-time decision:
+## Options (the build-time decision, Phase 0)
 
-1. **forgejo + mdbook (the fleet-native answer)** -- the corpus is
-   already markdown; the hub already hosts it; a small job renders
-   mdbook static HTML served over tailscale serve. Zero new
-   services, git history for free, private by default. Search is
-   mdbook's built-in.
-2. **writebook** -- the operator's instinct; best if the base
-   should become curated, polished volumes over time.
-3. **linkwarden** (USER-7, already restoring) -- if the base is
-   mostly link-annotated research rather than original writing.
+Recorded honestly: the earlier options (mdbook via forgejo,
+writebook, linkwarden) do not fit this requirement -- mdbook is
+read-only static, writebook is book-shaped publishing, linkwarden
+is link-research shaped. What fits an Obsidian replacement is a
+notes-application class; candidates to research at open:
 
-Whatever serves it, the corpus moves under the fleet's backup
-umbrella (truenas tier-0 -- this one is NOT re-fetchable).
+- a self-hosted markdown-notes app with web editing (candidates:
+  outline, memos, silverbullet, joplin-server, trilium --
+  pick by Phase 0 against the requirement list above)
+- forgejo + a lightweight web editor over a git repo (the
+  corpus-native option: zero new services, git history for free,
+  but phone editing needs proving)
+
+Per [ADR-0023](../../docs/adr/0023-application-isolation.md),
+whichever app ships as its own CT, self-contained.
 
 ## Acceptance criteria
 
-- [ ] Corpus lives on the fleet (NFS mount or git repo), not the
-      laptop
-- [ ] Readable from any operator device via the tailnet
-- [ ] Backup path verified (this corpus is tier-0: original
-      writing, unrecoverable)
-- [ ] A write-from-phone story exists or is declined
+- [ ] Corpus lives on the fleet, backed up (tier-0)
+- [ ] Readable AND editable from phone + tablet via the tailnet
+- [ ] Files remain plain markdown on disk (no store migration)
+- [ ] Wikilinks/cross-links work or their loss is accepted
+      on record
+- [ ] A write-from-phone session verified by the operator

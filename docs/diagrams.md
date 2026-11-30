@@ -97,9 +97,12 @@ flowchart TB
     RPI["raspberrypi .11<br/>quorum member, zero guests"]
 ```
 
-(All guest rootfs disks live on pve-shared NFS, so any guest can
-land on any node; this placement is the current intent, not a
-constraint.)
+(Guest rootfs disks live on pve-shared NFS, so any guest can
+land on any node -- EXCEPT four local-lvm exceptions from the
+2026-11-29 incidents: linkwarden 219, meilisearch 220, omnivore
+221, n8n-sandbox 108. They rejoin shared storage in OPS-32
+phase 1, after the new NAS; this placement is the current
+intent, not a constraint.)
 
 ## 4. The tailnet overlay
 
@@ -177,7 +180,7 @@ dns.quad9.net -- one no-log, malware-filtering party resolves
 for the whole house; the ISP sees only the WireGuard stream,
 and a WAN failover keeps the DNS leg TLS-encrypted.
 
-**Boot order (a law, identity rule 7).**
+**Boot order (identity rule 7).**
 
 1. **truenas first** -- NFS must exist before guests boot.
 2. **then the PVE nodes** -- quorum before workloads.

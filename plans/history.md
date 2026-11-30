@@ -532,3 +532,45 @@ Two scanner findings on the public repo, both closed same-day:
   files, never on a command line. The nightly protonpass->
   bitwarden cronmaster job mirrors them into vaultwarden
   automatically, closing the loop the scheduler was built for.
+
+## 2026-11-30: USER-8 closed; the repo re-organized around ADRs
+
+- USER-8 CLOSED: the operator verified omnivore's PDF rendering
+  matches the ~/Books originals (the pdf.js wasm decoder fix;
+  web image self-built as omnivore-web:f7a1d7f6-wasmfix).
+  Upstream PR #4768 opened (omnivore-app/omnivore, account
+  funkybooboo, branch fix/pdf-wasm-decoders) -- two one-line
+  changes, CLA signed; the local patch retires at the next pin
+  roll if it merges. USER-18 (books library) is COMPLETE --
+  shipped as the omnivore import; the calibre/kavita options
+  were not needed.
+
+- The repo's decision record became idiomatic: decisions moved
+  from issues.md prose into [docs/adr/](../docs/adr/) as
+  numbered ADRs (same numbers as their source questions, so
+  "decision #23" reads as ADR-0023). ADR-0023 application
+  isolation (the "architecture law" renamed, evidence + audit
+  in design/application-isolation.md); ADR-0024 classic shared
+  storage + HA, AMENDED: the operator cannot install a NIC in
+  the current NAS, so the replace-on-failure stance resolves as
+  a NEW NAS purchase (gates OPS-32 phase 0; the boot-pool-on-USB
+  risk folds in). ADR-0015 (centralized databases) marked
+  SUPERSEDED; ADR-0020 marked partly superseded. issues.md now
+  holds open questions only (codeberg cap, linkwarden JWE 401).
+
+- Roadmap re-shaped: two tracks (v3 remainder in numeric order;
+  storage + HA gated on the new NAS, isolation retirements
+  interleaved -- OPS-33 meili-into-linkwarden runs BEFORE
+  OPS-32 P1 so the merged CT moves once). The VLAN backlog blob
+  moved to its design home (design/household-vlans.md).
+  USER-17 re-scoped: the knowledge base is the Obsidian vault
+  at ~/Documents/knowlege_base; the requirement is read+EDIT
+  markdown from any device (the mdbook/writebook/linkwarden
+  options were honest misses for that).
+
+- Docs sweep: data.md rewritten under ADR-0023 (per-app posture,
+  grandfathered table); access.md gained the sync row + a
+  repaired freshrss row; verify.md's front list regenerated from
+  the manifests (20 fronts); diagrams.md's "all rootfs on
+  pve-shared" claim corrected (four local-lvm exceptions);
+  quirks.md's structural-fix note updated to the new-NAS path.

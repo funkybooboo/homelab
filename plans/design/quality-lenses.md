@@ -64,7 +64,7 @@ the plan.
 
 ### Reliability -- covered
 
-- Boot-order law (identity rule 7); reboot runbook executable and
+- Boot order (identity rule 7); reboot runbook executable and
   proven; nofail media mounts (a dead truenas degrades, never
   hangs a node); jellyfin's media-wait guard.
 - Every converge idempotent and verified; drift is checkable

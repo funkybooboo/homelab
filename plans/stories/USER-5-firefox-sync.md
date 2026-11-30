@@ -28,7 +28,7 @@ and [../design/browser-off-cloud.md](../design/browser-off-cloud.md)
 - [x] syncstorage-rs deployed as a container_guest manifest on the
       current cluster (Mozilla image, digest-pinned; tokenserver
       enabled via env, per the design record)
-- [x] MySQL 8.0 as the shared mysql guest CT 107 (decision #20:
+- [x] MySQL 8.0 as the shared mysql guest CT 107 (ADR-0020:
       postgres impossible upstream -- no postgres backend; in-guest
       also rejected by the operator, other services reuse this
       guest; mysql:8.0.46 digest-pinned, LAN-listen like postgres,
@@ -59,7 +59,7 @@ and [../design/browser-off-cloud.md](../design/browser-off-cloud.md)
 - Node placement: framework is re-entering guest rotation
   (roadmap); this guest is a candidate for landing there -- the
   split is picked at migration time.
-- REBASED 2026-11-28 (decision #20): mysql moved out of the sync
+- REBASED 2026-11-28 (ADR-0020): mysql moved out of the sync
   guest into the shared mysql CT 107 (.20) per the operator
   directive; the sync guest (CT 216, framework, pve-shared --
   stateless app, migratable) points its DATABASE_URLs across the

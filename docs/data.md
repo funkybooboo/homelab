@@ -1,59 +1,73 @@
 # Data architecture
 
-Where each service's data lives and why. The decision record is
-[issues item 15](../plans/issues.md). Companion docs:
-[maintenance.md](./maintenance.md), [diagrams.md](./diagrams.md).
+Where each service's data lives and why. The governing decisions:
+[ADR-0023 application isolation](../docs/adr/0023-application-isolation.md)
+(current), superseding
+[ADR-0015 centralized databases](../docs/adr/0015-centralized-databases.md).
+Companion docs: [maintenance.md](./maintenance.md),
+[diagrams.md](./diagrams.md).
 
-## The policy: one engine, database-per-service
+## The policy: one app per CT, self-contained
 
-Structured app data CENTRALIZES in the shared postgres (CT 101):
-one cluster, **one database + one role per service**.
+Each application keeps its own database, search index, and object
+storage inside its own CT, whatever containers its upstream
+compose ships. Apps integrate through public APIs, never through
+shared state. Fleet control-plane (ntfy, monitoring, cronmaster,
+tailnet) is exempt: the watchers cannot live inside what they
+watch.
 
-- One engine to patch, back up, monitor, and point analytics at.
-- Never one shared schema: services must not read or migrate each
-  other's tables (blast radius, migration collisions, no clean
-  per-service restore).
-- Per-service scram credentials in `local/` (gitignored); no app
-  ever connects as a superuser; the postgres superuser has no
-  remote password at all.
+- Blast radius: a database failure takes down its one app, not
+  the fleet (proven twice 2026-11-29: the linkwarden storm and
+  the omnivore connection exhaustion were both contained).
+- Grandfathered violations retire one app at a time, lowest risk
+  first, crown jewels last (the schedule in
+  [application-isolation.md](../plans/design/application-isolation.md);
+  phase 1 = [OPS-33](../plans/stories/OPS-33-meili-into-linkwarden.md)).
+- What survives from the centralized era: least privilege at the
+  connection level -- per-service role + scram credentials in
+  `local/` (gitignored); no app ever connects as a superuser.
 
 ## The fleet map
 
 | Service | Store | Why |
 | --- | --- | --- |
-| n8n, freshrss, linkwarden, forgejo | shared postgres | native support; they land there as their stories run |
+| omnivore CT 221 | bundled pgvector postgres + rustfs, in-CT | first citizen of the policy |
+| n8n, n8n-sandbox | sqlite, in-CT | compliant; self-contained |
 | vaultwarden | SQLite (deliberate) | tier-0: its availability must not depend on shared infra; dumped + B2'd independently |
-| ntfy | sqlite cache | transient state, not data |
 | jellyfin, navidrome, audiobookshelf | embedded DBs | metadata is derived state; the media FILES on NFS are the data |
 | prometheus, loki | their own stores | purpose-built; forcing metrics/logs into a RDBMS is an anti-pattern |
 | grafana | sqlite + provisioning files | dashboards live in git; rebuild = converge |
-| monero | LMDB | inherent to the blockchain |
-| superset (when queued) | shared pg + valkey cache | metadata in the cluster; queries per-service databases as sources |
+| freshrss, linkwarden, forgejo | shared postgres CT 101 (grandfathered) | retirement phase 2/3: own bundled postgres per app |
+| syncstorage | shared mysql CT 107 (grandfathered) | upstream is mysql-only; retirement phase 3: mysql into the sync CT |
+| meilisearch CT 220 | linkwarden's private engine (grandfathered) | retirement phase 1 = OPS-33: folds into CT 219 |
+| superset (when queued) | own pg + valkey, in-CT | reaches per-service databases as read-only analytics sources |
 
 ## Practices
 
-1. Credentials: per-service role + password, `local/`, referenced by
-   roles; never in git.
+1. Credentials: per-service role + password, `local/`, referenced
+   by roles; never in git.
 2. Migrations: apps own their schemas; we never hand-edit service
    tables; upgrades ride the app's own tooling.
 3. Backups, layered: vzdump Saturdays (image, auto-covers new
-   guests) + nightly per-database `pg_dump` once services land
-   (fast logical restore) + B2 offsite (the pg CT rootfs sits on a
-   truenas dataset, so offsite covers it twice) + the old-fleet
+   guests) + B2 offsite (every truenas dataset) + the old-fleet
    dump archive. A backup is not proven until it has been restored
-   (quarterly drill, OPS-14).
+   (quarterly drill, OPS-14). Per-database logical dumps arrive
+   with each isolation retirement (the app's own store gets its
+   own dump path).
 4. Monitoring: postgres_exporter on the OPS-11 backlog; slow-query
    log to loki when it matters.
 5. Versions: Debian's postgres only (no PGDG); major upgrades ride
    distro releases as their own story.
-6. Classification: tier-0 (vaultwarden, isolated), service data
-   (shared cluster), media (NFS), ephemeral (metrics/logs/caches
-   with retention -- never treated as precious).
+6. Classification: tier-0 (vaultwarden, isolated; omnivore's
+   library, fresh imports), service data, media (NFS), ephemeral
+   (metrics/logs/caches with retention -- never treated as
+   precious).
 
-## Apache Superset (the goal state)
+## Apache Superset
 
-The reason to centralize: one analytics layer reaches everything.
-Where its data comes from, the grafana-vs-superset split, and the
-source inventory live in one place:
+The analytics layer reaches each service's database as a
+read-only source (integration, not sharing -- rule 2 of the
+policy). Where its data comes from, the grafana-vs-superset
+split, and the source inventory live in one place:
 [the observability design](../plans/design/observability-dashboards.md).
 Story: [USER-20](../plans/stories/USER-20-personal-data-superset.md).

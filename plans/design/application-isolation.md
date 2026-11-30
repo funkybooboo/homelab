@@ -1,19 +1,18 @@
-# The architecture law (decision #23, operator-confirmed 2026-11-29)
+# Application isolation (ADR-0023, operator-confirmed 2026-11-29)
 
-> **AMENDED by decision #24 (2026-11-29)**: the storage-layer
-> element is REVERSED by operator directive -- the classic path
-> wins: every guest's storage moves to pve-shared with Proxmox
-> HA + native DLB. What survives from #23: one app per CT, no
-> app sharing another app's stateful backing, the control-plane
-> exemption, and k3s as a hosting platform (never isolation).
-> Hardware stance: what fails gets replaced. Full context:
-> OPS-32-shared-storage-ha.md.
+> **Storage element amended by ADR-0024 (2026-11-29, NAS
+> replacement amended 2026-11-30)**: every guest's storage moves
+> to pve-shared with Proxmox HA + native DLB -- the classic path.
+> What survives from ADR-0023: one app per CT, no app sharing
+> another app's stateful backing, the control-plane exemption,
+> and k3s as a hosting platform (never isolation). Databases
+> ride each app's own CT, on shared disk.
 
-One application per CT, self-contained; zero shared stateful infra
-between applications; fleet control-plane exempt; k3s is a hosting
-platform, not an isolation mechanism.
+One application per CT, self-contained; zero shared stateful
+infrastructure between applications; fleet control-plane exempt;
+k3s is a hosting platform, not an isolation mechanism.
 
-## The law
+## The policy
 
 1. **Every application is self-contained in its CT** -- including
    whatever containers its own upstream compose ships: its
@@ -35,12 +34,13 @@ platform, not an isolation mechanism.
    helm-shaped apps (FXA), never an isolation mechanism.** CTs
    already deliver isolation (proven twice on 2026-11-29:
    linkwarden's preservation storm and omnivore's connection
-   exhaustion each stayed inside their own CT). The k3s trigger is
-   unchanged: the first self-made-software story or the FXA gate.
-   If that arc never happens, k3s never needs to happen.
-5. **New apps follow the law at build time.** Existing violations
-   are grandfathered and retired one application at a time, lowest
-   risk first, crown jewels last -- never a big-bang retrofit.
+   exhaustion each stayed inside their own CT). The k3s trigger
+   is unchanged: the first self-made-software story or the FXA
+   gate. If that arc never happens, k3s never needs to happen.
+5. **New apps follow the policy at build time.** Existing
+   violations are grandfathered and retired one application at a
+   time, lowest risk first, crown jewels last -- never a
+   big-bang retrofit.
 
 ## Why (the evidence, from this fleet's own incidents)
 
@@ -62,16 +62,16 @@ platform, not an isolation mechanism.
 
 | Guest | Verdict | Action |
 |---|---|---|
-| omnivore CT 221 (bundled pgvector postgres + rustfs) | COMPLIANT | first citizen of the law |
+| omnivore CT 221 (bundled pgvector postgres + rustfs) | COMPLIANT | first citizen of the policy |
 | n8n CT 218 (sqlite), n8n-sandbox CT 108 | COMPLIANT | -- |
 | searxng CT 212 | COMPLIANT | user-facing application; n8n consumes its public API (rule 2) |
-| meilisearch CT 220 | VIOLATION (phase 1) | folds into linkwarden's CT -- it is linkwarden's private engine, no other consumer, no user front |
+| meilisearch CT 220 | VIOLATION (phase 1) | folds into linkwarden's CT (OPS-33) -- it is linkwarden's private engine, no other consumer, no user front |
 | freshrss (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
 | linkwarden (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
 | forgejo (db in shared postgres CT 101) | VIOLATION (phase 3 -- crown jewel) | own bundled postgres; one maintenance window, backup-first |
 | syncstorage (mysql CT 107, the operator's live browser data) | VIOLATION (phase 3 -- crown jewel) | own bundled mysql; one maintenance window, backup-first |
 | ntfy, prometheus/loki, grafana, cronmaster | EXEMPT | fleet control-plane (rule 3) |
 
-Phase 1 may proceed at the next maintenance window (linkwarden
-restart required). Phases 2-3 are one app per window, each gated
-on a verified vzdump taken AFTER the migration.
+Phase 1 is [OPS-33](../stories/OPS-33-meili-into-linkwarden.md).
+Phases 2-3 are one app per window, each gated on a verified
+vzdump taken AFTER the migration.

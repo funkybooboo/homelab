@@ -1,8 +1,8 @@
 # Identity: the homelab constitution
 
-Every story obeys these rules. They are immutable in the erledigen
-sense: a rule change is a new design record that supersedes, not an
-edit here.
+Every story obeys these rules. They change by superseding (an
+[ADR](../../docs/adr/) that names the successor), never by editing
+old content in place.
 
 ## The identity
 
@@ -36,10 +36,12 @@ replaceable part.
    VM).
 6. **Services earn resurrection**: curated, not wholesale; the unused
    stay archived, cheap to resurrect later.
-7. **Boot order is a law**: truenas first (on a UPS), then nodes, then
-   guests.
-8. **The non-goals are constitution**: no Kubernetes, no Ceph, no VLANs
-   in v1, no closed-loop push apply of cluster ops.
+7. **Boot order is fixed**: truenas first (on a UPS), then nodes,
+   then guests.
+8. **The non-goals are constitutional**: no Ceph, no VLANs in
+   v1, no closed-loop push apply of cluster ops. (The no-Kubernetes
+   non-goal was superseded by [ADR-0022](../docs/adr/0022-k3s-hosting.md):
+   k3s is a hosting platform, gated on a named trigger.)
 9. **Tool upgrades respect their pins** (never upgrade OPNsense ahead
    of the matching oxlorg release).
 10. **Extract before wipe; the offsite backup (B2) never stops.**

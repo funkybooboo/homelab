@@ -6,21 +6,33 @@ the counts here are the current fleet.
 ## 1. The https fronts (from any tailnet device)
 
 ```
-https://adminer.tail54538d.ts.net      -> 200 (DB UI)
-https://ntfy.tail54538d.ts.net         -> 200 (subscribe UI)
-https://grafana.tail54538d.ts.net      -> 302 (login redirect)
-https://prometheus.tail54538d.ts.net   -> 302 (redirect to /graph)
-https://vaultwarden.tail54538d.ts.net  -> 200 (password manager UI)
-https://forgejo.tail54538d.ts.net      -> 302 (login redirect)
-https://gitea-mirror.tail54538d.ts.net  -> 200 (sync app UI)
-https://jellyfin.tail54538d.ts.net     -> 200 (media UI)
+https://adminer.tail54538d.ts.net        -> 200 (DB UI)
+https://ntfy.tail54538d.ts.net           -> 200 (subscribe UI)
+https://grafana.tail54538d.ts.net        -> 302 (login redirect)
+https://prometheus.tail54538d.ts.net     -> 302 (redirect to /graph)
+https://vaultwarden.tail54538d.ts.net   -> 200 (password manager UI)
+https://forgejo.tail54538d.ts.net       -> 302 (login redirect)
+https://gitea-mirror.tail54538d.ts.net   -> 200 (sync app UI)
+https://jellyfin.tail54538d.ts.net      -> 200 (media UI)
 https://navidrome.tail54538d.ts.net     -> 302 (login redirect)
 https://audiobookshelf.tail54538d.ts.net -> 200 (media UI)
+https://it-tools.tail54538d.ts.net      -> 200 (open UI)
+https://searxng.tail54538d.ts.net       -> 200 (metasearch UI)
+https://excalidraw.tail54538d.ts.net    -> 200 (whiteboard UI)
+https://drawio.tail54538d.ts.net        -> 200 (diagrams UI)
+https://cronmaster.tail54538d.ts.net     -> 200/302 (scheduler UI)
+https://freshrss.tail54538d.ts.net       -> 302 (login redirect)
+https://sync.tail54538d.ts.net          -> 200 (firefox sync)
+https://n8n.tail54538d.ts.net           -> 302 (workflow UI)
+https://linkwarden.tail54538d.ts.net    -> 302 (login redirect)
+https://omnivore.tail54538d.ts.net      -> 200 (reading app UI)
 ```
 
-Real LE certs (padlock in the browser). If a front 502s: the guest's
-service is down (check 5, below); if it doesn't resolve: tailscale is
-off on YOUR device (fronts are tailnet-only).
+The list is the manifests' `tailnet_serve` fields; a new front
+joins this list when its guest ships (see [access.md](./access.md)
+for sign-ins). Real LE certs (padlock in the browser). If a front
+502s: the guest's service is down (check 5, below); if it doesn't
+resolve: tailscale is off on YOUR device (fronts are tailnet-only).
 
 ## 2. Loki (the log pipeline)
 

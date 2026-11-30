@@ -13,7 +13,8 @@ every service tailnet-only, and this repo as the source of truth --
 
 | Path | What it is |
 |------|------------|
-| [`plans/`](plans/) | The erledigen-style planning system: identity (constitution), roadmap (arcs v0-v5 + Backlog), stories (one file per work item), design records, history, issues. Start at [`plans/roadmap.md`](plans/roadmap.md). |
+| [`plans/`](plans/) | The planning system: identity (constitution), roadmap (eras + the parallel storage/HA track + Backlog), stories (one file per work item), design records, history, issues. Start at [`plans/roadmap.md`](plans/roadmap.md). |
+| [`docs/adr/`](docs/adr/) | Architecture decision records: every standing decision, one file each, supersessions named in place. |
 | [`ansible/`](ansible/) | The IaC home: inventory + facts (`inventory/host_vars/*.yml` is THE per-machine registry, `group_vars/all.yml` the LAN plan), pinned collections in `requirements.yml`, playbooks + roles (`playbooks/roles/<name>/` -- one role per service guest), playbook static files (`playbooks/files/keys/` = the admin pubkey the bootstrap flow installs). |
 | [`guests/`](guests/) | The fleet declaration: one YAML per guest, read by the converge/update/verify loop. This, not the PVE UI, is the list of what should exist. |
 | [`scripts/`](scripts/) | The operator's toolbelt -- bring-up + fleet tools, run from debbie over ssh (by you, or by a directed assistant acting as you). See each header for usage. |
@@ -41,5 +42,6 @@ constitution, [`plans/identity.md`](plans/identity.md)).
   checks drift read-only. Hand-edits on boxes are expected to be
   overwritten (or flagged, if a manifest has not caught up).
 * Every commit references the story it serves; decisions live in
-  `plans/issues.md` (answered questions + reasoning), demand lives in
-  `plans/stories/`, design rationale lives in `plans/design/`.
+  [`docs/adr/`](docs/adr/), open questions in `plans/issues.md`,
+  demand lives in `plans/stories/`, design rationale lives in
+  `plans/design/`.
