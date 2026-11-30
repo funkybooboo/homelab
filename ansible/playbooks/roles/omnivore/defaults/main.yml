@@ -1,9 +1,10 @@
-# omnivore defaults -- THE PIN SHEET (USER-8). Resolved 2026-11-29.
-# Source: master commit, the newest at build time (the repo is
-# NOT archived despite the story's stale premise; commits landed
-# through 2026-11-23). Images: the :latest tags as ghcr serves
-# them, digest-pinned. Pin rolls: scripts/roll-pins.sh pattern.
-omnivore_src_commit: "f7a1d7f6bdf897c78b8a525257c51c0447669e33"
+# omnivore defaults -- THE PIN SHEET (USER-8). Resolved 2026-11-29;
+# src rolled 2026-11-30 to the merge of our upstream PR #4768
+# (bc8edc97 = main tip at roll time; carries the pdf.js wasm
+# fix OURSELVES upstreamed). Images: the :latest tags as ghcr
+# serves them, digest-pinned. Pin rolls: scripts/roll-pins.sh
+# pattern -- the src gate re-extracts when this commit changes.
+omnivore_src_commit: "bc8edc97a36008f1c77a3f278fcb75a6ae4a9373"
 omnivore_pgvector_digest: "sha256:d3a9d8ac27bb7e05e333ef25b634d2625adaa85336ab729954b9e94859bf6fa7"
 omnivore_api_digest: "sha256:1b8ae797905f52ed49820ee01a1652b1763184c385fc753812b7e7ddf450b0b9"
 omnivore_web_digest: "sha256:43180fe19b409d4cbdb682fe4baf0cc190bbdfc3ffd110bd56fae8b7e69067ef"

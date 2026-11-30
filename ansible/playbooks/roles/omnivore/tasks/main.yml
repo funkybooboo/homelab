@@ -34,17 +34,24 @@
 
 # The pinned source. Upstream ships the migrate step as a BUILD
 # from the repo (packages/db/Dockerfile + setup.sh), so the CT
-# carries the exact frozen tree. The tarball URL embeds the
-# commit, making the pin self-documenting; the marker file makes
-# re-converges skip the download (idempotent).
-- name: pinned source marker (skips the download on re-runs)
-  ansible.builtin.stat:
-    path: /opt/omnivore/.src-pin
+# carries the exact frozen tree. The marker + content compare
+# makes re-converges skip the download unless the pin ROLLS
+# (then the stale tree is retired and re-extracted).
+- name: read the pinned source marker
+  ansible.builtin.command:
+    argv: [cat, /opt/omnivore/.src-pin]
   register: _src_pin
+  changed_when: false
+  failed_when: false
 
-- name: pinned source tree present
-  when: not _src_pin.stat.exists
+- name: pinned source tree present (re-extracts when the pin rolls)
+  when: ( _src_pin.stdout | default('') | trim ) != omnivore_src_commit
   block:
+    - name: retire the stale tree (the pin rolled)
+      ansible.builtin.file:
+        path: /opt/omnivore/src
+        state: absent
+
     - name: download the pinned source tarball
       ansible.builtin.get_url:
         url: "https://github.com/omnivore-app/omnivore/archive/{{ omnivore_src_commit }}.tar.gz"
@@ -75,37 +82,14 @@
         path: /tmp/omnivore-src.tar.gz
         state: absent
 
-# --- pdf.js wasm fix (2026-11-29) -------------------------------------
-# Upstream ships pdf.js 6.3.289 with NO wasm decoders and never
-# passes wasmUrl to getDocument -- every JPX/JBIG2-encoded image
-# (Crafting Interpreters' cover smask is jpx) renders blank. The
-# self-host web image therefore self-builds from this patched
-# tree. All three steps are idempotent re-runs.
-
-- name: wasm decoder assets staged (version-matched npm tarball)
-  ansible.builtin.shell: |
-    set -eu
-    DEST=/opt/omnivore/src/packages/web/public/pdfjs-dist/wasm
-    if test -f "$DEST/.staged"; then exit 0; fi
-    cd /tmp
-    curl -fsSL -o pdfjs-wasm.tgz https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.3.289.tgz
-    mkdir -p "$DEST"
-    tar xzf pdfjs-wasm.tgz -C "$DEST" --strip-components=2 package/wasm/
-    rm -f pdfjs-wasm.tgz
-    touch "$DEST/.staged"
-    echo STAGED
-  register: _wasm_stage
-  changed_when: "'STAGED' in _wasm_stage.stdout"
-  notify: rebuild omnivore web image
-
-- name: reader patched to pass wasmUrl
-  ansible.builtin.replace:
-    path: /opt/omnivore/src/packages/web/components/templates/article/pdf.js/PdfArticleContainer.tsx
-    # negative lookahead: no match once wasmUrl already follows
-    # (prevents double-insert on converge re-runs)
-    regexp: "cMapUrl: window.location.origin \\+ '/pdfjs-dist/cmaps/',(?!\\s*wasmUrl)"
-    replace: "cMapUrl: window.location.origin + '/pdfjs-dist/cmaps/',\n      wasmUrl: window.location.origin + '/pdfjs-dist/wasm/',"
-  notify: rebuild omnivore web image
+# --- pdf.js wasm fix: UPSTREAM as of bc8edc97 (our PR #4768,
+# --- merged 2026-11-30) -------------------------------------
+# The reader passes wasmUrl and the Dockerfile copies the wasm
+# assets from node_modules; nothing to patch locally anymore.
+# The two build patches below remain because upstream still
+# builds its cloud image shape here: the self-host next config
+# (library rewrites + the type-debt flags) and the CT-sized
+# build heap. All idempotent re-runs.
 
 - name: web build uses upstream's SELF-HOST next config
   # next.config.self.js is upstream's self-hosting config: it
