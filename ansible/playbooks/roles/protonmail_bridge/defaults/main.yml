@@ -1,0 +1,18 @@
+# protonmail_bridge defaults
+# The restore source convention (same as the media roles and
+# container_guest): controller-side extraction under
+# legacy-extraction/, restored only-while-unmarked.
+bridge_restore_base: "{{ playbook_dir | dirname | dirname }}/legacy-extraction"
+
+# The official deb, digest-pinned (GitHub release asset sha256 --
+# Proton publishes no apt repo; the old fleet's installer fetched
+# GitHub releases the same way).
+bridge_version: "3.27.2"
+bridge_deb_url: "https://github.com/ProtonMail/proton-bridge/releases/download/v3.27.2/protonmail-bridge_3.27.2-1_amd64.deb"
+bridge_deb_sha256: "cf08332dcc4a332c3592476855e2007e6daadbcdac11fab6af83470a3255a8dc"
+
+# The account-state home (the gpg keyring + gluon store are the
+# app; the initialized stamp gates the service via
+# ConditionPathExists -- no state, no run).
+bridge_home: /home/protonbridge
+bridge_user: protonbridge

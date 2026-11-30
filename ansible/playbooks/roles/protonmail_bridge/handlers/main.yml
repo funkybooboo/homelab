@@ -1,0 +1,6 @@
+# restart protonmail bridge
+- name: restart protonmail bridge
+  ansible.builtin.systemd:
+    name: protonmail-bridge.service
+    state: restarted
+    daemon_reload: true

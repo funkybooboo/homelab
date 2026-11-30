@@ -1,0 +1,110 @@
+# protonmail_bridge -- the official deb, run headless as the old
+# fleet ran it; the gpg keyring + gluon store restored from the
+# Nov-21 dump only-while-unmarked. The initialized stamp gates
+# every unit (ConditionPathExists): with no state nothing runs,
+# so an empty CT converges green and the restore window stays
+# open until the controller holds the extraction.
+- name: the account user (system user; the state home is its own)
+  ansible.builtin.user:
+    name: "{{ bridge_user }}"
+    system: true
+    create_home: true
+    home: "{{ bridge_home }}"
+    shell: /usr/sbin/nologin
+
+- name: the deb fetched (official GitHub release asset,
+        sha256-pinned; Proton publishes no apt repo)
+  ansible.builtin.get_url:
+    url: "{{ bridge_deb_url }}"
+    dest: "/tmp/protonmail-bridge_{{ bridge_version }}_amd64.deb"
+    checksum: "sha256:{{ bridge_deb_sha256 }}"
+    mode: "0644"
+  register: _bridge_deb
+
+- name: the deb installed
+  ansible.builtin.apt:
+    deb: "/tmp/protonmail-bridge_{{ bridge_version }}_amd64.deb"
+    state: present
+  notify: restart protonmail bridge
+
+- name: the units deployed (service + socket-activated proxies;
+        byte-shape from old CT 126, proven headless)
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - protonmail-bridge.service
+    - protonmail-bridge-imap.socket
+    - protonmail-bridge-smtp.socket
+    - protonmail-bridge-imap-proxy.service
+    - protonmail-bridge-smtp-proxy.service
+  notify: restart protonmail bridge
+
+- name: restore marker present? (once-only gate)
+  ansible.builtin.stat:
+    path: "{{ bridge_home }}/.container-restore.done"
+  register: _bridge_restored
+
+- name: controller holds a real extraction? (files, not a bare dir)
+  when: not _bridge_restored.stat.exists
+  become: false
+  ansible.builtin.command:
+    argv: [find, "{{ bridge_restore_base }}/from-dump-126", -type, f, -print, -quit]
+  register: _bridge_src
+  delegate_to: localhost
+  changed_when: false
+  failed_when: false
+
+- name: account state restored (only while unmarked AND the source
+        holds files; an absent source leaves the window OPEN)
+  when:
+    - not _bridge_restored.stat.exists
+    - (_bridge_src.stdout | default('') | length) > 0
+  block:
+    - name: the copy (synchronize over ssh; numeric chown -- the
+            state home is the user's own)
+      ansible.posix.synchronize:
+        src: "{{ bridge_restore_base }}/from-dump-126/"
+        dest: "{{ bridge_home }}/"
+        rsync_opts:
+          - "--chown={{ bridge_user }}:{{ bridge_user }}"
+      notify: restart protonmail bridge
+
+    - name: gpg perms hardened (gpg refuses loose private keys)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ bridge_user }}"
+        group: "{{ bridge_user }}"
+      loop:
+        - { path: "{{ bridge_home }}/.gnupg", mode: "0700" }
+        - { path: "{{ bridge_home }}/.gnupg/private-keys-v1.d", mode: "0700" }
+        - { path: "{{ bridge_home }}/.gnupg/trustdb.gpg", mode: "0600" }
+        - { path: "{{ bridge_home }}/.gnupg/pubring.kbx", mode: "0600" }
+        - { path: "{{ bridge_home }}/.protonmailbridge-initialized", mode: "0644" }
+
+    - name: restore marker written (INSIDE the block)
+      ansible.builtin.copy:
+        dest: "{{ bridge_home }}/.container-restore.done"
+        owner: "{{ bridge_user }}"
+        group: "{{ bridge_user }}"
+        mode: "0644"
+        content: |
+          Managed by make converge (protonmail_bridge role).
+          Restore source: {{ bridge_restore_base }}/from-dump-126.
+          This marker present = the restore RAN.
+
+- name: the units enabled (ConditionPathExists means no state =
+        quietly skipped, not failed)
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop:
+    - protonmail-bridge-imap.socket
+    - protonmail-bridge-smtp.socket
+    - protonmail-bridge.service

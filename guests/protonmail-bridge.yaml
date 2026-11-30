@@ -1,0 +1,22 @@
+# protonmail-bridge.yaml -- the Proton IMAP/SMTP endpoint
+# (USER-12; state restored from the Nov-21 dump of old CT 126).
+# NOT a container_guest: Proton ships no official image; the
+# official deb from ProtonMail/proton-bridge GitHub releases,
+# digest-pinned, run headless -- the old fleet's own proven
+# shape. Self-contained per ADR-0023: the gpg keyring + gluon
+# account store in /home/protonbridge ARE the app. Bichon
+# (USER-11, 192.168.1.71) consumes its IMAP proxy on :143.
+name: protonmail-bridge
+vmid: 225
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: pve-shared
+cores: 1
+memory: 2048
+swap: 1024
+disk: 8
+ip: 192.168.1.72
+role: protonmail_bridge
+mounts: []
+features: []

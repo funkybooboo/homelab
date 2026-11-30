@@ -60,13 +60,14 @@
     - name: the copy (synchronize -- the copy module crawls at
             ~0.5 files/s over ssh+NFS and a restore tree is thousands
             of small files; the jellyfin lesson applies. Numeric owner
-            33, the container's www-data. Merge semantics, no --delete
+            from the manifest data_dir (default 33 = www-data, the
+            legacy media shape). Merge semantics, no --delete
             (the container may hold live state during a re-run)
       ansible.posix.synchronize:
         src: "{{ container_restore_base }}/{{ app_restore.src }}/"
         dest: "{{ app_restore.dest_parent }}data/"
         rsync_opts:
-          - "--chown=33:33"
+          - "--chown={{ app_container.data_dir.owner | default('33') }}:{{ app_container.data_dir.group | default('33') }}"
       notify: restart app compose
 
     - name: restore marker written (INSIDE the block -- only when

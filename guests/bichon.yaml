@@ -1,0 +1,41 @@
+# bichon.yaml -- the mail archive (USER-11; restored from the
+# Nov-21 dump of old CT 125). Self-contained per ADR-0023: one
+# container, journal+blob archive + tantivy indices under /data,
+# its own IMAP source config in app state, no external backing.
+# Official image, digest-pinned at 1.6.2 -- the BYTE-EXACT
+# version of the restored data; rolls to 2.x only after the
+# operator verifies the archive (roll-pins.sh).
+name: bichon
+vmid: 224
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: pve-shared
+cores: 2
+memory: 2048
+swap: 2048
+disk: 12
+ip: 192.168.1.71
+role: container_guest
+container:
+  image: docker.io/rustmailer/bichon
+  digest: "sha256:1f15a8e3d64589f2a0d6e486004eb54f345741de6e7d3589d961a07c22ca8e00"
+  port: 15630         # CT-local listen (fronted by tailnet serve)
+  target: 15630
+  volumes:
+    - "/opt/app/data:/data"
+  data_dir:
+    owner: "1000"     # the image runs as 1000:1000
+    group: "1000"
+  env:
+    BICHON_ROOT_DIR: "/data"
+    BICHON_ENCRYPT_PASSWORD: "env:BICHON_ENCRYPT_PASSWORD"  # local/bichon.env
+    BICHON_PUBLIC_URL: "https://bichon.tail54538d.ts.net"
+    BICHON_CORS_ORIGINS: "https://bichon.tail54538d.ts.net"
+restore:                       # only-while-unmarked (the role gate)
+  src: from-dump-125          # legacy-extraction/ on the controller
+  dest_parent: /opt/app/       # -> /opt/app/data
+tailnet: true
+tailnet_serve: 15630      # https://bichon.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)
