@@ -18,9 +18,22 @@ all guests, storage `pve-backups` (the truenas NFS export),
 snapshot mode, zstd, prune keep-last=4 keep-monthly=3. New guests
 are covered automatically.
 
+Serialized posture (2026-11-29, the NAS drop decision):
+datacenter.cfg `max_workers: 2` (per node) + job bwlimit 100
+MiB/s. The default (CPU threads clamped to 8, unlimited) was the
+vzdump-night storm shape.
+
 ```sh
 pvesh get /cluster/backup-info    # verify the job on any node
 ```
+
+vzdump requires /var/tmp/vzdump to exist and never creates it;
+tmpfiles aging silently removed it on three nodes, and the Nov
+28 scheduled run covered only aspires (found and fixed
+2026-11-29: /etc/tmpfiles.d/vzdump.conf on every node via the
+node_glue role; re-created at every boot). If a Saturday
+produces fewer archives than the fleet has guests, check the
+per-node task log for the tmpdir error first.
 
 Failure notifications go to PVE's notification system, whose only
 target is mail-to-root -- silent unless postfix relays. This is a

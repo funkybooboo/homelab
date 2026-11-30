@@ -76,8 +76,60 @@ ride the middleware DB, so staying on TrueNAS is the low-risk
 path). The generic-SFF option from earlier research is superseded
 by these in-family swaps.
 
-## Where this leaves OPS-32 P0
+## Measurement 1: the controlled burst (2026-11-29, PASSED)
 
-P0 is now a measured decision, not a blind purchase: apply the
-free mitigation, run two vzdump nights, read the counters, then
-either keep the box (P0 clears at $0) or order the F2-424/F4-424.
+Same evening as the tuning: a manual vzdump of all 12
+framework-local guests under the new posture (EEE off, backlog
+sysctls, max_workers 2, bwlimit 100 MiB/s), 10s counter
+sampler on the NAS for the full ~30-minute run.
+
+**Result: zero on every tick** -- no rx drops, no rx_missed,
+no rx_fifo, no softnet drops/squeezes; node load stayed at the
+two compress workers; no D-state pile; all 12 archives landed.
+The final cumulative ethtool counters covered the whole run:
+still all zero.
+
+Honest caveats: one burst, not the rule's two nights; and the
+serialized posture itself carries much of the load (the old
+incident posture was up to 8 unlimited workers -- now
+cluster default max_workers=2 + job bwlimit). Saturday's
+scheduled run is confirmation night 2, under identical knobs.
+
+The ring finding that reshaped the mitigation: **the driver
+caps RX at 256** -- ethtool -G 4096 is impossible on this chip;
+the "4096 ring = 6MB buffer" argument is void. EEE, however,
+was ACTIVE on the storage link (a genuine drop/latency suspect)
+and is now disabled. The free fix that remains: EEE + backlog
+sysctls + serialized writers.
+
+## Standing posture (cluster-wide, 2026-11-29)
+
+- truenas: /root/nic-tuning.sh, POSTINIT script id 1
+  (initshutdownscript) -- survives reboots, re-verified after
+  upgrades by hand.
+- /etc/pve/datacenter.cfg: max_workers: 2 (per node).
+- vzdump job backup-6b4b8255-4743: bwlimit 102400 KiB/s.
+- /etc/tmpfiles.d/vzdump.conf on every node (see below).
+
+## The separate bug this test surfaced: vzdump tmpdir
+
+The first test run failed with "tmpdir '/var/tmp/vzdump' does
+not exist" -- vzdump never creates it, and tmpfiles aging had
+removed it on 3 of 4 nodes. Last Saturday's scheduled run
+therefore covered ONLY aspires (6 archives vs ~50 the week
+before); thermaltake's task log confirms the same error. The
+fleet's image backup was silently broken for a week.
+
+Fix: /etc/tmpfiles.d/vzdump.conf (d /var/tmp/vzdump, no age =
+never cleaned, re-created every boot), deployed live on all
+four nodes + carried by the node_glue role for every future
+converge/enrollment.
+
+## Where this leaves the decision
+
+- Night 1 (controlled, serialized): PASSED, zero drops.
+- Night 2 (Saturday scheduled, same knobs, now with the tmpdir
+  fixed so all four nodes actually run): confirmation.
+- If Saturday is clean: keep the box at $0 -- the serialized
+  posture holds on the 256-ring Realtek.
+- If drops appear: used F2-424/F4-424 per the candidates above.

@@ -47,11 +47,11 @@ those databases ride each app's CT on shared storage.
 
 - [ ] P0: measured decision per
       [design/nas-replacement.md](../design/nas-replacement.md):
-      apply the free mitigation (ring 4096 + backlog sysctls +
-      vzdump max-workers/bwlimit), run two vzdump nights, read
-      the counters -- keep the box at $0 if drops stay zero, else
-      a used TerraMaster F2-424/F4-424 (~$260-360, M.2 boot +
-      M.2 i226 NIC; the USB boot pool retires with it). Then
+      mitigation SHIPPED 2026-11-29 (EEE off, backlog sysctls,
+      POSTINIT persistence, max_workers=2, bwlimit 100MiB/s);
+      controlled 12-guest burst test PASSED (zero drops every
+      tick); Saturday's scheduled run = confirmation night
+      (now with the vzdump tmpdir fixed on all nodes). Then
       mount hardening + a burst test (apt storm on a fresh CT;
       no D-pile, write+sync under 1s)
 - [ ] P0.5: [OPS-33](./OPS-33-meili-into-linkwarden.md) -- meili

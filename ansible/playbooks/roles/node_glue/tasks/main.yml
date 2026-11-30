@@ -414,3 +414,23 @@
       };
       Unattended-Upgrade::Automatic-Reboot "false";
     mode: "0644"
+
+# --- vzdump tmpdir (found 2026-11-29: the scheduled Saturday run
+# --- failed on 3 of 4 nodes with "tmpdir does not exist"; vzdump
+# --- never creates it and tmpfiles aging removes the empty dir)
+- name: vzdump tmpdir tmpfiles drop-in (re-created every boot)
+  ansible.builtin.copy:
+    src: vzdump-tmpfiles.conf
+    dest: /etc/tmpfiles.d/vzdump.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: ensure vzdump tmpdir
+
+- name: vzdump tmpdir present now (not just at next boot)
+  ansible.builtin.file:
+    path: /var/tmp/vzdump
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"

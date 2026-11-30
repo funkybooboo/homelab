@@ -604,3 +604,30 @@ Two scanner findings on the public repo, both closed same-day:
   (~$260-360; M.2 NVMe boot + M.2 i226 adapter, B+M key).
   Baseline counters captured 2026-11-30 (idle: ring 256, all
   zero, link already 1Gbps).
+
+## 2026-11-29 (evening): NAS P0 measurement night 1 + the vzdump
+## tmpdir bug
+
+- The free mitigation shipped and was measured in the same
+  evening: EEE off (it was ACTIVE on the storage link), backlog
+  sysctls (max_backlog 16384, budget 600), /root/nic-tuning.sh
+  as a TrueNAS POSTINIT script (id 1). The driver CAPS the RX
+  ring at 256 -- the research's ethtool -G 4096 item is
+  impossible on this chip; recorded in
+  [design/nas-replacement.md](./design/nas-replacement.md).
+- Cluster posture serialized: datacenter.cfg max_workers: 2,
+  vzdump job bwlimit 100 MiB/s (PVE 9 trap: the job API takes
+  --bwlimit but rejects --maxworkers/--concurrent; the
+  concurrency knob is max_workers in datacenter.cfg).
+- Controlled test: manual vzdump of all 12 framework-local
+  guests under the new posture, 10s counter sampler on the NAS
+  for the full run. Result: ZERO drops on every tick; all 12
+  archives landed. Night 2 = Saturday's scheduled run, same
+  knobs.
+- SEPARATE BUG found by the test: vzdump requires
+  /var/tmp/vzdump and never creates it; tmpfiles aging had
+  removed it on 3 of 4 nodes, so the Nov 28 scheduled backup
+  covered ONLY aspires (6 archives; thermaltake's task log
+  confirms the error). Fixed live on all nodes
+  (/etc/tmpfiles.d/vzdump.conf) and made declarative in the
+  node_glue role (files/vzdump-tmpfiles.conf + handler).

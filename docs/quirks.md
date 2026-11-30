@@ -432,12 +432,19 @@ where the fix lives. Code comments link here instead of retelling.
   nights and parallel converges will re-trigger it.
   STRUCTURAL FIXES (measured path, design record:
   plans/design/nas-replacement.md): the F2-425 base has NO
-  M.2/PCIe slots -- no internal NIC or boot disk is possible,
-  USB boot is structural. Free mitigation first (ring 4096,
-  backlog sysctls, vzdump max-workers/bwlimit, POSTINIT
-  persistence); two vzdump nights of zero drop counters = keep
-  the box. Counters climb = used F2-424/F4-424 (M.2 NVMe boot +
-  M.2 i226 adapter, ~$260-360). ALSO: this retroactively explains the USER-6
+  M.2/PCIe slots and the driver CAPS THE RX RING AT 256
+  (ethtool -G 4096 impossible; the research's main lever is
+  void). Free mitigation SHIPPED 2026-11-29: EEE off (was
+  ACTIVE on the storage link), backlog/budget sysctls,
+  cluster max_workers=2 + vzdump bwlimit 100MiB/s, POSTINIT
+  persistence. Controlled 12-guest burst test: ZERO drops on
+  every tick. Saturday's scheduled run = confirmation night.
+  If drops appear under the serialized posture: used
+  F2-424/F4-424 (M.2 NVMe boot + M.2 i226 adapter, ~$260-360).
+  ALSO FOUND + FIXED: vzdump requires /var/tmp/vzdump (never
+  creates it; tmpfiles aging removed it on 3 of 4 nodes) --
+  the Nov 28 scheduled backup covered ONLY aspires. tmpfiles.d
+  drop-in on all nodes now, carried by node_glue. ALSO: this retroactively explains the USER-6
   40-min dpkg stall and the CT-creation timeouts on pve-shared.
 
 - **exit 137 in a memory-limited LXC = UNMARKED cgroup OOM** (the

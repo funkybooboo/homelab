@@ -8,3 +8,7 @@
     state: started
     enabled: true
     daemon_reload: true
+
+- name: ensure vzdump tmpdir
+  ansible.builtin.command: systemd-tmpfiles --create
+  changed_when: true
