@@ -33,6 +33,20 @@
     state: present
   notify: restart protonmail bridge
 
+- name: the keychain stack installed (the old CT's shape: dbus,
+        libsecret, pass -- the bridge vault key lives in
+        protonbridge's password-store, gpg-encrypted; without
+        these the bridge logs 'no keychain' and the vault stays
+        unencrypted -- dump evidence, CT 126 dpkg status)
+  ansible.builtin.apt:
+    name:
+      - dbus
+      - dbus-daemon
+      - libsecret-1-0
+      - pass
+    state: present
+  notify: restart protonmail bridge
+
 - name: the units deployed (service + socket-activated proxies;
         byte-shape from old CT 126, proven headless)
   ansible.builtin.copy:
