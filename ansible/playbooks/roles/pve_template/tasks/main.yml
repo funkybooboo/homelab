@@ -1,6 +1,12 @@
 # pve_template -- ensure the base Debian CT template exists on
 # SHARED storage (pve-shared:vztmpl), so every node can create
 # guests from it. Cluster-level: one download, all nodes see it.
+# Retry: the storage-content API read is NFS-backed; on
+# pve-thermaltake (the known-slow truenas path) it measures
+# ~5.2s under load -- squarely against the proxmoxer client's
+# hardwired 5s read timeout. The task is a read-only check; a
+# latency race must not kill a fleet converge. (The mount
+# hardening story, OPS-32 phase 2, is the root fix.)
 - name: Debian 13 standard template present on pve-shared
   community.proxmox.proxmox_template:
     api_host: "{{ pve_api_host }}"
@@ -17,3 +23,7 @@
     storage: pve-shared
     template: debian-13-standard_13.6-1_amd64.tar.zst
     state: present
+  register: _pve_tpl
+  retries: 3
+  delay: 10
+  until: _pve_tpl is not failed
