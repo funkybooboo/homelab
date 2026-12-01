@@ -78,6 +78,7 @@ sessions, L = an era's backbone.
 |-------|-------|------------|------|-----------|
 | v3 curation | ACTIVE (keeps done; trio + family remain) | - | L | the curated list running and documented |
 | Storage + HA (OPS-32 + ADR-0023 retirements) | parallel; P0 RESOLVED (option 1, disks ordered) | CMR disks arrive -> swap + burst test -> the return moves | L | any node dies, the fleet keeps running |
+| Upstream sovereignty (OPS-34) | planned (design recorded) | after the ONCE trio, or any quiet window | M | every dependency kept local + a fast fork-fix loop |
 | v4 automation polish | queued | v3 close + the opening protocol | L | durability + visibility + automation |
 | v5 platform refresh | queued | v4 close, hardware appetite | M/L | router re-platform, QDevice re-role |
 | Backlog | demand recorded | a named trigger fires | - | nothing queued silently |
@@ -166,6 +167,20 @@ freshrss/linkwarden own postgres, then the forgejo and
 syncstorage crown jewels) interleave with the storage moves --
 each is one window, vzdump-gated, never two storage-heavy
 operations in one window.
+
+## Parallel track: upstream sovereignty (planned)
+
+The operator's direction (2026-12-01): keep local copies of
+the repos, images, and artifacts the fleet relies on, and be
+operationally ready to fork-fix-contribute upstream. The
+theme + the runbook live in
+[design/artifact-sovereignty.md](./design/artifact-sovereignty.md);
+[OPS-34](./stories/OPS-34-upstream-sovereignty.md) is the
+story: registry CT 228 (retention copies via skopeo, not a
+pull-through cache), forgejo pull-mirrors of the upstream app
+repos, the vztmpl + Windows-ISO archive gaps. Additive and
+storage-light: it can run in any quiet window without
+competing with the disk-swap track.
 
 ## v4: Automation polish (queued)
 
