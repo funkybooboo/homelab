@@ -33,7 +33,7 @@
     state: present
   notify: restart protonmail bridge
 
-- name: the keychain stack installed (the old CT's shape: dbus,
+- name: the keychain stack installed (the old CT shape -- dbus,
         libsecret, pass -- the bridge vault key lives in
         protonbridge's password-store, gpg-encrypted; without
         these the bridge logs 'no keychain' and the vault stays
