@@ -4,7 +4,11 @@ As the operator, I want the speedtest history back -- the
 running record of LAN/ISP performance over time -- so that the
 measurement series continues unbroken.
 
-**Status**: planned (operator-confirmed keep, 2026-11-23)
+**Status**: IN PROGRESS 2026-11-30 as a FRESH start per the
+operator ("it has no useful data in it") -- the history-restore
+intent below is SUPERSEDED; the series restarts from today.
+CT 226 (framework, .73), container_guest, linuxserver image
+digest-pinned.
 **Arc**: v3
 
 ## Acceptance criteria

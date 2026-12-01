@@ -1,0 +1,34 @@
+# speedtest.yaml -- the speed test record (USER-13; FRESH start
+# per operator 2026-11-30: "it has no useful data in it" -- no
+# restore; the measurement series starts anew). Self-contained
+# per ADR-0023: one container, sqlite + history under /config,
+# its own scheduled tests. Official linuxserver image,
+# digest-pinned (upstream app v1.15.3).
+name: speedtest
+vmid: 226
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: pve-shared
+cores: 1
+memory: 512
+swap: 512
+disk: 8
+ip: 192.168.1.73
+role: container_guest
+container:
+  image: docker.io/linuxserver/speedtest-tracker
+  digest: "sha256:5b9532220c558055a999bee20b190adc5a17c6fdbdc81b7af44538773899ae59"
+  port: 80            # CT-local listen (fronted by tailnet serve)
+  target: 80
+  volumes:
+    - "/opt/app/data:/config"
+  data_dir:
+    owner: "1000"     # lscr PUID
+    group: "1000"
+  env:
+    TZ: "America/Edmonton"
+tailnet: true
+tailnet_serve: 80         # https://speedtest.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)
