@@ -36,19 +36,47 @@ mail via the bridge's IMAP endpoint, the two stories land
 together -- the bridge supplies the account, bichon keeps the
 letters. The Nov-21 dump likely holds both halves.
 
-## School email (operator request 2026-11-30)
+## School email (operator request 2026-11-30) -- DONE 2026-12-01
 
-The operator's school email is M365 with the tenant locked
-down: no IMAP, no app passwords. Path: one-time export (Outlook
-desktop .pst export; the sanctioned client still exports even
-on locked tenants) -> bichon's built-in PST import (web upload
-accepts PST since 1.6.1; bichonctl imports PST/MBOX/EML since
-0.3.x) -> school mail lands in the same searchable archive.
-Static (cannot accumulate via IMAP; re-export when wanted),
-backed up with the CT vzdump like everything else. If Outlook
-desktop export is also blocked by policy, the honest fallback is
-asking the tenant admin for a takeout -- nothing else is
-available to a locked-down user.
+Executed exactly on this path: Outlook classic .pst export on
+winbox1 (the tenant allows the sanctioned client even locked
+down) -> 2.06 GB backup.pst (1966 MiB, UNDER the 2048 MB web
+upload limit) -> imported via the server's upload-import
+endpoint (8451/8451, folders preserved) into a nosync account
+nate.stott@usu.edu. The reusable path is scripted:
+scripts/bichon-import-pst.sh (header documents the endpoint,
+the size-limit trap, and the two operational traps found
+live); scripts/windows/README.md carries the Outlook-side
+export + download-verification runbook. Static archive (cannot
+accumulate via IMAP; re-export when wanted), backed up with
+the CT vzdump like everything else. If a future tenant blocks
+desktop export too, the honest fallback is asking the tenant
+admin for a takeout -- nothing else is available to a
+locked-down user.
+
+## 1.6.2 pin retired (2026-12-01): roll to 2.4.6
+
+The byte-exact 1.6.2 pin was held until the operator verified
+the restored archive -- verification happened (search, PST
+import, spot checks), and 1.6.2's email viewer had a real bug:
+it renders bodies as data:text/html iframes, which paint BLANK
+in Firefox (the operator's browser; white-wall on every
+email; reproduced headlessly both ways). Roll to 2.4.6 via the
+manifest digest (roll-pins.sh pattern), then the documented
+one-time steps, all with a fresh vzdump taken first:
+1. container starts in maintenance (503) on the v1 layout;
+2. bichon-admin menu item "Migrate v1.x -> v2.x" driven via a
+   pty (script(1) + docker exec -it; the menu is dialoguer,
+   NO non-interactive mode): root /data, defaults; fjall
+   -> bichon-blob, STORAGE_VERSION=2;
+3. reindex: bichon-admin reindex --yes --bichon-root-dir
+   /data (this one IS non-interactive); old index kept at
+   bichon-indices.old-* for rollback;
+4. docker restart, verify (proton count 12124 byte-identical,
+   school 8448, search + blob reads healthy), operator
+   confirmed Firefox rendering;
+5. cleanup: fjall keyspaces/journal deleted (blobs/ kept),
+   old index backup deleted. Verified 2026-12-01.
 
 ## Re-baseline (2026-11-28)
 

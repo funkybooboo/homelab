@@ -101,3 +101,61 @@ Created per this runbook; sshd driven over ssh post-setup;
 Tailscale joined (100.81.150.115); guest agent up (PVE sees
 the VM). School-mail export purpose: classic Outlook via
 office.com school sign-in -> .pst -> bichon import.
+
+## Exporting a .pst for the bichon import (Outlook Classic)
+
+The school-mail path (executed 2026-12-01): classic Outlook
+(the ODT-installed suite; the preinstalled New Outlook has NO
+export) signs into the locked-down M365 tenant, downloads the
+mailbox, exports a .pst, and the controller relays it into
+bichon via `scripts/bichon-import-pst.sh` (that script's
+header documents the server-side path and its traps).
+
+Export: File -> Open & Export -> Import/Export -> "Export to
+a file" -> "Outlook Data File (.pst)" -> select the ACCOUNT
+ROOT (not just Inbox) -> tick "Include subfolders". The save
+dialog defaults to `Documents\Outlook Files\` -- NOT
+Downloads; that is where the 2 GB backup.pst landed.
+
+### Verify the mail actually downloaded first (operator notes)
+
+Outlook Classic only exports what is cached locally -- a .pst
+from a half-synced profile is silently incomplete. Checks,
+cheap to expensive:
+
+- Live sync progress: the status bar shows "Connected /
+Sending / Receiving"; double-click it for the Send/Receive
+Progress dialog (per-folder progress, item counts, last
+success). F9 kicks a Send/Receive All on demand.
+- Download scope (M365/Exchange, Cached Exchange Mode):
+File -> Account Settings -> double-click the account ->
+More Settings -> Advanced -> the "Mail to keep offline"
+slider -- set to All for a full export. This slider is the
+usual culprit when older mail "never arrives".
+- IMAP (if ever used): same dialog, Folder Options
+(headers-only vs full items incl. attachments), plus
+Subscribed Folders (right-click account -> IMAP Folders)
+controls which folders sync at all. Ctrl+Alt+S
+(Send/Receive Groups) -> Edit -> confirm "Download complete
+items including attachments" and that the account is included
+in the group.
+- Ground truth: switch to Work Offline (Send/Receive tab) --
+whatever still opens while offline is really on disk. The
+local cache is the .OST in `%localappdata%\Microsoft\Outlook\`;
+its size growing in File Explorer is a crude but real progress
+meter during a big sync.
+- Error visibility: Folder List view -> Sync Issues
+(Conflicts / Local Failures / Server Failures) shows
+repeatedly-failing items; Account Settings shows
+Disconnected vs connected; the status bar says "Working
+Offline" if offline mode is already on.
+- Stuck download: restart Outlook, Send/Receive on the one
+folder (or right-click -> Properties -> Synchronization ->
+Synchronize this folder). Persistent stalls mean a corrupt
+OST -- rebuild the profile data file, or check the same
+mailbox in Outlook on the web to rule out server-side.
+
+Then export, and import with
+`bash scripts/bichon-import-pst.sh <account-email>
+'C:/Users/nate/Documents/Outlook Files/<file>.pst'`
+from the ops repo on the controller.

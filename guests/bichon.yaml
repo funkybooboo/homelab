@@ -2,9 +2,12 @@
 # Nov-21 dump of old CT 125). Self-contained per ADR-0023: one
 # container, journal+blob archive + tantivy indices under /data,
 # its own IMAP source config in app state, no external backing.
-# Official image, digest-pinned at 1.6.2 -- the BYTE-EXACT
-# version of the restored data; rolls to 2.x only after the
-# operator verifies the archive (roll-pins.sh).
+# Image rolled 1.6.2 -> 2.4.6 (2026-12-01): the restored archive
+# was operator-verified (search + PST import), and 1.6.2's email
+# viewer (data:text/html iframe) renders BLANK in Firefox --
+# upstream's srcdoc viewer fixes it. The 1.x->2.x blob migration
+# (fjall -> bichon-blob, via bichon-admin in-CT) ran with a fresh
+# vzdump taken first; old fjall keyspaces kept until verified.
 name: bichon
 vmid: 224
 state: present
@@ -19,7 +22,7 @@ ip: 192.168.1.71
 role: container_guest
 container:
   image: docker.io/rustmailer/bichon
-  digest: "sha256:1f15a8e3d64589f2a0d6e486004eb54f345741de6e7d3589d961a07c22ca8e00"
+  digest: "sha256:42dd25a48a43ab3aef4c74ba0f4bb452cabdd03b19e89774ddcc2b655deed17a"
   port: 15630         # CT-local listen (fronted by tailnet serve)
   target: 15630
   volumes:
