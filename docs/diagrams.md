@@ -36,7 +36,7 @@ house rides Proton; the ISP sees one encrypted stream.
 
 ```mermaid
 flowchart LR
-    LAN["the house<br/>(5 nodes, 29 guests,<br/>every client)"]
+    LAN["the house<br/>(5 nodes, 30 guests + VM,<br/>every client)"]
     RT["OPNsense router .1"]
     WG["Proton WireGuard<br/>US-UT#42, NetShield"]
     WWW((the internet))

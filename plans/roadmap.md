@@ -103,7 +103,7 @@ container-guest mechanism (official images, digest-pinned).
 
 Remaining order:
 
-1. [USER-13 speedtest](./stories/USER-13-speedtest-tracker.md)
+1. [USER-14 campfire](./stories/USER-14-campfire.md)
    -- next up
 2. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
    [USER-15 fizzy](./stories/USER-15-fizzy.md),

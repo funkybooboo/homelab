@@ -677,3 +677,13 @@ Two scanner findings on the public repo, both closed same-day:
   School email (M365, tenant-locked) folds in via bichon's
   native PST/MBOX/EML import -- Thunderbird-OAuth first, else
   OWA forward-to-Proton.
+
+- USER-13 SPEEDTEST SHIPPED FRESH (2026-11-30, per the
+  operator's call: no useful data in the old CT's history): CT
+  226 (.73, framework), container_guest,
+  linuxserver/speedtest-tracker digest-pinned, sqlite + the new
+  measurement series under /config, APP_KEY via
+  local/speedtest.env (the app halts init without one --
+  generate with `docker exec -w /app/www <c> php artisan
+  key:generate --show`). Front live; first-run setup (admin
+  account + schedule) is the operator's GUI step.
