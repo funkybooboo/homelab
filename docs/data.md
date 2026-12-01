@@ -42,6 +42,10 @@ watch.
 | freshrss, linkwarden, forgejo | shared postgres CT 101 (grandfathered) | retirement phase 2/3: own bundled postgres per app |
 | syncstorage | shared mysql CT 107 (grandfathered) | upstream is mysql-only; retirement phase 3: mysql into the sync CT |
 | meilisearch CT 220 | linkwarden's private engine (grandfathered) | retirement phase 1 = OPS-33: folds into CT 219 |
+| bichon CT 224 | sqlite + blobs + tantivy index, in-CT under /data | self-contained mail archive; tier-0 vzdump of record; the proton source lives in bridge CT 225 |
+| protonmail-bridge CT 225 | gpg keyring + bridge config, in-CT home | stateful only for the pairing; a re-pair regenerates creds (quirks) |
+| speedtest CT 226 | sqlite, in-CT under /config | self-contained; the series is the product; API token local/speedtest-api.env |
+| apprise CT 227 | stateless (no data worth backing up) | the notification bridge; /config holds only runtime config |
 | superset (when queued) | own pg + valkey, in-CT | reaches per-service databases as read-only analytics sources |
 
 ## Practices

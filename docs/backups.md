@@ -4,12 +4,16 @@ What is backed up, where it goes, and the gaps that remain.
 
 ```mermaid
 flowchart LR
-    GUESTS["guest CTs<br/>(rootfs on pve-shared)"] -- "live disks" --> SHARED["truenas volume1/pve/shared"]
-    NODES["PVE nodes"] -- "vzdump weekly Sat 21:00" --> BACKUPS["truenas volume1/pve/backups"]
-    SHARED -- "cloud-sync" --> B2(("Backblaze B2<br/>weekly Sunday"))
-    BACKUPS -- "cloud-sync" --> B2
+    GUESTS["guest CTs<br/>(rootfs on node local-lvm, interim)"] -- "vzdump weekly Sat 21:00<br/>(snapshot mode, zstd)" --> BACKUPS["truenas volume1/pve/backups"]
+    NODES["PVE nodes"] -- "runs the vzdump job" --> BACKUPS
+    BACKUPS -- "cloud-sync" --> B2(("Backblaze B2<br/>weekly Sunday"))
     HOME["volume1/home/nate<br/>volume1/media"] -- "cloud-sync" --> B2
 ```
+
+(2026-11-30 interim note: guest rootfs lives on node local-lvm
+until the SMR-to-CMR disk swap lands; vzdump coverage was
+verified end-to-end after the move. The guests return to
+shared storage post-swap -- see ADR-0024's second amendment.)
 
 ## vzdump
 

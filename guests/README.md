@@ -13,7 +13,11 @@ vmid: 299             # PVE VMID (see conventions below)
 state: present        # present | absent (absent = destroyed)
 node: pve-thermaltake # creation/placement (HA may move guests later)
 template: debian-13-standard_13.6-1_amd64.tar.zst   # in pve-shared:vztmpl
-storage: pve-shared   # CT rootfs storage (NFS = instant migration)
+storage: local-lvm   # CT rootfs storage. 2026-11-30 interim:
+                      # node-local SSD fleet-wide (the SMR incident);
+                      # guests return to shared storage post-swap
+                      # (ADR-0024). lvmthin cannot host vztmpl --
+                      # templates always come from pve-shared
 cores: 1
 memory: 512           # MB
 swap: 512             # MB

@@ -55,8 +55,9 @@ Two facts about the output:
   the Nov-21 dumps; the pairing survived byte-identical, the
   bridge re-synced the full mailbox, bichon's watermark held and
   the gap month back-filled automatically).
-- **speedtest**: dump exists; restores (or starts fresh) in its
-  own story.
+- **speedtest**: shipped 2026-11-30 as a FRESH start
+  (operator: no useful data in the old CT), CLOSED 2026-12-01;
+  the old dump stays unconsumed, now moot.
 - **freshrss (CT 104)**: dump exists; restores in USER-3 via the
   container-guest mechanism (`restore:` block in the manifest;
   the extraction is the operator's one command below).

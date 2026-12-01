@@ -332,91 +332,6 @@ hardened unit); apt auto-start crash-loops tailscaled in fresh CTs
 and trips systemd's start limit (guest_common drop-in fixes it).
 
 
-## Greenfield arcs (to be written as they ship)
-
-v4 automation polish, v5 platform refresh -- each appended above
-as its stories flip done.
-
-## The extraction ledger
-
-The dump-archive consumption record (the dated table that used to
-live in docs/data-to-extract.md; dates = the dump used, not the
-restore day):
-
-| CT | Service | Newest dump | Outcome |
-| --- | --- | --- | --- |
-| 106 | n8n | 2026-11-21 | extracted (tier 0) |
-| 107 | forgejo hub | 2026-11-21 | restored (OPS-9) |
-| 108 | postgres | 2026-11-21 | restored (OPS-10) |
-| 109 | vaultwarden | 2026-11-21 | restored (USER-1) |
-| 102 | jellyfin | 2026-09-26 | restored (USER-2) |
-| 132 | navidrome | 2026-09-26 | restored (USER-2) |
-| 133 | audiobookshelf | 2026-11-21 | restored (USER-2) |
-
-Re-extraction stays possible for every row; the live archive
-inventory is [docs/archive.md](../docs/archive.md).
-
-## Incidents (pre-v3, carried from the debugging runbook)
-
-- framework vanish x3 (Jul/Sep/Nov 2026): USB NIC same-second
-  disconnect + re-enumerate; node up, network dead, no corosync
-  leave. Mitigated with the udev self-heal in node_glue; permanent
-  fix is a PCIe NIC.
-- The old fleet's hourly pve-reboot-controller was found armed with
-  live flags and a fresh lock; unattended serialized cluster reboots
-  were minutes away. Decommissioned; the standing rule since:
-  cluster-level actions stay human-gated.
-- Service crash-loops on fresh CTs traced to packages shipping
-  without data dirs and without journal-group membership
-  (grafana family), plus fs.protected_regular making stale
-  root-owned files poison O_CREAT. Fixed structurally in
-  guest_common.
-- Jinja '\1' regex backrefs in string literals are octal escapes
-  and silently corrupt generated configs; the prometheus target
-  template was rewritten in for-loop form.
-
-Detail carried from the roadmap's v2 record (the roadmap is
-forward-looking now; this is the last of the shipped narrative):
-
-- Build order inside v2: observability first (every guest born
-  with journald->loki, node_exporter, the five-family watcher +
-  daily heartbeat), then the services.
-- OPS-9 shipped as the operator's Option B: 17 users + 349 repos on
-  the new forgejo (CT 202), sync rebuilt as the old fleet ran it:
-  two gitea-mirror instances (CT 203 github->hub, CT 204
-  github->codeberg; one shared role, base URLs hostname-derived).
-  Nightly schedules; self-owned repos sync green; the
-  phantom-import class (pre-existing collaborator repos) stayed
-  stale-but-present by operator policy, with the exclude list as
-  follow-up. In-app forgejo metrics scraped.
-- The completeness audit: every old-fleet service accounted as
-  live, planned (USER-6..13, OPS-24, the ONCE trio), or
-  consciously deferred (USER-5 with its data warning).
-
-## The secrets incident (2026-11-28)
-
-Two scanner findings on the public repo, both closed same-day:
-
-- The searxng settings secret_key was committed in the manifest
-  (6f50292, an operator tool flagged it): real, exposed, low
-  impact (tailnet-only service, limiter off). ROTATED the same
-  hour; manifests now carry a placeholder token the
-  container_guest role replaces from local/searxng-secret.env
-  at deploy time (fail-loud when absent). The exposed value is
-  dead.
-- GitHub secret-scanning alert 1 (tailscale_api_key): the
-  `tskey-paste-token-here` placeholder in the old example
-  template's history -- never a real key, resolved as
-  false-positive via the API.
-- Standing observation, RESOLVED 2026-11-28: docs/access.md carried
-  the forgejo web password in cleartext (and it matched the
-  operator's broader identity naming). The password was ROTATED
-  via the forgejo admin CLI (console channel; the old string was
-  public in the repo's history and is now dead, verified: web
-  login 303 with the new, 200-rejection with the old) and the doc
-  now points at the Proton Pass vault. The grafana row also no
-  longer states the stale default credential.
-
 ## 2026-11-28: the network era's close (v3 first half done)
 
 - USER-3 daily tools CLOSED (operator-verified: freshrss reads
@@ -533,6 +448,34 @@ Two scanner findings on the public repo, both closed same-day:
   bitwarden cronmaster job mirrors them into vaultwarden
   automatically, closing the loop the scheduler was built for.
 
+## 2026-11-29 (evening): NAS P0 measurement night 1 + the vzdump tmpdir bug
+
+- The free mitigation shipped and was measured in the same
+  evening: EEE off (it was ACTIVE on the storage link), backlog
+  sysctls (max_backlog 16384, budget 600), /root/nic-tuning.sh
+  as a TrueNAS POSTINIT script (id 1). The driver CAPS the RX
+  ring at 256 -- the research's ethtool -G 4096 item is
+  impossible on this chip; recorded in
+  [design/nas-replacement.md](./design/nas-replacement.md).
+- Cluster posture serialized: datacenter.cfg max_workers: 2,
+  vzdump job bwlimit 100 MiB/s (PVE 9 trap: the job API takes
+  --bwlimit but rejects --maxworkers/--concurrent; the
+  concurrency knob is max_workers in datacenter.cfg).
+- Controlled test: manual vzdump of all 12 framework-local
+  guests under the new posture, 10s counter sampler on the NAS
+  for the full run. Result: ZERO drops on every tick; all 12
+  archives landed. Night 2 = Saturday's scheduled run, same
+  knobs.
+- SEPARATE BUG found by the test: vzdump requires
+  /var/tmp/vzdump and never creates it; tmpfiles aging had
+  removed it on 3 of 4 nodes, so the Nov 28 scheduled backup
+  covered ONLY aspires (6 archives; thermaltake's task log
+  confirms the error). Fixed live on all nodes
+  (/etc/tmpfiles.d/vzdump.conf) and made declarative in the
+  node_glue role (files/vzdump-tmpfiles.conf + handler).
+
+
+
 ## 2026-11-30: USER-8 closed; the repo re-organized around ADRs
 
 - USER-8 CLOSED: the operator verified omnivore's PDF rendering
@@ -607,33 +550,6 @@ Two scanner findings on the public repo, both closed same-day:
   Baseline counters captured 2026-11-30 (idle: ring 256, all
   zero, link already 1Gbps).
 
-## 2026-11-29 (evening): NAS P0 measurement night 1 + the vzdump
-## tmpdir bug
-
-- The free mitigation shipped and was measured in the same
-  evening: EEE off (it was ACTIVE on the storage link), backlog
-  sysctls (max_backlog 16384, budget 600), /root/nic-tuning.sh
-  as a TrueNAS POSTINIT script (id 1). The driver CAPS the RX
-  ring at 256 -- the research's ethtool -G 4096 item is
-  impossible on this chip; recorded in
-  [design/nas-replacement.md](./design/nas-replacement.md).
-- Cluster posture serialized: datacenter.cfg max_workers: 2,
-  vzdump job bwlimit 100 MiB/s (PVE 9 trap: the job API takes
-  --bwlimit but rejects --maxworkers/--concurrent; the
-  concurrency knob is max_workers in datacenter.cfg).
-- Controlled test: manual vzdump of all 12 framework-local
-  guests under the new posture, 10s counter sampler on the NAS
-  for the full run. Result: ZERO drops on every tick; all 12
-  archives landed. Night 2 = Saturday's scheduled run, same
-  knobs.
-- SEPARATE BUG found by the test: vzdump requires
-  /var/tmp/vzdump and never creates it; tmpfiles aging had
-  removed it on 3 of 4 nodes, so the Nov 28 scheduled backup
-  covered ONLY aspires (6 archives; thermaltake's task log
-  confirms the error). Fixed live on all nodes
-  (/etc/tmpfiles.d/vzdump.conf) and made declarative in the
-  node_glue role (files/vzdump-tmpfiles.conf + handler).
-
 ## 2026-11-30: ADR-0025 writebook committed; USER-10 jupyter
 ## shipped fresh; USER-9 closed
 
@@ -687,3 +603,139 @@ Two scanner findings on the public repo, both closed same-day:
   generate with `docker exec -w /app/www <c> php artisan
   key:generate --show`). Front live; first-run setup (admin
   account + schedule) is the operator's GUI step.
+
+
+- THE SMR INCIDENT + THE INTERIM MOVE + THE NAS DECISION
+  (2026-11-30 / 2026-12-01): the fleet-wide slowness root cause
+  found -- TrueNAS volume1 is a mirror of two Seagate ST4000DM004
+  BarraCudas, SMR drives, collapsing into shingle-rewrite stalls
+  under the live workload (97% busy at ~6 writes/sec, 547ms
+  latency; SMART clean both -- a fitness failure, not a drive
+  failure). Every loop-mounted CT rootfs over NFS was hostage;
+  framework hit load 54. INTERIM (operator-approved): all 23
+  loop-backed CTs moved to node local-lvm via pct move-volume
+  (offline moves, one command each, reversible; vzdump verified
+  end-to-end after -- live test dump of CT 226 -> NAS archive).
+  Node loads collapsed (framework 54 -> ~4). DECISION
+  (ADR-0024 second amendment): OPTION 1 -- repair the box in
+  place: 2x WD Purple WD40PURZ (CMR) via online zpool replace
+  one disk at a time, plus a mirrored USB boot pool (SanDisk
+  pair). Install-day plan + measurements in
+  design/nas-replacement.md; the discarded alternatives in
+  design/nas-research-brief.md. Guests return to shared storage
+  when the new pool + mount hardening pass the burst test.
+
+- BICHON 2.4.6 + THE SCHOOL MAIL LANDED (2026-12-01): the
+  Firefox white-body viewer bug (bichon 1.6.2 rendered mail as a
+  data:-URL iframe -- blank in Firefox, fine in Chromium; root
+  cause proven via headless screenshot + pixel analysis)
+  justified the pin roll; the 1.x -> 2.x Fjall-to-blob migration
+  ran via the pty-driven bichon-admin menu + the mandatory
+  one-time reindex, fresh vzdump first, and the operator
+  verified in Firefox after. The school mailbox (M365, no
+  export path but classic Outlook on winbox1) landed via the
+  1966MiB backup.pst -> scripts/bichon-import-pst.sh -> bichon's
+  upload-import API: 8451/8451 messages, 0 failed, folders
+  preserved, imported as a nosync account. School-mail scope
+  CLOSED.
+
+- USER-13 CLOSED + THE APPRISE BRIDGE (2026-12-01): speedtest
+  CT 226 fully wired -- hourly schedule + pinned SLC servers
+  (manifest env), the lscr sqlite-symlink "readonly database"
+  bug fixed via DB_DATABASE, the public API verified end-to-end
+  (token in local/speedtest-api.env), prometheus scraping
+  /prometheus (allowed-IP gated). The app's ntfy channel is
+  deprecated upstream (removed end of Jan 2026): NEW CT 227
+  apprise (.74:8000, linuxserver/apprise-api digest-pinned) is
+  the fleet notification bridge -- bad-news-only threshold
+  alerts ride apprise -> ntfy topic homelab -> the phone;
+  verified end-to-end. Four new quirks recorded; the
+  guests.yml ostemplate default pinned to pve-shared (CT 227's
+  build caught the local-lvm template trap).
+
+
+## Greenfield arcs (to be written as they ship)
+
+v4 automation polish, v5 platform refresh -- each appended above
+as its stories flip done.
+
+## The extraction ledger
+
+The dump-archive consumption record (the dated table that used to
+live in docs/data-to-extract.md; dates = the dump used, not the
+restore day):
+
+| CT | Service | Newest dump | Outcome |
+| --- | --- | --- | --- |
+| 106 | n8n | 2026-11-21 | extracted (tier 0) |
+| 107 | forgejo hub | 2026-11-21 | restored (OPS-9) |
+| 108 | postgres | 2026-11-21 | restored (OPS-10) |
+| 109 | vaultwarden | 2026-11-21 | restored (USER-1) |
+| 102 | jellyfin | 2026-09-26 | restored (USER-2) |
+| 132 | navidrome | 2026-09-26 | restored (USER-2) |
+| 133 | audiobookshelf | 2026-11-21 | restored (USER-2) |
+
+Re-extraction stays possible for every row; the live archive
+inventory is [docs/archive.md](../docs/archive.md).
+
+## Incidents (pre-v3, carried from the debugging runbook)
+
+- framework vanish x3 (Jul/Sep/Nov 2026): USB NIC same-second
+  disconnect + re-enumerate; node up, network dead, no corosync
+  leave. Mitigated with the udev self-heal in node_glue; permanent
+  fix is a PCIe NIC.
+- The old fleet's hourly pve-reboot-controller was found armed with
+  live flags and a fresh lock; unattended serialized cluster reboots
+  were minutes away. Decommissioned; the standing rule since:
+  cluster-level actions stay human-gated.
+- Service crash-loops on fresh CTs traced to packages shipping
+  without data dirs and without journal-group membership
+  (grafana family), plus fs.protected_regular making stale
+  root-owned files poison O_CREAT. Fixed structurally in
+  guest_common.
+- Jinja '\1' regex backrefs in string literals are octal escapes
+  and silently corrupt generated configs; the prometheus target
+  template was rewritten in for-loop form.
+
+Detail carried from the roadmap's v2 record (the roadmap is
+forward-looking now; this is the last of the shipped narrative):
+
+- Build order inside v2: observability first (every guest born
+  with journald->loki, node_exporter, the five-family watcher +
+  daily heartbeat), then the services.
+- OPS-9 shipped as the operator's Option B: 17 users + 349 repos on
+  the new forgejo (CT 202), sync rebuilt as the old fleet ran it:
+  two gitea-mirror instances (CT 203 github->hub, CT 204
+  github->codeberg; one shared role, base URLs hostname-derived).
+  Nightly schedules; self-owned repos sync green; the
+  phantom-import class (pre-existing collaborator repos) stayed
+  stale-but-present by operator policy, with the exclude list as
+  follow-up. In-app forgejo metrics scraped.
+- The completeness audit: every old-fleet service accounted as
+  live, planned (USER-6..13, OPS-24, the ONCE trio), or
+  consciously deferred (USER-5 with its data warning).
+
+## The secrets incident (2026-11-28)
+
+Two scanner findings on the public repo, both closed same-day:
+
+- The searxng settings secret_key was committed in the manifest
+  (6f50292, an operator tool flagged it): real, exposed, low
+  impact (tailnet-only service, limiter off). ROTATED the same
+  hour; manifests now carry a placeholder token the
+  container_guest role replaces from local/searxng-secret.env
+  at deploy time (fail-loud when absent). The exposed value is
+  dead.
+- GitHub secret-scanning alert 1 (tailscale_api_key): the
+  `tskey-paste-token-here` placeholder in the old example
+  template's history -- never a real key, resolved as
+  false-positive via the API.
+- Standing observation, RESOLVED 2026-11-28: docs/access.md carried
+  the forgejo web password in cleartext (and it matched the
+  operator's broader identity naming). The password was ROTATED
+  via the forgejo admin CLI (console channel; the old string was
+  public in the repo's history and is now dead, verified: web
+  login 303 with the new, 200-rejection with the old) and the doc
+  now points at the Proton Pass vault. The grafana row also no
+  longer states the stale default credential.
+

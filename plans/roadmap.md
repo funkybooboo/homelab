@@ -28,13 +28,16 @@ Two tracks run in parallel from here:
 - **v3 remainder** -- bichon/bridge + speedtest + jupyter +
   opengist shipped (USER-13 CLOSED 2026-12-01: hourly series
   live, bad-news alerts via the apprise bridge, prometheus
-  scraped); next: the ONCE trio,
-  the personal-content family, the router 26.1 closer.
+  scraped); the school mailbox LANDED via the winbox1 pst path
+  (8451 messages, bichon 2.4.6 with the Firefox viewer fix);
+  next: the ONCE trio, the personal-content family, the
+  router 26.1 closer.
 - **Storage + HA** (ADR-0024, OPS-32) -- root cause found
   2026-11-30: the NAS pool is SMR; live CT storage moved to node
-  local-lvm as the interim. P0 now resolves as a hardware
-  choice (see the NAS decision standing item); mount hardening
-  and the HA moves resume on the new shared tier.
+  local-lvm as the interim. RESOLVED as option 1 (disks
+  ordered); the next gate is the swap itself -- then mount
+  hardening, the return moves, and the HA stack (see the NAS
+  decision standing item).
 
 ## Standing items
 
@@ -56,11 +59,11 @@ One line each; detail lives where the item points.
   still predates the merge). The fork (funkybooboo/omnivore)
   is delete-now -- operator call; deleting it also clears the
   GitGuardian test-fixture noise.
-- **Watch**: the backup-verify n8n workflow's first green silence;
-  Saturday 21:00 vzdump -- the first scheduled run under the
-  serialized posture and the tmpdir fix (expect ALL nodes'
-  archives; fewer than the guest count = check the per-node
-  task log).
+- **Watch**: the backup-verify n8n workflow's first green
+  silence; the weekly vzdump under the serialized posture
+  (the old NIC-drop confirmation night is MOOT -- option 1
+  decided on the SMR finding; the post-swap window re-verifies
+  with a full-fleet archive night).
 - **GS1900 switch** (ordered): bench-flash OpenWrt on arrival,
   which opens the VLAN rung (ADR-0019).
 - **Codeberg cap**: [issues.md](./issues.md) item 1.
@@ -74,7 +77,7 @@ sessions, L = an era's backbone.
 | Track | State | Opens when | Size | Ends with |
 |-------|-------|------------|------|-----------|
 | v3 curation | ACTIVE (keeps done; trio + family remain) | - | L | the curated list running and documented |
-| Storage + HA (OPS-32 + ADR-0023 retirements) | parallel; P0 in progress | Saturday's confirmation, then hardening | L | any node dies, the fleet keeps running |
+| Storage + HA (OPS-32 + ADR-0023 retirements) | parallel; P0 RESOLVED (option 1, disks ordered) | CMR disks arrive -> swap + burst test -> the return moves | L | any node dies, the fleet keeps running |
 | v4 automation polish | queued | v3 close + the opening protocol | L | durability + visibility + automation |
 | v5 platform refresh | queued | v4 close, hardware appetite | M/L | router re-platform, QDevice re-role |
 | Backlog | demand recorded | a named trigger fires | - | nothing queued silently |
@@ -109,12 +112,10 @@ container-guest mechanism (official images, digest-pinned).
 
 Remaining order:
 
-1. [USER-14 campfire](./stories/USER-14-campfire.md)
-   -- next up
-2. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
-   [USER-15 fizzy](./stories/USER-15-fizzy.md),
+1. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md)
+   (next up), [USER-15 fizzy](./stories/USER-15-fizzy.md),
    [USER-16 writebook](./stories/USER-16-writebook.md)
-3. The personal-content family:
+2. The personal-content family:
    [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
    (writebook, per [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
    the operator cleans the vault first, then the topics become
@@ -135,7 +136,7 @@ re-verification of the Proton blanket, tailscale exit node, and
 subnet routing. Never a button-click on a one-day-old tier-0
 release mid-project.
 
-## Parallel track: storage + HA (P0 in progress)
+## Parallel track: storage + HA (P0 resolved; the swap is the next gate)
 
 ADR-0024 is the decision; [OPS-32](./stories/OPS-32-shared-storage-ha.md)
 is the story; the measured P0 record is
