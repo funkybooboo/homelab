@@ -28,6 +28,8 @@ container:
     group: "1000"
   env:
     TZ: "America/Edmonton"
+    APP_KEY: "env:APP_KEY"   # local/speedtest.env (Laravel key --
+                             # the app halts init without one)
 tailnet: true
 tailnet_serve: 80         # https://speedtest.tail54538d.ts.net
 mounts: []
