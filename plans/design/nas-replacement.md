@@ -133,3 +133,60 @@ converge/enrollment.
 - If Saturday is clean: keep the box at $0 -- the serialized
   posture holds on the 256-ring Realtek.
 - If drops appear: used F2-424/F4-424 per the candidates above.
+
+## The SMR finding (2026-11-30) and the resolution (2026-12-01)
+
+The above decision frame (NIC drops, keep-at-$0 vs F2-424) was
+overtaken by events: volume1's disks are Seagate ST4000DM004,
+**SMR**. Under the fleet's live random-write load (~33 w/s)
+they stall (97% busy, 547ms w_await, pve-shared flapping
+inactive; SMART clean both -- a fitness failure, not a drive
+failure). The NIC measurements remain valid but secondary.
+Interim: all 23 loop-backed CT rootfs moved to node local-lvm
+(one pct move-volume per CT, reversible); vzdump verified
+end-to-end post-move (live test dump of CT 226 -> archive on
+the NAS).
+
+Operator decision: **option 1 -- repair this box.**
+
+Order (2026-12-01):
+- 2x WD Purple 4TB WD40PURZ (one new, one used). WD documents
+  Purple as CMR; surveillance-rated (180TB/yr workload rating)
+  -- massive margin over this fleet's ~1 MB/s live write rate.
+- SanDisk Ultra Fit 32GB 3-pack: two to mirror the boot pool,
+  one spare.
+
+### Install-day plan (when the disks arrive)
+
+Pre-checks (operator runs privileged parts):
+1. SMART-check the USED Purple before trusting it
+   (`smartctl -a`; look at reallocated/pending/power-on hours).
+2. Confirm backups are fresh: B2 sync green + the most recent
+   vzdump archives present (they ride this same pool, so B2 is
+   the true off-box copy).
+3. Fleet is already detached from volume1 (interim posture) --
+   the risk window is minimal; the old SMR pair stays intact
+   until each Purple is fully resilvered.
+
+Data-pool swap (one disk at a time, non-destructive):
+1. Insert Purple #1 -> `zpool replace volume1 <old-guid> <new>`
+   (TrueNAS UI: Storage -> replace disk). Resilver ~hours for
+   the used capacity; scrub clean before continuing.
+2. Repeat with Purple #2.
+3. Caveat: both pairs are nominal "4TB"; if the Purple reports
+   even slightly FEWER sectors than the BarraCuda, zpool
+   replace refuses (visible error, no data loss). Fallback:
+   build a NEW pool on the Purples and copy content over --
+   easy while the fleet runs on local-lvm (media rsync +
+   re-pointing the NFS exports; CTs don't touch it).
+
+Boot-pool mirror:
+1. Insert one SanDisk stick -> from the TrueNAS shell
+   `zpool attach boot-pool <existing-usb-part> <new-usb-part>`.
+2. TrueNAS writes the bootloader to both members on update;
+   test boot from each once. Keep the third stick as the spare
+   (USB sticks are wear items).
+
+After the swap: the burst test + mount hardening, then guests
+return to pve-shared one pct move-volume at a time (OPS-32
+P1), vzdump-gated per ADR-0024's preconditions.

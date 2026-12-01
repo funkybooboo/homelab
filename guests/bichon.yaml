@@ -10,7 +10,7 @@ vmid: 224
 state: present
 node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: pve-shared
+storage: local-lvm
 cores: 2
 memory: 2048
 swap: 2048

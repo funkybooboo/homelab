@@ -15,7 +15,7 @@ vmid: 218
 state: present
 node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: pve-shared        # rootfs migrates instantly; the sqlite
+storage: local-lvm        # 2026-11-30: SMR incident, interim; sqlite
                            # lives in /opt/app/data on this rootfs
 cores: 1
 memory: 1024

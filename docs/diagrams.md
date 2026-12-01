@@ -103,12 +103,14 @@ flowchart TB
     RPI["raspberrypi .11<br/>quorum member, zero guests"]
 ```
 
-(Guest rootfs disks live on pve-shared NFS, so any guest can
-land on any node -- EXCEPT four local-lvm exceptions from the
-2026-11-29 incidents: linkwarden 219, meilisearch 220, omnivore
-221, n8n-sandbox 108. They rejoin shared storage in OPS-32
-phase 1, after the new NAS; this placement is the current
-intent, not a constraint.)
+(2026-11-30 SMR incident: volume1's disks are SMR BarraCudas;
+under the fleet's live random writes they stall at 500ms+
+per write and took pve-shared down with them. INTERIM: ALL 23
+loop-backed CT rootfs moved to node local-lvm (one command per
+CT, reverse-able). The NAS keeps what SMR handles fine:
+vzdump archives, media files, templates, B2 sync. Guest disks
+return to shared storage when the live-storage NAS lands
+(ADR-0024; options under research).)
 
 ## 4. The tailnet overlay
 
@@ -143,7 +145,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    NODES["the 4 PVE nodes<br/>(guest rootfs on NFS)"]
+    NODES["the 4 PVE nodes<br/>(guest rootfs on local-lvm, interim)"]
     TN["truenas .10<br/>volume1"]
     NFS["pve-shared NFS<br/>guest disks + templates"]
     MEDIA["media share<br/>jellyfin / navidrome / ABS"]

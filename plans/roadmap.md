@@ -27,20 +27,23 @@ Two tracks run in parallel from here:
 
 - **v3 remainder** -- the bichon/bridge pair, the ONCE trio,
   the personal-content family, the router 26.1 closer.
-- **Storage + HA** (ADR-0024, OPS-32) -- P0 is a measured
-  decision: mitigation shipped, night 1 passed with zero drops;
-  Saturday's scheduled run confirms. Then mount hardening and
-  the moves, with the isolation retirements (ADR-0023)
-  interleaved where they touch the same guests.
+- **Storage + HA** (ADR-0024, OPS-32) -- root cause found
+  2026-11-30: the NAS pool is SMR; live CT storage moved to node
+  local-lvm as the interim. P0 now resolves as a hardware
+  choice (see the NAS decision standing item); mount hardening
+  and the HA moves resume on the new shared tier.
 
 ## Standing items
 
 One line each; detail lives where the item points.
 
-- **NAS decision** ([design/nas-replacement.md](./design/nas-replacement.md)):
-  mitigation shipped + night 1 clean; Saturday's scheduled
-  run is confirmation. Clean -> keep the box at $0; drops ->
-  used F2-424/F4-424 (~$260-360).
+- **NAS decision (RESOLVED 2026-12-01)**: option 1 -- the current
+  box keeps both tiers. 2x WD Purple WD40PURZ (CMR) replacing
+  the SMR pair via online zpool replace one disk at a time, plus
+  a mirrored USB boot pool (SanDisk Ultra Fit pair). After the
+  swap + burst test: guests return to pve-shared (one
+  `pct move-volume` per CT) and OPS-32 P1-P5 resume. Install-day
+  plan: design/nas-replacement.md.
 - **Key rotation** (operator, into Proton Pass): n8n public-api
   key, MCP token, B2 key, omnivore API key, the cronmaster GitHub
   token.
@@ -136,17 +139,22 @@ is the story; the measured P0 record is
 [design/nas-replacement.md](./design/nas-replacement.md).
 Order from here:
 
-1. Saturday's scheduled vzdump = confirmation night (night 1,
-   the controlled burst, passed with zero drops under the
-   serialized posture). Clean -> keep the box at $0; drops ->
-   the used F2-424/F4-424 candidates.
-2. Mount hardening (soft -> hard + sane timeouts) + a burst
+1. SMR root cause found (2026-11-30, measurements in
+   design/nas-replacement.md): volume1's disks stall under the
+   live workload. Interim shipped: all 23 loop-backed CT rootfs
+   on node local-lvm; vzdump verified end-to-end after the move.
+2. RESOLVED (2026-12-01): option 1 -- CMR disk swap in place
+   (2x WD Purple WD40PURZ ordered) + mirrored USB boot pool.
+   When the disks arrive: SMART-check the used drive, verify
+   B2/vzdump freshness, zpool replace one disk at a time,
+   scrub clean, then the burst test below.
+3. Mount hardening (soft -> hard + sane timeouts) + a burst
    test (apt storm on a fresh CT; no D-pile, write+sync under
-   1s).
-3. [OPS-33](./stories/OPS-33-meili-into-linkwarden.md): meili
-   folds into linkwarden's CT -- BEFORE OPS-32's P1 storage move,
-   so the merged CT moves once.
-4. OPS-32 P1-P5 as written in the story (storage moves,
+   1s) -- against the NEW pool, post-swap.
+4. [OPS-33](./stories/OPS-33-meili-into-linkwarden.md): meili
+   folds into linkwarden's CT -- BEFORE the return to shared
+   storage, so the merged CT moves once.
+5. OPS-32 P1-P5 as written in the story (the return moves,
    ha-manager + watchdog, native DLB, acceptance drills).
 
 The remaining isolation retirements (ADR-0023 phases 2-3:

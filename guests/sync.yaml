@@ -3,7 +3,9 @@
 # from the image config: entrypoint /app/bin/syncserver, build args
 # SYNCSTORAGE_DATABASE_BACKEND=mysql TOKENSERVER_DATABASE_BACKEND=mysql).
 # Stateless app: all state lives in the shared mysql CT 107, so the
-# rootfs rides pve-shared (instant migration, the tools-tier posture).
+# rootfs rode pve-shared for instant migration. 2026-11-30: SMR
+# incident moved it to local-lvm (interim) -- returns to shared
+# storage when the live-NAS lands (ADR-0024).
 #
 # Secrets: whole-value env: tokens resolved from local/sync-secrets.env
 # at converge time -- the DB URLs carry credentials, so they are env
@@ -17,7 +19,7 @@ vmid: 216
 state: present
 node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: pve-shared
+storage: local-lvm
 cores: 2
 memory: 1024
 swap: 512

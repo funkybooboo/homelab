@@ -1,14 +1,15 @@
 # jellyfin.yaml -- USER-2: the media fleet's movie/TV server, on
 # the GPU node (NVIDIA transcode is the whole reason it lives on
 # thermaltake). Metadata is derived state (docs/data.md: the FILES
-# on NFS are the data), so rootfs rides pve-shared like the rest of
-# the fleet -- a rebuild re-derives from the same files.
+# on NFS are the data). 2026-11-30: SMR incident moved rootfs to
+# local-lvm (interim) -- returns to shared storage when the live-NAS
+# lands (ADR-0024); a rebuild re-derives from the same files.
 name: jellyfin
 vmid: 205
 state: present
 node: pve-thermaltake
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: pve-shared
+storage: local-lvm
 cores: 4
 memory: 2048
 swap: 2048

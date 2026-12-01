@@ -195,11 +195,27 @@ where the fix lives. Code comments link here instead of retelling.
   of a config line the manifests always claimed).
 - **Five CTs doing parallel dpkg over pve-shared (NFS) stall the
   host's I/O** (jbd2 on the loop rootfs in D-state, iO pressure
-  ~95%, load ~28 with idle CPUs). Small-file writes over NFS are
-  the fleet's known enemy; the first container-guest converge did
-  this five at once. Not worth serializing -- the run finishes in
-  tens of minutes -- but expect a slow node during any
-  multi-CT package wave.
+  ~95%, load ~28 with idle CPUs). Root cause found 2026-11-30:
+  volume1's SMR disks (see the next entry) -- NFS small-file
+  writes merely triggered it. Interim posture (all CT rootfs on
+  node local-lvm) removes the trigger; converges now run at
+  local-SSD speed.
+
+## The NAS pool is SMR (2026-11-30 finding)
+
+- **volume1 = 2x Seagate ST4000DM004, SMR drives, in a ZFS
+  mirror; SMART clean.** Under the fleet's live random-write
+  workload (~33 writes/sec) they collapse into shingle-rewrite
+  stalls: 97% disk busy at ~6 writes/sec, 500ms+ write latency,
+  TrueNAS I/O pressure ~74%, pve-shared flapping inactive. This
+  was the real cause behind the "NFS is slow" quirks (apt storms,
+  thermaltake's 5.2s pvesh timeouts, converge load spikes) and
+  the Nov 28-30 fleet sluggishness; the NIC-drop theory was
+  secondary. Reads are unaffected (23ms). Interim: every CT
+  rootfs moved to node local-lvm (2026-11-30, reversible; see
+  ADR-0024's second amendment). The NAS keeps vzdump archives,
+  media, templates, B2 sync -- workloads SMR handles. Long term:
+  two-tier NAS split under research (design/nas-research-brief.md).
 
 ## Guest-to-guest service access uses LAN IPs
 
@@ -220,7 +236,10 @@ where the fix lives. Code comments link here instead of retelling.
   config move: `mv /etc/pve/nodes/<down-node>/lxc/<vmid>.conf
   /etc/pve/nodes/<target>/lxc/` then `pct start <vmid>` on the
   target. Valid here because HA is idle BY DESIGN (no CRM to
-  fight) and every disk lives on pve-shared. Update the
+  fight). NOTE 2026-11-30: the interim local-lvm posture removed
+  the shared rootfs this recipe depends on -- with all CTs
+  node-local, an offline node now means vzdump-restore to a
+  survivor instead of a pmxcfs move. Update the
   manifest's `node:` to match or the next converge fights it.
   pct migrate cannot run against an offline node.
 
