@@ -546,3 +546,49 @@ where the fix lives. Code comments link here instead of retelling.
   serve task takes a per-mount `to:` for exactly this. Diagnostic
   tell: a route works DIRECT against the backend but fails through
   the front = prefix stripped.
+
+## speedtest-tracker (USER-13, 2026-12-01)
+
+- **No signup UI, no tinker.** The app has no registration
+  route and the lscr image ships without laravel/tinker; the
+  Filament make:user command demands a TTY (Laravel Prompts
+  refuses pipes). Admin creation = direct sqlite insert with a
+  bcrypt hash computed INSIDE the container (`php -r
+  password_hash($argv[1])`), then verify with password_verify.
+  Never paste a pre-computed hash into a PHP double-quoted
+  string -- `$2y$...` interpolates as variables and silently
+  mangles it.
+- **lscr sqlite symlink journal trap.** The image symlinks
+  /app/www/database/database.sqlite -> /config/database.sqlite,
+  but sqlite writes its journal next to the SYMLINK, in a
+  root-owned dir, as the non-root app user -> every write
+  fails "readonly database" (hourly cron inserts AND the API
+  500s). Fix: DB_DATABASE=/config/database.sqlite in the
+  manifest env -- the app writes the volume file directly.
+- **Settings are DB rows, not env.** Notification/prometheus
+  settings (Spatie settings table) can be written via sqlite
+  + `php artisan cache:clear`; the schedule and server list
+  are env vars (SPEEDTEST_SCHEDULE / SPEEDTEST_SERVERS).
+- **The app's ntfy channel is deprecated** (removed upstream
+  end of Jan 2026); the supported path is Apprise -> the
+  fleet's apprise CT (227, .74:8000, stateless POST /notify).
+  Apprise ntfy URLs need the PORT: ntfy://192.168.1.16:8080/
+  homelab (port 80 default = connection refused).
+
+## container_guest port binding (2026-12-01)
+
+- **Compose publishes 127.0.0.1 by default** (the tailscale
+  front pattern). Any guest-to-guest service (apprise :8000,
+  speedtest's prometheus scrape :80) needs
+  `listen_ip: "0.0.0.0"` in the manifest -- same posture as
+  the mysql/postgres rows. Diagnostic tell: works from inside
+  the CT (127.0.0.1), dead from LAN IPs.
+
+## CT creation + local-lvm (2026-12-01)
+
+- **The ostemplate default follows the CT's storage**, and
+  lvmthin cannot host vztmpl: with the interim fleet on
+  local-lvm, new-CT creation failed until guests.yml's
+  default was pinned to pve-shared:vztmpl/ (templates are
+  cluster-shared by design; only vaultwarden-style overrides
+  are still honored).

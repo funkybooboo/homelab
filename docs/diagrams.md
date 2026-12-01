@@ -89,6 +89,7 @@ flowchart TB
         FW9["omnivore .68"]
         FWA["opengist .69 + jupyter .70"]
         FWB["bichon .71 + bridge .72<br/>(the mail pair: USER-11/12)"]
+        FWC["speedtest .73 + apprise .74<br/>(USER-13 + the notification bridge)"]
     end
     subgraph A15["pve-aspiree15 .5 -- forge + metrics"]
         A1["forgejo .52"]

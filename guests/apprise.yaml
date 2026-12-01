@@ -1,0 +1,41 @@
+# apprise.yaml -- the fleet's notification bridge (2026-12-01).
+# speedtest-tracker's ntfy channel is deprecated (removed end of Jan
+# 2026); its supported replacement posts to an Apprise API server.
+# This CT is that server: stateless POST /notify with Apprise URLs
+# (ntfy://192.168.1.16/homelab is a native Apprise URL). Any future
+# app with the same webhook-to-phone need reuses this CT instead of
+# growing its own plumbing (the ntfy last mile stays the phone path,
+# per design/offsite-alerting.md). Internal service: no tailnet
+# front, no GUI -- guest-to-guest LAN only. Stateless mode: no
+# state worth backing up beyond the empty /config.
+name: apprise
+vmid: 227
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 1
+memory: 512
+swap: 512
+disk: 4
+ip: 192.168.1.74
+role: container_guest
+container:
+  image: docker.io/linuxserver/apprise-api
+  digest: "sha256:c8441cc02c95b74819ddcda53c62b3a7f1d6a3a4a6d215761d9bcd53355d07c3"
+  tag: "version-v2.2.0"
+  port: 8000          # CT-local listen (app -> apprise calls)
+  target: 8000
+  listen_ip: "0.0.0.0"   # internal guest-to-guest service (no tailnet
+                         # front) -- LAN-reachable like the mysql/postgres
+                         # posture, not the 127.0.0.1 fronted pattern
+  volumes:
+    - "/opt/app/data:/config"
+  data_dir:
+    owner: "1000"
+    group: "1000"
+  env:
+    TZ: "America/Edmonton"
+tailnet: false
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)

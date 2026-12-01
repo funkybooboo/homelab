@@ -21,6 +21,9 @@ container:
   digest: "sha256:5b9532220c558055a999bee20b190adc5a17c6fdbdc81b7af44538773899ae59"
   port: 80            # CT-local listen (fronted by tailnet serve)
   target: 80
+  listen_ip: "0.0.0.0"   # LAN-reachable for the prometheus scrape
+                         # (internal-service posture like mysql/ntfy;
+                         # tailscale serve still fronts localhost)
   volumes:
     - "/opt/app/data:/config"
   data_dir:
@@ -30,6 +33,23 @@ container:
     TZ: "America/Edmonton"
     APP_KEY: "env:APP_KEY"   # local/speedtest.env (Laravel key --
                              # the app halts init without one)
+    SPEEDTEST_SCHEDULE: "0 * * * *"   # hourly; the container's cron
+                             # runs artisan schedule:run every minute
+                             # and fires on this expression
+    SPEEDTEST_SERVERS: "2185,8863,23639"
+                             # pinned local Ookla servers (SLC, by WAN
+                             # geolocation): SUMOFIBER, CenturyLink,
+                             # UTOPIA -- bounded + comparable beats auto;
+                             # one dead server can't stall the record
+    DB_CONNECTION: "sqlite"
+    DB_DATABASE: "/config/database.sqlite"
+                             # direct volume path: the lscr default
+                             # (database/database.sqlite) is a symlink
+                             # into a root-owned dir; sqlite journal
+                             # writes there fail as non-root (the
+                             # 2026-12-01 "readonly database" nightly
+                             # failures). The volume dir is abc-owned
+    DISPLAY_TIMEZONE: "America/Edmonton"
 tailnet: true
 tailnet_serve: 80         # https://speedtest.tail54538d.ts.net
 mounts: []

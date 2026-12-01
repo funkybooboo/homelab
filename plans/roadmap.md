@@ -25,7 +25,10 @@ books.
 
 Two tracks run in parallel from here:
 
-- **v3 remainder** -- the bichon/bridge pair, the ONCE trio,
+- **v3 remainder** -- bichon/bridge + speedtest + jupyter +
+  opengist shipped (USER-13 CLOSED 2026-12-01: hourly series
+  live, bad-news alerts via the apprise bridge, prometheus
+  scraped); next: the ONCE trio,
   the personal-content family, the router 26.1 closer.
 - **Storage + HA** (ADR-0024, OPS-32) -- root cause found
   2026-11-30: the NAS pool is SMR; live CT storage moved to node

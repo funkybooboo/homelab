@@ -4,14 +4,42 @@ As the operator, I want the speedtest history back -- the
 running record of LAN/ISP performance over time -- so that the
 measurement series continues unbroken.
 
-**Status**: IN PROGRESS 2026-11-30 as a FRESH start per the
-operator ("it has no useful data in it") -- the history-restore
-intent below is SUPERSEDED; the series restarts from today.
-CT 226 (framework, .73), container_guest, linuxserver image
-digest-pinned.
+**Status**: CLOSED 2026-12-01, FRESH start per the operator
+("it has no useful data in it") -- the series restarted from
+2026-12-01. CT 226 (framework, .73), container_guest,
+linuxserver image digest-pinned.
 **Arc**: v3
 
-## Acceptance criteria
+## Acceptance criteria (post-re-baseline)
+
+- [x] Manifest + container_guest deployment (CT 226,
+      linuxserver/speedtest-tracker digest-pinned, .73,
+      framework; vzdump Saturday coverage, sqlite in-CT)
+- [x] Admin account live (raw sqlite insert + container-side
+      bcrypt hash; the app has NO signup UI and the image ships
+      no tinker -- see quirks.md)
+- [x] Scheduled tests running: SPEEDTEST_SCHEDULE env
+      (hourly), fired by the container's own
+      artisan-schedule cron; servers pinned (SPEEDTEST_SERVERS,
+      SLC locals by WAN geolocation)
+- [x] On-demand test via the public API (token in
+      local/speedtest-api.env): POST /api/v1/speedtests/run
+      verified completed+recorded
+- [x] Notifications wired BAD-NEWS-ONLY (operator directive):
+      threshold failures -> apprise (fleet bridge CT 227) ->
+      ntfy topic homelab -> phone; the app's DEPRECATED ntfy
+      channel (removed upstream end of Jan 2026) is OFF;
+      bus verified end-to-end with a test ping
+- [x] Prometheus: /prometheus scraped by CT 104 (allowed-IP
+      gated to .17; job "speedtest" UP), metrics render
+- [x] Front live: https://speedtest.tail54538d.ts.net, admin
+      login, charts populate from the hourly series
+
+## Notes
+
+The ORIGINAL (pre-re-baseline) acceptance list, kept for the
+record; the old-history-restore lines are superseded by the
+fresh start, the rest carried over and is checked above:
 
 - [ ] App state from the Nov-21 vzdump of old CT 103
       (`/opt/speedtest-tracker/` + `.env`)
@@ -20,8 +48,6 @@ digest-pinned.
       the old PGDATA -- prove which at extract time)
 - [ ] A new test result lands; the old history charts; serve
       front live
-
-## Notes
 
 Small and self-contained; scheduled tests run from the guest on
 the same cadence the old one did. The chart's value IS the

@@ -31,3 +31,12 @@ scrape_configs:
     bearer_token: {{ lookup('ansible.builtin.file', playbook_dir ~ '/../../local/forgejo-metrics.env') | regex_findall('FORGEJO_METRICS_TOKEN=(\S+)') | first }}
     static_configs:
       - targets: ['192.168.1.52:3000']
+
+  - job_name: speedtest
+    # the tracker's in-app exporter: /prometheus, gated by its
+    # prometheus_allowed_ips setting to this scraper's IP
+    # (192.168.1.17). Emits the latest run's download/up/ping.
+    metrics_path: /prometheus
+    scrape_interval: 5m
+    static_configs:
+      - targets: ['192.168.1.73:80']

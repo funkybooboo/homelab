@@ -72,12 +72,13 @@
         vmid: "{{ item.vmid }}"
         hostname: "{{ item.name }}"
         node: "{{ item.node }}"
-        # default: template from the CT's own storage (pve-shared
-        # carries vztmpl); lvmthin rootfs storages cannot host templates
-        # (content-type limitation) so manifests may override with an
-        # explicit ostemplate volid (vaultwarden does -- local-lvm rootfs
-        # for tier-0 truenas-independence, template read once from pve-shared)
-        ostemplate: "{{ item.ostemplate | default(item.storage ~ ':vztmpl/' ~ item.template) }}"
+        # templates are CLUSTER-SHARED (the pve_template role puts
+        # them on pve-shared) and read once at creation -- they are
+        # always sourced from pve-shared, never the CT's own storage
+        # (lvmthin cannot host vztmpl; the 2026-12-01 interim move
+        # flipped rootfs storage to local-lvm fleet-wide, so this
+        # default must not follow it)
+        ostemplate: "{{ item.ostemplate | default('pve-shared:vztmpl/' ~ item.template) }}"
         storage: "{{ item.storage }}"
         disk: "{{ item.storage }}:{{ item.disk }}"   # PVE volid form;
                                    # a bare size fails the non-root
