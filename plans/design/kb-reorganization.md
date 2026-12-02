@@ -180,10 +180,15 @@ thin spots -- e.g. the SSH book earns the agent-forwarding +
 known_hosts + sshd-hardening chapters the original note never
 had); the operator reads and owns every result.
 
-- **Phase 0 -- the authoring path**: wire writebook's MCP
-  server (writebook-cli, doc/mcp-server.md) -- MCP_SERVER_URL
-  + MCP_SERVER_SECRET in the manifest env (secret to
-  local/writebook.env), verified with a read + a no-op write.
+- **Phase 0 -- the authoring path: DEPLOYED 2026-12-02**
+  (the sidecar + the bridge-gateway TLS terminator; quirks hold
+  the traps). The agent's MCP client entry is in
+  ~/.pi/agent/mcp.json (writebook -> the serve mount). THE ONE
+  REMAINING STEP is the OAuth sign-in, operator-held: in the
+  next interactive pi session run `/mcp login writebook` (or
+  `pi mcp login writebook` from a shell) -- the browser opens
+  writebook's authorization page; one click issues the agent
+  token (read+write).
 - **Phase 1 -- the exemplar**: Book: SSH end-to-end (seeded
   from Protocols/SSH.md, completed, operator reads it live and
   blesses the SHAPE every other book follows). Then TLS (the
