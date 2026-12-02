@@ -8,18 +8,20 @@ it IS the knowledge base service for
 the book-shaped model; the vault gets cleaned and reorganized
 into books deliberately).
 
-**Status**: planned (operator request 2026-11-23; one of the
-ONCE trio with USER-14/USER-15; carries USER-17's dependency)
+**Status**: deployed 2026-12-01 (CT 230/.77, front live);
+open: the operator's setup wizard + a book with a chapter
+that renders -- then the USER-17 knowledge-base
+organization conversation (ADR-0025)
 **Arc**: v3
 
 ## Acceptance criteria
 
-- [ ] Manifest + role; nested CT, docker compose, image pinned
+- [x] Manifest + role; nested CT, docker compose, image pinned
       by digest (the USER-14 pattern note applies verbatim)
 - [ ] Setup wizard completed by the operator; a book created
       with a chapter that renders
-- [ ] Serve front live (`writebook.tail54538d.ts.net`); journals
-      shipping
+- [x] Serve front live (`writebook.tail54538d.ts.net`); journals
+      shipping -- verified 200 to /first_run
 
 ## Notes
 

@@ -4,21 +4,23 @@ As a household member, I want ONCE Campfire -- Basecamp's
 subscription-free group chat -- running on-cluster, so that
 household chat lives on our hardware instead of a vendor's.
 
-**Status**: planned (operator request 2026-11-23; one of the
-ONCE trio with USER-15/USER-16)
+**Status**: deployed 2026-12-01 (CT 228/.75, front live);
+open: the operator's first-run wizard + a household member
+joining and chatting
 **Arc**: v3
 
 ## Acceptance criteria
 
-- [ ] Manifest + role; CT with nesting (docker-in-LXC -- see the
+- [x] Manifest + role; CT with nesting (docker-in-LXC -- see the
       pattern note below)
-- [ ] Campfire's official Docker image, pinned by digest, via
+- [x] Campfire's official Docker image, pinned by digest, via
       `docker compose` + a systemd-managed `compose up`
 - [ ] First-boot setup wizard completed by the operator; a
       household member joins and chats
-- [ ] Serve front live (`campfire.tail54538d.ts.net`); logs ship
+- [x] Serve front live (`campfire.tail54538d.ts.net`); logs ship
       via the guest journal (promtail picks up the container's
-      stdout)
+      stdout) -- verified 200 to /first_run, the app's request
+      log lands in the CT journal
 
 ## Notes
 

@@ -654,6 +654,45 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   build caught the local-lvm template trap).
 
 
+## 2026-12-01: OPS-34 recorded; the ONCE trio deployed
+
+- OPS-34 UPSTREAM SOVEREIGNTY RECORDED (8aec814): the
+  operator's two directives -- operational readiness to
+  contribute upstream + kept local copies of everything the
+  fleet relies on -- became
+  design/artifact-sovereignty.md (the fork-fix-contribute
+  runbook generalized from the PR #4768 arc; the retention
+  registry decision: skopeo copy --all of the manifest BOM,
+  NOT a pull-through cache, since ghcr/quay cannot be
+  transparently mirrored) + the OPS-34 story (registry CT
+  231, forgejo pull-mirrors of the ~15 upstream app repos,
+  plus the vztmpl + Windows-ISO archive gaps). Roadmap
+  carries a timeline row + a planned parallel track.
+- THE ONCE TRIO DEPLOYED (campfire 228/.75, fizzy 229/.76,
+  writebook 230/.77, all on pve-framework): the stories'
+  "first container guests" note had gone stale -- CTs
+  224-227 already ran the container_guest machinery, so the
+  trio inherits the proven pattern. Official ghcr images
+  digest-pinned (campfire latest, writebook latest v1.4.0,
+  fizzy main -- upstream ships no release tag for fizzy
+  yet); DISABLE_SSL + tailnet serve fronts live and
+  verified 200 to their first-run surfaces
+  (campfire/fizzy/writebook.tail54538d.ts.net);
+  SECRET_KEY_BASE + VAPID keys (campfire, prime256v1 raw
+  base64url generated locally) + OAUTH_TOKEN_PEPPER
+  (fizzy, set from day one so a later key roll cannot
+  invalidate tokens) live in local/*.env; /rails/storage
+  mounted at /opt/app/data owned 1000:1000, node-local
+  rootfs, vzdump-carried. Fizzy runs without SMTP for now:
+  signup codes surface in the guest journal (the bridge
+  .72:587 can front it later if household signup is
+  clunky). Known gap made visible by the trio:
+  roll-pins.sh speaks only the Docker Hub API, so ghcr
+  digest rolls are hand-edited like every other ghcr
+  guest. The open halves are the operator's: first-run
+  wizards + household joins; writebook's next step is the
+  USER-17 knowledge-base organization conversation.
+
 ## Greenfield arcs (to be written as they ship)
 
 v4 automation polish, v5 platform refresh -- each appended above

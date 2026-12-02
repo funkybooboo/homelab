@@ -1,0 +1,46 @@
+# writebook.yaml -- ONCE Writebook (USER-16, the ONCE trio):
+# long-form writing with a durable home that is ours. Per
+# ADR-0025 this IS the knowledge-base service for USER-17: the
+# operator committed to the book-shaped model, and the vault
+# gets reorganized into books deliberately. Lightest of the
+# trio (books are small text + a few images) -- minimal disk.
+# Official image, digest-pinned ("latest" = newest tagged
+# release, v1.4.0 at pin time); hand-rolled digest rolls like
+# every ghcr guest; never the `once` installer; DISABLE_SSL
+# (tailnet serve terminates TLS). Upstream does not document
+# SECRET_KEY_BASE for writebook, but setting it is the safe
+# Rails default (sessions survive container recreation).
+# The MCP env pair (MCP_SERVER_URL/MCP_SERVER_SECRET) is
+# deliberately unset for now -- writebook-cli ships an MCP
+# server, a natural follow-on once the books exist.
+name: writebook
+vmid: 230
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 1
+memory: 1024
+swap: 512
+disk: 6
+ip: 192.168.1.77
+role: container_guest
+container:
+  image: ghcr.io/basecamp/writebook
+  digest: "sha256:994959dfb1fb8ab7e080265440d004e6ca8a98ed85d5e06ceb24aa69fcc19fbf"
+  tag: "latest"
+  port: 8080          # CT-local listen (fronted by tailnet serve)
+  target: 80
+  volumes:
+    - "/opt/app/data:/rails/storage"
+  data_dir:
+    owner: "1000"     # Rails app convention, same as once-campfire
+    group: "1000"
+  env:
+    TZ: "America/Edmonton"
+    SECRET_KEY_BASE: "env:WRITEBOOK_SECRET_KEY_BASE"
+    DISABLE_SSL: "true"
+tailnet: true
+tailnet_serve: 8080    # https://writebook.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)

@@ -15,7 +15,7 @@ hour, not a day.
 
 ## Plan
 
-1. **Registry CT 228** (framework, .75, plain `registry:2`,
+1. **Registry CT 231** (framework, .78, plain `registry:2`,
    node local disk, ADR-0023 posture): container_guest role,
    no tailnet front (LAN + tailnet reach it directly).
 2. **Retention job**: parse the pinned-image BOM from

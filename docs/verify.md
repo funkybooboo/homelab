@@ -108,7 +108,7 @@ a time) clears the flags; guests recover via onboot, quorum holds.
 ## 7. The cluster (the PVE view)
 
 `https://192.168.1.3:8006` (or the tailnet front) -> Datacenter:
-32 guests across 4 nodes (17 framework CTs, 8 thermaltake, 4
+35 guests across 4 nodes (20 framework CTs, 8 thermaltake, 4
 aspiree15, 2 aspires, + VM 300 winbox1 -- the truth is `ls guests/`
 plus `qm list`, the picture below is a snapshot), 4/4 quorate +
 the Pi QDevice.

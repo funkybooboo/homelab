@@ -1,0 +1,47 @@
+# campfire.yaml -- ONCE Campfire (USER-14, the ONCE trio):
+# subscription-free household group chat on our hardware.
+# Official image, digest-pinned (tag "latest" = the most recent
+# tagged release, upstream's stable pointer; roll the digest by
+# hand -- roll-pins.sh speaks only the Docker Hub API, ghcr pins
+# are hand-rolled like every other ghcr guest). Never the vendor's
+# `once` installer: it self-updates out from under the pin model.
+# DISABLE_SSL=true (tailnet serve terminates TLS; the image's
+# own Let's Encrypt path stays off). Storage: /rails/storage
+# (SQLite + attachments) on the node-local rootfs; vzdump carries
+# it off-box. VAPID keys = web-push (prime256v1 raw, base64url);
+# changing SECRET_KEY_BASE later invalidates sessions, changing
+# VAPID invalidates push subscriptions -- both live in
+# local/campfire.env and never rotate casually.
+name: campfire
+vmid: 228
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 1
+memory: 2048
+swap: 512
+disk: 8
+ip: 192.168.1.75
+role: container_guest
+container:
+  image: ghcr.io/basecamp/once-campfire
+  digest: "sha256:64dfb3be216a6db904df064637ee6b323b7d5183ce14771b1e16dcab0f537745"
+  tag: "latest"
+  port: 8080          # CT-local listen (fronted by tailnet serve)
+  target: 80
+  volumes:
+    - "/opt/app/data:/rails/storage"
+  data_dir:
+    owner: "1000"     # the image runs as 1000:1000 (once-campfire Dockerfile)
+    group: "1000"
+  env:
+    TZ: "America/Edmonton"
+    SECRET_KEY_BASE: "env:CAMPIRE_SECRET_KEY_BASE"
+    VAPID_PRIVATE_KEY: "env:CAMPIRE_VAPID_PRIVATE_KEY"
+    VAPID_PUBLIC_KEY: "env:CAMPIRE_VAPID_PUBLIC_KEY"
+    DISABLE_SSL: "true"
+tailnet: true
+tailnet_serve: 8080    # https://campfire.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)

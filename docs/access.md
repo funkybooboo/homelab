@@ -18,6 +18,9 @@ tailscale.
 | grafana | https://grafana.tail54538d.ts.net | `admin` + the operator's grafana password (changed from the default at first login) | datasources (prometheus + loki) are pre-provisioned; build dashboards in the UI (old dashboards sit in the dump archive, see archive.md) |
 | loki | (no UI; grafana is its face) | via grafana Explore | promtail on every node ships journald here |
 | vaultwarden | https://vaultwarden.tail54538d.ts.net | the operator's vaultwarden account (client app + browser extension) | the restored vault; verify on phone + laptop |
+| campfire | https://campfire.tail54538d.ts.net | accounts created at first run (open the front and follow the wizard) | household chat (USER-14); the wizard's admin email is shown on the login page |
+| fizzy | https://fizzy.tail54538d.ts.net | signup with any email; the 6-character code lands in the CT journal (`journalctl` on the guest, or ask the operator) | household kanban boards (USER-15) |
+| writebook | https://writebook.tail54538d.ts.net | accounts created at first run | long-form writing + the knowledge base (USER-16/17, ADR-0025) |
 | forgejo | https://forgejo.tail54538d.ts.net | `nate` + the web password in the operator's Proton Pass vault (item `forgejo-web`) | the git hub (349 repos); API tokens in `local/forgejo-*.env`; sync legs: gitea-mirror nightly -> hub, push mirrors -> codeberg |
 | gitea-mirror | https://gitea-mirror.tail54538d.ts.net | UI open; API key in `local/gitea-mirror-api.env` | github -> hub sync app; nightly 22:00 |
 | jellyfin | https://jellyfin.tail54538d.ts.net | first-run wizard (operator account) | GPU transcode via the host's NVIDIA 580.142; libraries at the legacy in-CT paths ([quirks](./quirks.md)); playback needs a codec-capable browser (Brave/Firefox; see [quirks](./quirks.md)) |

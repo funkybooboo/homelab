@@ -1,0 +1,45 @@
+# fizzy.yaml -- ONCE Fizzy (USER-15, the ONCE trio): kanban
+# boards for household projects/chores/plans on our hardware.
+# Youngest of the trio: upstream ships no "latest"/release tag,
+# "main" IS the shipped pointer (tracks the release branch, not
+# raw commits) -- digest-pinned here, rolled by hand (ghcr, see
+# the campfire note). SMTP intentionally unset for now: signup
+# 6-character codes land in the container log (the guest
+# journal; promtail ships them) -- revisit if household signup
+# gets clunky, the protonmail bridge (.72:587) can front it.
+# OAUTH_TOKEN_PEPPER set from day one: without it, a later
+# SECRET_KEY_BASE change would invalidate every access token.
+# Same rules as the rest of the trio: no `once` installer,
+# DISABLE_SSL, /rails/storage on node-local rootfs.
+name: fizzy
+vmid: 229
+state: present
+node: pve-framework
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 1
+memory: 2048
+swap: 512
+disk: 8
+ip: 192.168.1.76
+role: container_guest
+container:
+  image: ghcr.io/basecamp/fizzy
+  digest: "sha256:0628ca472dfeceee86cb4d25ecba4f5f86c3224146d3bb557dca24d8848841dc"
+  tag: "main"
+  port: 8080          # CT-local listen (fronted by tailnet serve)
+  target: 80
+  volumes:
+    - "/opt/app/data:/rails/storage"
+  data_dir:
+    owner: "1000"     # Rails app convention, same as once-campfire
+    group: "1000"
+  env:
+    TZ: "America/Edmonton"
+    SECRET_KEY_BASE: "env:FIZZY_SECRET_KEY_BASE"
+    OAUTH_TOKEN_PEPPER: "env:FIZZY_OAUTH_TOKEN_PEPPER"
+    DISABLE_SSL: "true"
+tailnet: true
+tailnet_serve: 8080    # https://fizzy.tail54538d.ts.net
+mounts: []
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)

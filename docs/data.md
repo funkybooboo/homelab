@@ -46,6 +46,9 @@ watch.
 | protonmail-bridge CT 225 | gpg keyring + bridge config, in-CT home | stateful only for the pairing; a re-pair regenerates creds (quirks) |
 | speedtest CT 226 | sqlite, in-CT under /config | self-contained; the series is the product; API token local/speedtest-api.env |
 | apprise CT 227 | stateless (no data worth backing up) | the notification bridge; /config holds only runtime config |
+| campfire CT 228 | sqlite + attachments, in-CT under /rails/storage | ONCE trio (USER-14); VAPID + SECRET_KEY_BASE in local/campfire.env -- rotating them invalidates sessions + push, never casually |
+| fizzy CT 229 | sqlite, in-CT under /rails/storage | ONCE trio (USER-15); OAUTH_TOKEN_PEPPER set from day one; signup codes in the CT journal until SMTP is wired |
+| writebook CT 230 | sqlite + book files, in-CT under /rails/storage | ONCE trio (USER-16) and the knowledge base service (ADR-0025, USER-17 rides this); books are small text + images |
 | superset (when queued) | own pg + valkey, in-CT | reaches per-service databases as read-only analytics sources |
 
 ## Practices

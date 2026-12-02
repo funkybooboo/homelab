@@ -30,8 +30,9 @@ Two tracks run in parallel from here:
   live, bad-news alerts via the apprise bridge, prometheus
   scraped); the school mailbox LANDED via the winbox1 pst path
   (8451 messages, bichon 2.4.6 with the Firefox viewer fix);
-  next: the ONCE trio, the personal-content family, the
-  router 26.1 closer.
+  the ONCE trio DEPLOYED 2026-12-01 (fronts live; the
+  operator's wizards + household joins pending); next: the
+  personal-content family, the router 26.1 closer.
 - **Storage + HA** (ADR-0024, OPS-32) -- root cause found
   2026-11-30: the NAS pool is SMR; live CT storage moved to node
   local-lvm as the interim. RESOLVED as option 1 (disks
@@ -113,9 +114,11 @@ container-guest mechanism (official images, digest-pinned).
 
 Remaining order:
 
-1. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md)
-   (next up), [USER-15 fizzy](./stories/USER-15-fizzy.md),
-   [USER-16 writebook](./stories/USER-16-writebook.md)
+1. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
+   [USER-15 fizzy](./stories/USER-15-fizzy.md),
+   [USER-16 writebook](./stories/USER-16-writebook.md) --
+   DEPLOYED 2026-12-01; the open halves are the operator
+   wizards + the household joins
 2. The personal-content family:
    [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
    (writebook, per [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
@@ -176,7 +179,7 @@ operationally ready to fork-fix-contribute upstream. The
 theme + the runbook live in
 [design/artifact-sovereignty.md](./design/artifact-sovereignty.md);
 [OPS-34](./stories/OPS-34-upstream-sovereignty.md) is the
-story: registry CT 228 (retention copies via skopeo, not a
+story: registry CT 231 (retention copies via skopeo, not a
 pull-through cache), forgejo pull-mirrors of the upstream app
 repos, the vztmpl + Windows-ISO archive gaps. Additive and
 storage-light: it can run in any quiet window without

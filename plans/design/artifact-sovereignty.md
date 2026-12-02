@@ -110,8 +110,8 @@ manifest. A retention registry sidesteps all of it:
   generation; prune the rest. Storage estimate for 17 images:
   30-60 GB.
 
-**Placement:** its own CT per ADR-0023 (next free: framework
-228 / .75), plain `registry:2` -- Harbor and Zot are heavier
+**Placement:** its own CT per ADR-0023 (next free after the
+ONCE trio: framework 231 / .78), plain `registry:2` -- Harbor and Zot are heavier
 than one operator needs. Disk on node local-lvm (SMR NAS is
 wrong for a write-heavy store mid-interim, and the NAS keeps
 the archive tier post-swap regardless). Backup: ordinary vzdump
