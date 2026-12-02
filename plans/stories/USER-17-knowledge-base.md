@@ -5,11 +5,16 @@ and served from the homelab as writebook books, so my notes are
 readable and editable from any device instead of living only in
 an Obsidian vault on my laptop.
 
-**Status**: planned; committed to writebook
-([ADR-0025](../../docs/adr/0025-writebook-knowledge-base.md),
-2026-11-30)
-**Corpus**: /home/nate/Documents/knowlege_base (~3.2MB, tier-0:
-original writing, unrecoverable)
+**Status**: DONE 2026-12-02 -- the migration COMPLETE + the
+refinement pass landed (every kept note a book, every book read
+and refined: 119 books, 247 pages, all titled;
+[the worksheet](../design/kb-reorganization.md) +
+[ADR-0025](../../docs/adr/0025-writebook-knowledge-base.md)).
+Remainder (operator's own, no agent work): one editing session
+from a non-laptop device to prove the library travels.
+**Corpus**: the vault is RETIRED -- cold archive at
+/mnt/truenas/nate/knowlege_base-archive-2026-12-02.tar.gz
+(B2-backed); writebook's vzdump is the live tier-0
 **Arc**: v3 (personal-content family; depends on
 [USER-16](./USER-16-writebook.md) building the service)
 
@@ -50,7 +55,11 @@ original writing, unrecoverable)
 
 ## Acceptance criteria
 
-- [ ] Operator completes the vault clean-up (their pass)
+- [x] Operator completes the vault clean-up (their pass)
+      -- superseded by the 2026-12-02 retirement directive:
+      the operator directed immediate deletion; the migration
+      itself was the triage, and the vault dir is gone
+      (cold archive on the NAS, B2-backed)
 - [x] USER-16 ships writebook; the setup wizard done, books
       created
 - [x] The first wave of GRANULAR books live (Protocols first --
@@ -60,9 +69,12 @@ original writing, unrecoverable)
       pruned; Apache reduced to the used projects; the
       worksheet's dead/dup flags actioned
 - [ ] An editing session from a NON-laptop device (phone or
-      tablet) verified by the operator
-- [ ] The Daily/ journal has a decided home (PROPOSED: the
-      fold-in model -- capture elsewhere, periodic chapters)
+      tablet) verified by the operator -- the only remainder,
+      and it is the operator's own
+- [x] The Daily/ journal has a decided home -- DECIDED and
+      landed: the Journal book (13 dailies) + the Personal
+      Notes book, both exempt personal books per the operator's
+      refinement directive
 - [x] RETIREMENT (operator directive 2026-12-02): every kept
       note audited into a book; the vault tarballed to the NAS
       archive as the cold archive of record; ~/Documents/knowlege_base

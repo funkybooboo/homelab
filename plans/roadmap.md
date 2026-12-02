@@ -18,10 +18,10 @@ merged as PR #4768 2026-11-30), opengist fresh (USER-9),
 jupyter fresh (USER-10).
 The router exit-node + Proton blanket arc (OPS-28) is shipped and
 closed. The secrets incident is fully closed. The knowledge
-base has a committed home: writebook
-([ADR-0025](../docs/adr/0025-writebook-knowledge-base.md)) --
-the operator cleans the vault first, then the topics become
-books.
+base is DONE (2026-12-02): the vault migrated to writebook and
+refined into a genuine library -- 119 books, 247 pages, all
+titled ([ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
+the vault retired to the NAS cold archive).
 
 Two tracks run in parallel from here:
 
@@ -32,10 +32,11 @@ Two tracks run in parallel from here:
   (8451 messages, bichon 2.4.6 with the Firefox viewer fix);
   the ONCE trio COMPLETE 2026-12-02 (campfire + writebook
   operator-verified; fizzy signup done, first board rides
-  household use); n8n's chat channel moves to campfire per
-  the 2026-12-02 directive; next: the personal-content
-  family (USER-17's KB conversation opens it), the router
-  26.1 closer.
+  household use); n8n's chat channel is campfire (moved
+  2026-12-02; per-room bot tokens in local/); the knowledge
+  base COMPLETE 2026-12-02 (migrated + refined, USER-17 done);
+  next: the personal-content remainder (USER-19, USER-21,
+  USER-22, USER-23), the router 26.1 closer.
 - **The hardware arc (2026-12-02)** -- prodesk, the HP
   ProDesk, enrolled as the 5th amd64 member (bootstrap
   streamlined for it: scripts/bootstrap.sh rewritten for
@@ -87,7 +88,7 @@ sessions, L = an era's backbone.
 
 | Track | State | Opens when | Size | Ends with |
 |-------|-------|------------|------|-----------|
-| v3 curation | ACTIVE (keeps + trio deployed; the wizards/joins + family remain) | - | L | the curated list running and documented |
+| v3 curation | ACTIVE (keeps + trio + knowledge base done; the personal-content remainder + router closer remain) | - | L | the curated list running and documented |
 | Storage + HA (OPS-32 + ADR-0023 retirements) | parallel; P0 RESOLVED (option 1, disks ordered) | CMR disks arrive -> swap + burst test -> the return moves | L | any node dies, the fleet keeps running |
 | Upstream sovereignty (OPS-34) | planned (design recorded; ISO archive DONE) | after the ONCE trio, or any quiet window | M | every dependency kept local + a fast fork-fix loop |
 | The Pi's second life (OPS-35 + USER-25) | planned (design recorded 2026-12-02) | bench day (printer + camera + sensor in hand) | S/M | the parked arbiter earns its watts |
@@ -129,13 +130,15 @@ Remaining order:
    [campfire](./stories/USER-14-campfire.md) +
    [writebook](./stories/USER-16-writebook.md) closed
    operator-verified 2026-12-02;
-   [fizzy](./stories/USER-15-fizzy.md) signup done, the
-   first board rides household use)
-2. The personal-content family:
-   [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
-   (writebook, per [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
-   the operator cleans the vault first, then the topics become
-   books -- depends on USER-16),
+   [fizzy](./stories/USER-15-fizzy.md) closed 2026-12-02:
+   signup done, the first board rides household use)
+2. [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
+   -- COMPLETE 2026-12-02 (migrated to writebook per
+   [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md) +
+   refined one book at a time: 119 books, 247 pages, all
+   titled; the vault retired. Remainder is the operator's own:
+   one editing session from a phone/tablet).
+3. The personal-content family:
    [USER-19 youtube queue](./stories/USER-19-youtube-queue.md),
    [USER-21 immich](./stories/USER-21-immich.md),
    [USER-22 offline docs](./stories/USER-22-offline-docs-library.md),
