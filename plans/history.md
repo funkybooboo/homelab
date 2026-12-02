@@ -827,6 +827,31 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   migration is now scripted repetition, and the operator has
   the same tool for hand edits.
 
+## 2026-12-02: the knowledge base migration COMPLETE
+
+- THE LIBRARY: 120 books in writebook, built in five scripted
+  waves from the 413-file vault, then reshaped by the
+  operator's final doctrines -- maximum granularity (one book
+  per AWS topic, per Apache project, per CLI tool, per
+  command), full names (Secure Shell, Cascading Style Sheets,
+  AWS Elastic Compute Cloud), titles are topics never stages,
+  and no invented prefixes (a Networking/Programming/Markup
+  layer was applied and reversed the same evening: just the
+  name of the thing).
+- THE RESTRUCTURE: the SE essays became pi skills
+  (coding-conventions, testing-philosophy) + one Personal
+  Notes book; IAC became Ansible + Terraform; Coursework was
+  scanned and deleted (internet-derivable, per the operator);
+  Assembly x86 + NASM split; Linux Administration and Linux
+  Hardening dissolved into per-command and per-daemon books
+  (mount, lsblk, auditd, AppArmor, systemd-analyze).
+- THE VAULT RETIRED: the cold archive tarballed to the NAS
+  (547 entries, B2-backed) and ~/Documents/knowlege_base
+  deleted. Writebook vzdump is the live tier-0; USER-17's
+  acceptance bar (all books, everything ported, the dir gone)
+  is met -- subject to the operator's final read of the
+  library itself.
+
 ## Greenfield arcs (to be written as they ship)
 
 v4 automation polish, v5 platform refresh -- each appended above

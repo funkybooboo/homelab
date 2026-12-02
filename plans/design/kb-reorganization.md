@@ -176,11 +176,43 @@ library (82 page renames + 6 book renames, 2026-12-02).
 FOLDERS: writebook has none, by design -- the library is a
 flat, alphabetically ordered shelf (BooksController#index ->
 Book.ordered; no folder/collection model exists in the
-source). The naming doctrine IS the grouping: prefixes
-cluster the flat list (the AWS block, the Apache block), and
-search covers discovery at depth. If the shelf ever outgrows
-browsing, the honest next step is an upstream feature ask via
-the artifact-sovereignty runbook -- not a fork.
+source). A topic-prefix layer (Networking X, Programming X)
+was applied and then REVERSED the same day by operator
+decision: JUST THE NAME OF THE THING -- no invented grouping
+prefixes (the AWS and Apache prefixes stand; they are the
+things' own names). Search covers discovery at depth; if the
+shelf ever outgrows browsing, the honest path is an upstream
+feature ask via the artifact-sovereignty runbook.
+
+## THE RESTRUCTURE + THE RETIREMENT (2026-12-02, evening)
+
+The operator's final shape, applied:
+
+- **SE essays dissolved**: Conventions + Testing Philosophy
+  became PI SKILLS (~/.pi/agent/skills/coding-conventions +
+  testing-philosophy -- the doctrine now rides the harness,
+  applied when the agent writes code and tests); the personal
+  thoughts (Lessons Learned, Problems, Automation) live in ONE
+  **Personal Notes** book.
+- **IAC dissolved** into **Ansible** + **Terraform** books.
+- **Coursework**: scanned (12 pages read; the operator's verdict
+  stood -- internet-derivable, nothing irreplaceable) and
+  DELETED.
+- **Assembly x86** (renamed) + **NASM** split out as its own
+  book.
+- **Linux Administration dissolved** into per-command books:
+  **mount** + **lsblk**.
+- **Linux Hardening dissolved** into **auditd** + **AppArmor**
+  + **systemd-analyze**.
+- **THE VAULT RETIRED**: tarballed to the NAS as the cold
+  archive of record
+  (/mnt/truenas/nate/knowlege_base-archive-2026-12-02.tar.gz,
+  547 entries, B2 rides home/nate) and then
+  ~/Documents/knowlege_base was DELETED per the operator's
+  directive. Writebook's vzdump is the live tier-0 now; the
+  archive is the historical record.
+- The library's final shape: **120 books**, every kept note
+  ported, the seeds live for growth.
 
 ## THE START DOCTRINE (operator directive, same message)
 
