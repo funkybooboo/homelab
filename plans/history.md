@@ -836,6 +836,27 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   KNOWLEDGE BASE (USER-17) are closed, done done. The
   v3 remainder is now the personal-content family
   (USER-19, 21, 22, 23) + the router 26.1 closer.
+- The four story files RETIRE here (the shipped record is
+  this file; the operational truth is docs/access.md +
+  docs/verify.md + guests/*.yaml):
+  - **USER-14 campfire** (CT 228/.75): household chat,
+    digest-pinned latest, VAPID push, SMTP via the bridge;
+    also the n8n channel (per-room bot tokens, local/).
+  - **USER-15 fizzy** (CT 229/.76): household kanban,
+    digest-pinned main (upstream ships no tags), SMTP
+    signup codes via the bridge, FORCE_SSL from day one;
+    operator signup + first board use confirmed.
+  - **USER-16 writebook** (CT 230/.77): the ONCE writing
+    service + the MCP sidecar (:8443 full-path serve port)
+    + the OAuth chain (pi.dev client, token-exchange to
+    the 5-min API tokens). Operator-verified joined.
+  - **USER-17 knowledge base**: ADR-0025 granular model;
+    the vault migrated in five waves + refined one book at
+    a time (119 books, 247 pages, all titled); the vault
+    retired (NAS cold archive, B2-backed). All eight
+    acceptance criteria green (the informal ones waived
+    by this close). Doctrine + worksheet:
+    design/kb-reorganization.md.
 
 ## 2026-12-02: the refinement pass -- notes become books
 

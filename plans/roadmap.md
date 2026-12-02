@@ -25,18 +25,12 @@ the vault retired to the NAS cold archive).
 
 Two tracks run in parallel from here:
 
-- **v3 remainder** -- bichon/bridge + speedtest + jupyter +
-  opengist shipped (USER-13 CLOSED 2026-12-01: hourly series
-  live, bad-news alerts via the apprise bridge, prometheus
-  scraped); the school mailbox LANDED via the winbox1 pst path
-  (8451 messages, bichon 2.4.6 with the Firefox viewer fix);
-  the ONCE trio COMPLETE 2026-12-02 (campfire + writebook
-  operator-verified; fizzy signup done, first board rides
-  household use); n8n's chat channel is campfire (moved
-  2026-12-02; per-room bot tokens in local/); the knowledge
-  base COMPLETE 2026-12-02 (migrated + refined, USER-17 done);
-  next: the personal-content remainder (USER-19, USER-21,
-  USER-22, USER-23), the router 26.1 closer.
+- **v3 remainder** -- the shipped detail lives in
+  [history.md](./history.md) (the keeps, the school mailbox,
+  the ONCE trio, the knowledge base -- all closed done-done
+  2026-12-02). What remains: the personal-content family
+  (USER-19, USER-21, USER-22, USER-23) + the router 26.1
+  closer.
 - **The hardware arc (2026-12-02)** -- prodesk, the HP
   ProDesk, enrolled as the 5th amd64 member (bootstrap
   streamlined for it: scripts/bootstrap.sh rewritten for
@@ -126,18 +120,7 @@ container-guest mechanism (official images, digest-pinned).
 
 Remaining order:
 
-1. The ONCE trio -- COMPLETE (deployed 2026-12-01;
-   [campfire](./stories/USER-14-campfire.md) +
-   [writebook](./stories/USER-16-writebook.md) closed
-   operator-verified 2026-12-02;
-   [fizzy](./stories/USER-15-fizzy.md) closed 2026-12-02:
-   signup done, the first board rides household use)
-2. [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
-   -- CLOSED 2026-12-02, done done (migrated to writebook per
-   [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md) +
-   refined one book at a time: 119 books, 247 pages, all
-   titled; the vault retired; no remainders).
-3. The personal-content family:
+1. The personal-content family:
    [USER-19 youtube queue](./stories/USER-19-youtube-queue.md),
    [USER-21 immich](./stories/USER-21-immich.md),
    [USER-22 offline docs](./stories/USER-22-offline-docs-library.md),

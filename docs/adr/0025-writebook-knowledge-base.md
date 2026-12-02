@@ -69,10 +69,9 @@
   the fit analysis)
 - Supersedes: the "notes-application class" direction in the
   USER-17 story re-scope
-- Stories: [USER-16](../../plans/stories/USER-16-writebook.md)
-  (builds the service),
-  [USER-17](../../plans/stories/USER-17-knowledge-base.md)
-  (migrates the corpus)
+- Stories: USER-16 (built the service), USER-17 (migrated
+  the corpus) -- both closed 2026-12-02; the shipped record
+  is [history.md](../../plans/history.md)
 
 ## Context
 
