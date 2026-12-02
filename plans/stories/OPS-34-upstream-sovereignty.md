@@ -28,8 +28,13 @@ hour, not a day.
    design record); nightly sync; spot-verify one mirror's
    freshness against upstream HEAD.
 4. **Coverage gaps**: confirm the NAS archive chain covers
-   `pve-shared:vztmpl/`; archive the Win11 + virtio ISOs once
-   to the NAS archive.
+   `pve-shared:vztmpl/` (still open); DONE 2026-12-02 -- the ISO
+   archive: proxmox-ve 9.3-1 (sha256 verified against the
+   official download page), Win10 22H2, Win11 26300, and
+   virtio-win (pulled from pve-framework local:iso) now live in
+   `/mnt/truenas/nate/ISOs`, all four hashes re-verified on the
+   NAS; the home/nate dataset rides the B2 cloud-sync, so the
+   set is off-box too.
 5. **Runbook check**: the fork-fix-contribute loop in the
    design record stays the reference; next real fork follows it
    end to end and amends what the omnivore run missed.
