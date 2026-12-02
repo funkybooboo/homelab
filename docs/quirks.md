@@ -565,6 +565,19 @@ where the fix lives. Code comments link here instead of retelling.
   fails "readonly database" (hourly cron inserts AND the API
   500s). Fix: DB_DATABASE=/config/database.sqlite in the
   manifest env -- the app writes the volume file directly.
+- **lscr PUID mismatch vs the manifest data_dir owner** (the
+  2026-12-02 speedtest 500s). Without PUID in the env, the
+  image runs as its baked-in abc (uid 911 for
+  speedtest-tracker) and its boot-time init chowns /config to
+  911; the container_guest role's data_dir task then re-imposes
+  the manifest owner (1000) at every converge -> sqlite journal
+  writes die as "readonly database" (500 pages, hourly inserts
+  failing; found via the role's changed=1 in a fleet converge
+  plus the /config ctime lining up with the converge minute).
+  Fix: set PUID/PGID in the manifest env to MATCH the declared
+  data_dir owner, so the runtime user and converge agree.
+  Speedtest carries the comment inline; apprise is unaffected
+  (its image runs as root).
 - **Settings are DB rows, not env.** Notification/prometheus
   settings (Spatie settings table) can be written via sqlite
   + `php artisan cache:clear`; the schedule and server list

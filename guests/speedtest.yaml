@@ -31,6 +31,15 @@ container:
     group: "1000"
   env:
     TZ: "America/Edmonton"
+    PUID: "1000"   # REQUIRED (2026-12-02 incident): without PUID the
+                    # image runs as its baked-in abc (uid 911) and its
+                    # boot-time init chowns /config to 911 -- then every
+                    # converge's data_dir task re-imposes owner 1000 and
+                    # sqlite journal writes die ("readonly database",
+                    # 500s, hourly inserts failing). PUID maps the
+                    # runtime user onto the manifest's owner so the
+                    # two agree permanently.
+    PGID: "1000"
     APP_KEY: "env:APP_KEY"   # local/speedtest.env (Laravel key --
                              # the app halts init without one)
     SPEEDTEST_SCHEDULE: "0 * * * *"   # hourly; the container's cron
