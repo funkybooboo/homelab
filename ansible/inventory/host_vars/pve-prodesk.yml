@@ -1,0 +1,14 @@
+# pve-prodesk -- the HP ProDesk node (6th PVE member, 2026-12-02)
+ansible_host: 192.168.1.7
+arch: amd64
+role: pve-node
+hardware: desktop   # HP ProDesk; repurposed for the cluster
+notes: >-
+  Installed 2026-12-02 from the archived proxmox-ve 9.3-1 ISO
+  (ext4/LVM per the fleet convention; static .7 per the infra
+  block). The installer was given FQDN pve-prodesk.example --
+  the domain fix (127.0.1.1 + resolv.conf search to
+  tail54538d.ts.net) happens at enrollment; the short name is
+  what the cluster keys on, so no rejoin is owed.
+glue:
+  - renew-pve-tls.sh + cron (arrives with node_glue)
