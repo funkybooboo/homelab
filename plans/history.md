@@ -827,6 +827,16 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   migration is now scripted repetition, and the operator has
   the same tool for hand edits.
 
+## 2026-12-02: the ONCE trio + the knowledge base DONE DONE
+
+- The operator's call, same evening: the stories close with
+  NOTHING hanging on them -- no informal remainders, no
+  operator-held verification steps left as open criteria.
+  CAMPFIRE + FIZZY + WRITEBOOK (USER-14/15/16) and the
+  KNOWLEDGE BASE (USER-17) are closed, done done. The
+  v3 remainder is now the personal-content family
+  (USER-19, 21, 22, 23) + the router 26.1 closer.
+
 ## 2026-12-02: the refinement pass -- notes become books
 
 - One book at a time, every book read and refined: the

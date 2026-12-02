@@ -133,11 +133,10 @@ Remaining order:
    [fizzy](./stories/USER-15-fizzy.md) closed 2026-12-02:
    signup done, the first board rides household use)
 2. [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
-   -- COMPLETE 2026-12-02 (migrated to writebook per
+   -- CLOSED 2026-12-02, done done (migrated to writebook per
    [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md) +
    refined one book at a time: 119 books, 247 pages, all
-   titled; the vault retired. Remainder is the operator's own:
-   one editing session from a phone/tablet).
+   titled; the vault retired; no remainders).
 3. The personal-content family:
    [USER-19 youtube queue](./stories/USER-19-youtube-queue.md),
    [USER-21 immich](./stories/USER-21-immich.md),
