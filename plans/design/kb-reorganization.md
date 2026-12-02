@@ -163,15 +163,28 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 8. **Journal** -> the FOLD-IN model, one **Journal** book,
    month chapters. CONFIRMED.
 
-## THE NAMING DOCTRINE (operator directive 2026-12-02)
+## THE NAMING DOCTRINE (operator-directed 2026-12-02, four
+## layers, all applied + audited)
 
-Titles are TOPICS, never stages: no "basics", no "overview",
-no "quick start" in book or page titles -- a stage word
-promises the book will never grow. "AWS CLI", not "AWS CLI
-Basics"; the page inside is "AWS CLI", not "AWS CLI overview".
-Proper names in full: "Apache Airflow", not "Airflow"; "AWS
-Availability Zones", "AWS RDS". Applied retroactively to the
-library (82 page renames + 6 book renames, 2026-12-02).
+1. **Titles are TOPICS, never stages**: no "basics", no
+   "overview" -- a stage word promises the book will never
+   grow. Applied retroactively (82 page + 6 book renames).
+2. **FULL NAMES, no acronyms**: Secure Shell, Cascading Style
+   Sheets, AWS Elastic Compute Cloud, Netwide Assembler --
+   the expansion IS the name; prose mentions may abbreviate,
+   titles do not.
+3. **Maximum granularity**: one book per topic -- 42 AWS
+   books, one per Apache project, one per CLI tool, one per
+   command (mount, lsblk, auditd...).
+4. **No invented prefixes**: just the name of the thing. A
+   Networking/Programming/Markup prefix layer was applied and
+   reversed the same evening by operator decision (AWS and
+   Apache prefixes stand -- they are the things' own names).
+
+AUDITED 2026-12-02: all four layers verified against the live
+120-book shelf -- zero prefixes, zero stage words, zero
+acronym titles (the last one, NASM -> Netwide Assembler,
+fixed in the audit pass), every kept note ported.
 
 FOLDERS: writebook has none, by design -- the library is a
 flat, alphabetically ordered shelf (BooksController#index ->
