@@ -6,13 +6,17 @@ mac: d8:3a:dd:45:d3:7e
 hardware: Raspberry Pi
 constraints:
   - never hosts guests (zero-guest policy; it exists for quorum)
-  - OPS-6 LANDED 2026-12-02 (in-place): PVE stack purged to zero,
-    corosync-qnetd the only daemon. The qdevice ATTACH waits for
-    an even node count (Proxmox guidance; 5 odd members are already
-    clean). setup-qdevice.sh --join when that day comes.
-  - keeps: tailscale (admin access), the nate operator account.
-  - SWEPT to a single-service box 2026-12-02: qnetd + sshd +
-    tailscaled + unattended-upgrades only. Removed: member-era
-    node-exporter/promtail, postfix, the nfs client -- and the
+  - >-
+    OPS-6 LANDED 2026-12-02 (in-place) -- PVE stack purged to
+    zero, corosync-qnetd the only daemon. The qdevice ATTACH
+    waits for an even node count (Proxmox guidance; 5 odd
+    members are already clean). setup-qdevice.sh --join when
+    that day comes.
+  - >-
+    keeps tailscale (admin access), the nate operator account.
+  - >-
+    SWEPT to a single-service box 2026-12-02 -- qnetd + sshd +
+    tailscaled + unattended-upgrades only. Removed member-era
+    node-exporter/promtail, postfix, the nfs client, and the
     LEGACY nas-watchdog (the v2-era auto-reboot-NAS triage, a
     zombie nobody wanted). Boot state verified post-sweep.
