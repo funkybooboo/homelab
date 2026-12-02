@@ -19,7 +19,7 @@ tailscale.
 | loki | (no UI; grafana is its face) | via grafana Explore | promtail on every node ships journald here |
 | vaultwarden | https://vaultwarden.tail54538d.ts.net | the operator's vaultwarden account (client app + browser extension) | the restored vault; verify on phone + laptop |
 | campfire | https://campfire.tail54538d.ts.net | accounts created at first run (open the front and follow the wizard) | household chat (USER-14); the wizard's admin email is shown on the login page |
-| fizzy | https://fizzy.tail54538d.ts.net | signup with any email; the 6-character code lands in the CT journal (`journalctl` on the guest, or ask the operator) | household kanban boards (USER-15) |
+| fizzy | https://fizzy.tail54538d.ts.net | signup with any email; the code is emailed to that address (fizzy's SMTP rides the protonmail bridge .72:587) | household kanban boards (USER-15) |
 | writebook | https://writebook.tail54538d.ts.net | accounts created at first run | long-form writing + the knowledge base (USER-16/17, ADR-0025) |
 | forgejo | https://forgejo.tail54538d.ts.net | `nate` + the web password in the operator's Proton Pass vault (item `forgejo-web`) | the git hub (349 repos); API tokens in `local/forgejo-*.env`; sync legs: gitea-mirror nightly -> hub, push mirrors -> codeberg |
 | gitea-mirror | https://gitea-mirror.tail54538d.ts.net | UI open; API key in `local/gitea-mirror-api.env` | github -> hub sync app; nightly 22:00 |

@@ -3,10 +3,13 @@
 # Youngest of the trio: upstream ships no "latest"/release tag,
 # "main" IS the shipped pointer (tracks the release branch, not
 # raw commits) -- digest-pinned here, rolled by hand (ghcr, see
-# the campfire note). SMTP intentionally unset for now: signup
-# 6-character codes land in the container log (the guest
-# journal; promtail ships them) -- revisit if household signup
-# gets clunky, the protonmail bridge (.72:587) can front it.
+# the campfire note). SMTP wired from day one via the
+# protonmail bridge (.72:587): signup codes email to the
+# household member's own address. The pair is the bridge's
+# generated credential (strict SMTP username check -- vault
+# item "protonmail-bridge (homelab)", NOT bichon's IMAP
+# password); STARTTLS auto. SMTP_SSL_VERIFY_MODE=none: the
+# bridge's cert is self-signed and the hop is LAN-internal.
 # OAUTH_TOKEN_PEPPER set from day one: without it, a later
 # SECRET_KEY_BASE change would invalidate every access token.
 # Same rules as the rest of the trio: no `once` installer,
@@ -39,6 +42,13 @@ container:
     SECRET_KEY_BASE: "env:FIZZY_SECRET_KEY_BASE"
     OAUTH_TOKEN_PEPPER: "env:FIZZY_OAUTH_TOKEN_PEPPER"
     DISABLE_SSL: "true"
+    MAILER_FROM_ADDRESS: "nate.stott@pm.me"
+    SMTP_ADDRESS: "192.168.1.72"
+    SMTP_PORT: "587"
+    SMTP_USERNAME: "env:FIZZY_SMTP_USERNAME"
+    SMTP_PASSWORD: "env:FIZZY_SMTP_PASSWORD"
+    SMTP_SSL_VERIFY_MODE: "none"
+    BASE_URL: "https://fizzy.tail54538d.ts.net"
 tailnet: true
 tailnet_serve: 8080    # https://fizzy.tail54538d.ts.net
 mounts: []

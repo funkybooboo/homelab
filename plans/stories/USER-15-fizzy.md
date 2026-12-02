@@ -5,8 +5,9 @@ kanban-as-it-should-be -- running on-cluster, so that household
 boards (projects, chores, plans) live on our hardware.
 
 **Status**: deployed 2026-12-01 (CT 229/.76, front live);
-open: the operator's signup (code via the CT journal; SMTP
-unset for now) + a board with a card moved
+open: the operator's signup + a board with a card moved
+(SMTP now wired via the protonmail bridge .72:587 -- the
+vault pair, STARTTLS; codes email to the member's address)
 **Arc**: v3
 
 ## Acceptance criteria
