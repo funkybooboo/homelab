@@ -180,20 +180,15 @@ thin spots -- e.g. the SSH book earns the agent-forwarding +
 known_hosts + sshd-hardening chapters the original note never
 had); the operator reads and owns every result.
 
-- **Phase 0 -- the authoring path: DEPLOYED 2026-12-02**
-  (the sidecar + the bridge-gateway TLS terminator + the
-  dedicated serve PORT :8443 -- a path mount strips the
-  prefix and 404s the exact /mcp endpoint; quirks hold the
-  traps). The agent's MCP client entry is in
-  ~/.pi/agent/mcp.json -> https://writebook.tail54538d.ts.net:8443/mcp.
-  THE REMAINING STEPS are operator-held:
-  1. writebook admin Settings -> OUTSIDE APPS -> set to ANY
-     (the source's account enum `outside_apps: off/verified/any`
-     defaults OFF; pi's dynamically-registered OAuth client is
-     not on writebook's verified list, so the authorization
-     page refuses it until an admin opens the door).
-  2. `pi mcp login writebook` -- the browser click issues the
-     agent token (read+write).
+- **Phase 0 -- the authoring path: CLOSED 2026-12-02.**
+  Deployed (sidecar + the bridge-gateway TLS terminator + the
+  dedicated serve PORT :8443 -- a path mount strips the prefix
+  and 404s the exact /mcp endpoint), the writebook
+  outside-apps gate opened by the administrator (the account
+  enum defaults to off), and the OAuth sign-in completed:
+  `pi mcp login writebook` -> agent token, 8 tools, read+write.
+  The full chain: mcp.json (:8443) -> OAuth -> the harness holds
+  the token. Wave 1 opens with Book: SSH.
 - **Phase 1 -- the exemplar**: Book: SSH end-to-end (seeded
   from Protocols/SSH.md, completed, operator reads it live and
   blesses the SHAPE every other book follows). Then TLS (the
