@@ -1,5 +1,34 @@
 # ADR-0025: writebook is the knowledge base
 
+> **AMENDED 2026-12-02 (operator design conversation, the USER-17
+> opener)** -- the book model is now specified, superseding the
+> earlier "each topic becomes a book" generality:
+>
+> 1. **GRANULAR TOPIC BOOKS.** A book is ONE topic, at the
+>    singular-faceted level: a book on SSH (not "Linux"), a book
+>    on routers (not "networking"), a book on Docker, on Java,
+>    on AWS. The library is MANY focused books -- a living
+>    collection, not a few fat consolidation volumes.
+> 2. **CHAPTERS ARE SUB-TOPICS**: they break the topic down or
+>    explore it (book: SSH -> chapters: keys, tunneling,
+>    config hardening...).
+> 3. **LIVE BOOKS, BY DOCTRINE.** Every book is readable and
+>    editable at any time; the library is a working reference,
+>    never a cold archive. Editing a chapter IS the point.
+> 4. **PRUNING IS PART OF THE MIGRATION.** Not everything in the
+>    vault is worth keeping. The 2026-12-02 quality probe found:
+>    Certifications/ = 44 link-stubs (~300-700 bytes, zero
+>    knowledge -- collapse or prune, not 44 chapters); Apache/ =
+>    44 uniform one-pagers (keep only the projects actually
+>    used); plus the normal dead-note/duplicate sweep. The
+>    migration worksheet flags candidates; the operator makes
+>    the calls.
+>
+> The original decision's costs + mitigations stand unchanged:
+> deliberate authoring, the laptop vault as staging, vzdump as
+> the tier-0 backup of record.
+
+
 - Status: accepted 2026-11-30 (operator directive, after hearing
   the fit analysis)
 - Supersedes: the "notes-application class" direction in the

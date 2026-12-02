@@ -27,9 +27,16 @@ original writing, unrecoverable)
      habit needs a new home in the book model.
    - Personal/: 2 md. Loose: numical_bases.md (16K),
      regex.md (12K), thoughts.md (empty).
-2. **Operator clean-up + reorganization** (the operator's own
-   pass over the vault: prune dead notes, merge dupes, decide the
-   book list). The cleanup precedes any writebook work.
+2. **The book model, operator-specified 2026-12-02** (amended
+   [ADR-0025](../../docs/adr/0025-writebook-knowledge-base.md)):
+   GRANULAR topic books -- one topic per book (SSH, not Linux;
+   routers, not networking), chapters = sub-topics. LIVE books:
+   the library is a working reference, edited anytime. PRUNING
+   rides the migration (the probe verdicts are on record:
+   Certifications/ = stubs -> collapse; Apache/ = uniform
+   one-pagers -> keep only what is used; the rest swept at
+   worksheet time). The operator clean-up pass uses the
+   per-book migration worksheet as its triage map.
 3. **USER-16 builds writebook** (the ONCE trio).
 4. **Migration, topic by topic**: each kept topic becomes a
    writebook book, authored in deliberately (no formal import
@@ -42,9 +49,12 @@ original writing, unrecoverable)
 - [ ] Operator completes the vault clean-up (their pass)
 - [ ] USER-16 ships writebook; the setup wizard done, books
       created
-- [ ] At least the top topics migrated as books (Programming,
-      Linux, Cloud, School) -- each rendered with images/code
-      in place
+- [ ] The first wave of GRANULAR books live (Protocols first --
+      SSH the exemplar: book: SSH, chapters: keys, tunneling...)
+      -- each rendered with code/images in place
+- [ ] The prune verdicts executed: Certifications collapsed or
+      pruned; Apache reduced to the used projects; the
+      worksheet's dead/dup flags actioned
 - [ ] An editing session from a NON-laptop device (phone or
       tablet) verified by the operator
 - [ ] The Daily/ journal has a decided home (a journal book,
