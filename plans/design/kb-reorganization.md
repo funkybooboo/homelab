@@ -163,6 +163,25 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 8. **Journal** -> the FOLD-IN model, one **Journal** book,
    month chapters. CONFIRMED.
 
+## THE NAMING DOCTRINE (operator directive 2026-12-02)
+
+Titles are TOPICS, never stages: no "basics", no "overview",
+no "quick start" in book or page titles -- a stage word
+promises the book will never grow. "AWS CLI", not "AWS CLI
+Basics"; the page inside is "AWS CLI", not "AWS CLI overview".
+Proper names in full: "Apache Airflow", not "Airflow"; "AWS
+Availability Zones", "AWS RDS". Applied retroactively to the
+library (82 page renames + 6 book renames, 2026-12-02).
+
+FOLDERS: writebook has none, by design -- the library is a
+flat, alphabetically ordered shelf (BooksController#index ->
+Book.ordered; no folder/collection model exists in the
+source). The naming doctrine IS the grouping: prefixes
+cluster the flat list (the AWS block, the Apache block), and
+search covers discovery at depth. If the shelf ever outgrows
+browsing, the honest next step is an upstream feature ask via
+the artifact-sovereignty runbook -- not a fork.
+
 ## THE START DOCTRINE (operator directive, same message)
 
 Books are NOT exhaustively completed now. Each created book
