@@ -1,0 +1,61 @@
+# metube.yaml -- USER-19: the media fleet's acquisition leg.
+# A web UI for yt-dlp: paste a link (video, playlist, channel),
+# it lands on the youtube share and jellyfin picks it up. Covers
+# BOTH queue modes the operator scoped 2026-12-02: one-off saves
+# AND recurring sync -- upstream metube grew native subscriptions
+# (channels/playlists scanned on an interval, new uploads
+# auto-enqueued), so the cronmaster leg is unnecessary: one
+# service, one folder, jellyfin stays the only player.
+# Official ghcr image (multi-arch), digest-pinned; ghcr pins are
+# hand-rolled like every other ghcr guest (roll-pins.sh speaks
+# only the Docker Hub API). YTDL_NIGHTLY_UPDATE_TIME keeps the
+# yt-dlp extractor fresh WITHOUT rolling the image -- YouTube
+# breaks old extractors often enough that this is load-bearing;
+# the image pin still governs the app itself.
+# STATE_DIR default /downloads/.metube: queue + subscription
+# state rides the NFS share (dot-dir; jellyfin ignores it), so
+# the queue survives CT rebuilds -- the CT itself is stateless.
+name: metube
+vmid: 208
+state: present
+node: pve-thermaltake      # the media row; writes go over NFS
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 1
+memory: 2048
+swap: 512
+disk: 8
+ip: 192.168.1.78           # extends the media row (.51-.57)
+role: container_guest
+container:
+  image: ghcr.io/alexta69/metube
+  digest: "sha256:c423654da5b9d29b02a8092713607b906d63d17fd7e0a2f52228218a0d3e2a7b"
+  tag: "latest"
+  port: 8081          # CT-local listen (fronted by tailnet serve)
+  target: 8081
+  volumes:
+    - "/mnt/media/youtube:/downloads"
+    - "/opt/app/config/ytdl-options.json:/config/ytdl-options.json:ro"
+  config_files:
+    - dest: ytdl-options.json
+      # the safe-format pin: h264/mp4 (avc1) so every TV client
+      # direct-plays without transcode surprises; fallbacks keep
+      # rare avc1-less videos downloadable instead of failing
+      content: |
+        {
+          "format": "bv*[ext=mp4][vcodec^=avc1]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
+          "merge_output_format": "mp4"
+        }
+  env:
+    TZ: "America/Edmonton"
+    YTDL_OPTIONS_FILE: "/config/ytdl-options.json"
+    # heavy use is expected (40-video playlists): default 3
+    # concurrent is already the sane guardrail for the NAS
+    # write path -- kept explicit so the pin is a decision
+    MAX_CONCURRENT_DOWNLOADS: "3"
+    YTDL_NIGHTLY_UPDATE_TIME: "04:30"
+tailnet: true
+tailnet_serve: 8081    # https://metube.tail54538d.ts.net
+mounts:
+  - { mp: /mnt/media/youtube, src: /mnt/media/youtube }
+features: [nesting]   # docker-in-LXC (the container_guest mechanism)

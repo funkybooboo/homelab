@@ -72,6 +72,7 @@ flowchart TB
         TT1["jellyfin .55"]
         TT2["navidrome .56"]
         TT3["audiobookshelf .57"]
+        TT8["metube .78<br/>(the YouTube acquisition queue)"]
         TT4["postgres .14<br/>(shared, retiring per ADR-0023)"]
         TT45["mysql .20<br/>(shared, retiring per ADR-0023)"]
         TT5["vaultwarden .51"]

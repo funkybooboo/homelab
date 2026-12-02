@@ -34,6 +34,8 @@ https://campfire.tail54538d.ts.net      -> 302 (chat; /session/new -> 200)
 https://fizzy.tail54538d.ts.net        -> 302 (kanban; /session/new -> 200)
 https://writebook.tail54538d.ts.net    -> 302 (books; /session/new -> 200;
       unpublished books 404 anonymous -- sign in to read)
+https://metube.tail54538d.ts.net       -> 200 (the YouTube queue UI, open;
+      tailnet-gated is the only gate -- operator-only by membership)
 ```
 
 The list is the manifests' `tailnet_serve` fields; a new front

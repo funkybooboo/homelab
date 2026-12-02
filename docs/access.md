@@ -24,6 +24,7 @@ tailscale.
 | forgejo | https://forgejo.tail54538d.ts.net | `nate` + the web password in the operator's Proton Pass vault (item `forgejo-web`) | the git hub (349 repos); API tokens in `local/forgejo-*.env`; sync legs: gitea-mirror nightly -> hub, push mirrors -> codeberg |
 | gitea-mirror | https://gitea-mirror.tail54538d.ts.net | UI open; API key in `local/gitea-mirror-api.env` | github -> hub sync app; nightly 22:00 |
 | jellyfin | https://jellyfin.tail54538d.ts.net | first-run wizard (operator account) | GPU transcode via the host's NVIDIA 580.142; libraries at the legacy in-CT paths ([quirks](./quirks.md)); playback needs a codec-capable browser (Brave/Firefox; see [quirks](./quirks.md)) |
+| metube | https://metube.tail54538d.ts.net | open (tailnet-gated, operator-only by tailnet membership) | the YouTube acquisition queue (USER-19): paste a video/playlist/channel link, h264/mp4 lands on the youtube share, jellyfin's YouTube library picks it up; subscriptions scan for new uploads (state at youtube/.metube on the share) |
 | navidrome | https://navidrome.tail54538d.ts.net | first-run wizard (operator account) | music at /media/music; playlists + users live in the restored database |
 | audiobookshelf | https://audiobookshelf.tail54538d.ts.net | first-run wizard (operator account) | audiobooks/books/podcasts pre-seeded; metadata + progress restored; playback needs a codec-capable browser (see [quirks](./quirks.md)) |
 | it-tools | https://it-tools.tail54538d.ts.net | open | the developer Swiss-army knife; stateless, no data to lose |

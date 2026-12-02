@@ -24,4 +24,7 @@ mounts:               # binds land at the legacy in-CT paths
                        # databases resolve files without surgery
   - { mp: /mnt/media/media/movies, src: /mnt/media/movies }
   - { mp: /mnt/media/media/tvshows, src: /mnt/media/tvshows }
+  - { mp: /mnt/media/media/youtube, src: /mnt/media/youtube }
+                       # USER-19: the dedicated YouTube library
+                       # (metube .78 writes the same share)
 features: [nesting]
