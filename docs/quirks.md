@@ -23,6 +23,33 @@ where the fix lives. Code comments link here instead of retelling.
   before that file exists, so the service start limit is disabled.
   (guest_common.)
 
+- **Fresh PVE installs have no sudo, and apt-get update exits
+  nonzero** on the enabled enterprise repos (401 without a
+  subscription). `apt-get update && apt-get install sudo` therefore
+  DIES before installing -- the sudo install must run standalone.
+  This bit the 2026-12-02 prodesk enrollment.
+- **Long pastes at a physical console wrap and break.** The
+  console-setup one-liner got split mid-`chmod` (missing operand)
+  and half the chain silently never ran. The repair lesson: paste
+  short lines one at a time at consoles, never one long chain.
+- **Cluster joins connect by the peer's FQDN, never its IP.** The
+  node certs pin CN/SAN to <node>.tail54538d.ts.net ONLY -- a
+  `pvecm add 192.168.1.4` dies with "hostname verification
+  failed". Join by pve-framework.tail54538d.ts.net (bootstrap.sh
+  writes the FQDN hosts line + uses it; the old --join <peer-ip>
+  pattern is retired).
+- **PVE 9 repos are deb822 .sources files** (pve-enterprise.sources,
+  ceph.sources), not .list -- the old bootstrap sed-ed .list files
+  that do not exist. Disable by renaming to .disabled; write the
+  no-subscription repo as a .sources file.
+- **The cluster-wide local-lvm entry carries an explicit nodes
+  list** -- a newly joined node's local-lvm stays DISABLED until
+  `pvesm set local-lvm --nodes <list>,<new-node>` runs (the
+  bootstrap --post-join step does this).
+- **Debian cron.service has no reload op** (nate-mode glue write
+  found it) -- restart, or trust cron's own per-minute rescan of
+  /etc/cron.d.
+
 ## NVIDIA
 
 - **The GTX 1060 has no apt-managed driver.** Debian trixie's 550

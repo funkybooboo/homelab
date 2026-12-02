@@ -693,6 +693,47 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   wizards + household joins; writebook's next step is the
   USER-17 knowledge-base organization conversation.
 
+
+## 2026-12-02: pve-prodesk enrolled; node addition streamlined
+
+- THE 6TH NODE (HP ProDesk, 192.168.1.7, ext4/LVM per the fleet
+  convention): installed by the operator from the archived 9.3-1
+  ISO (the OPS-34 archive paying off on day one), enrolled via
+  the modern identity path -- console-setup-operator one-liner
+  (nate + key + sudoers), then agent-forwarded nate+sudo for
+  everything else. The join's interactive halves (root password +
+  TOTP + fingerprint yes) stayed the operator's by design. Six
+  votes quorate; local-lvm nodes list extended post-join; the
+  Pi QDevice re-role is now queued (it restores the odd-vote
+  shape and retires the arm64 member).
+- TRAPS PAID FOR IN FULL, now recorded: fresh PVE ships without
+  sudo AND apt-get update 401s on the enterprise repos (kills
+  && chains before the install runs); long console pastes wrap
+  and break mid-chmod; cluster joins must use the peer's FQDN
+  (certs pin CN/SAN to the tailnet FQDN only -- IP joins die
+  with hostname verification failed); PVE 9 repos are deb822
+  .sources, not .list; the cluster local-lvm entry needs the
+  new node in its explicit nodes list.
+- THE STREAMLINED FLOW (operator directive: scripts, not
+  improvisation): bootstrap.sh rewritten for the nate+sudo era
+  (the header's SSH_USER promise was never implemented) -- FQDN
+  normalization, deb822 repos, the tailscale repo step that
+  fresh installs actually need, tailscale up with the preauth
+  key, the community-edition nag suppression, the FQDN join
+  handoff, and a --post-join storage/membership pass.
+  deploy-node-glue.sh repaired (its old services/ source paths
+  died in the dc1cf16 cleanup; the cron write needed sudo in
+  nate-mode) and extended with node-glue/: renew-pve-tls.sh
+  (cert validity re-check, the never-deployed promise made real)
+  + pve-nag-suppress.sh (idempotent popup patch, re-applied
+  weekly after pve-manager upgrades). Prodesk carries the full
+  glue; the other nodes get it on their next glue pass.
+- FIZZY API TOKEN saved (local/fizzy-api.env, USER-15): the
+  operator's personal access token, verified against the live
+  front (Bearer-authed /boards redirects into the account
+  space); signup completed, which also confirms the SMTP-via-
+  bridge fix delivered the code end-to-end.
+
 ## Greenfield arcs (to be written as they ship)
 
 v4 automation polish, v5 platform refresh -- each appended above

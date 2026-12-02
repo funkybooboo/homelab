@@ -6,7 +6,9 @@
 #
 # Usage: scripts/deploy-node-glue.sh <node-name>
 # Glue per ansible/inventory/host_vars/<name>.yml (the glue lists):
-#   ALL nodes:      renew-pve-tls.sh + weekly cron (services/pve-tls/)
+#   ALL nodes:      renew-pve-tls.sh + pve-nag-suppress.sh + weekly
+#                   cron (sources in scripts/node-glue/ -- the old
+#                   services/ paths died in the dc1cf16 cleanup)
 #                   pve-shared-nfs-remount helper
 #   laptops:        no-lid-suspend logind drop-in + screen-off.service
 #   pve-thermaltake: nvidia-uvm-devnodes hook + the 5-line NFS media
@@ -31,16 +33,22 @@ scp_to() { scp -q "$@"; }
 
 ssh "$IP" true 2>/dev/null || { echo "cannot ssh $SSH_USER@$IP" >&2; exit 1; }
 
-say "ALL nodes: renew-pve-tls.sh + cron"
-scp_to "$REPO/services/pve-tls/renew-pve-tls.sh" "$SSH_USER@$IP:/tmp/renew-pve-tls.sh"
+say "ALL nodes: renew-pve-tls.sh + pve-nag-suppress.sh + weekly cron"
+scp_to "$REPO/scripts/node-glue/renew-pve-tls.sh" "$SSH_USER@$IP:/tmp/renew-pve-tls.sh"
+scp_to "$REPO/scripts/node-glue/pve-nag-suppress.sh" "$SSH_USER@$IP:/tmp/pve-nag-suppress.sh"
 $SSH 'sudo install -m 700 /tmp/renew-pve-tls.sh /usr/local/sbin/renew-pve-tls.sh
-      cat > /etc/cron.d/renew-pve-tls <<"EOF2"
-# weekly Sunday 04:30 -- re-issue native pveproxy LE cert if <30d validity
-30 4 * * 0 root /usr/local/sbin/renew-pve-tls.sh >/var/log/renew-pve-tls.log 2>&1
+      sudo install -m 700 /tmp/pve-nag-suppress.sh /usr/local/sbin/pve-nag-suppress.sh
+      sudo tee /etc/cron.d/node-glue > /dev/null <<"EOF2"
+# weekly Sunday 04:30 -- node glue: pveproxy cert validity re-check
+# + the community-edition nag patch (re-apply after pve-manager upgrades)
+30 4 * * 0 root /usr/local/sbin/renew-pve-tls.sh >>/var/log/node-glue.log 2>&1
+35 4 * * 0 root /usr/local/sbin/pve-nag-suppress.sh >>/var/log/node-glue.log 2>&1
 EOF2
-      chmod 644 /etc/cron.d/renew-pve-tls
-      systemctl reload cron || systemctl reload cron.service
-      echo installed: $(ls -l /usr/local/sbin/renew-pve-tls.sh)'
+      sudo chmod 644 /etc/cron.d/node-glue
+      sudo rm -f /etc/cron.d/renew-pve-tls
+      sudo systemctl restart cron || true
+      sudo /usr/local/sbin/pve-nag-suppress.sh
+      echo installed: $(ls -l /usr/local/sbin/renew-pve-tls.sh /usr/local/sbin/pve-nag-suppress.sh)'
 
 if grep -q "laptop" "$FACTS" || grep -qE "aspiree15|aspires" <<<"$NODE"; then
   say "laptop glue: no-lid-suspend + screen-off"
@@ -69,8 +77,8 @@ fi
 
 if [ "$NODE" = "pve-thermaltake" ]; then
   say "thermaltake glue: nvidia hook + media fstab (needs truenas .10)"
-  scp_to "$REPO/services/nvidia-uvm-devnodes/"* "$SSH_USER@$IP:/tmp/glue-nvidia/" 2>/dev/null \
-    || { echo "  (no nvidia-uvm-devnodes dir? check services/)" >&2; }
+  scp_to "$REPO/scripts/node-glue/nvidia-uvm-devnodes/"* "$SSH_USER@$IP:/tmp/glue-nvidia/" 2>/dev/null \
+    || { echo "  (no nvidia-uvm-devnodes source -- thermaltake glue keeps its manual pass)" >&2; }
   $SSH 'if ping -c1 -W2 192.168.1.10 >/dev/null 2>&1; then
           grep -q tnas-media /etc/fstab || cat >> /etc/fstab <<"EOF2"
 192.168.1.10:/mnt/volume1/media/movies        /mnt/tnas-media/media/movies      nfs _netdev,auto 0 0

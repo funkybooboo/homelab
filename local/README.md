@@ -60,5 +60,7 @@ the vault item; templates are references, not values.
   repair (manifests of DB-only rows deleted after per-repo
   verification, the push-chain map). Kept for the story record.
 - `staging/` -- the one-shot PGDATA stage for the postgres restore.
+- `fizzy-api.env` -- the ONCE fizzy personal access token (USER-15),
+  verified against the live front; created in the fizzy UI.
   NOTE: this directory is root-owned (staged as root); harmless,
   but a chown one-liner would tidy it.
