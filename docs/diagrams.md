@@ -23,7 +23,8 @@ flowchart TB
     SW --> FW["pve-framework .4<br/>laptop board, self-heal NIC"]
     SW --> A15["pve-aspiree15 .5"]
     SW --> ASP["pve-aspires .6"]
-    SW --> RPI["raspberrypi .11<br/>quorum only"]
+    SW --> PD["pve-prodesk .7<br/>6th machine, 2026-12-02"]
+    SW --> RPI["raspberrypi .11<br/>qnetd arbiter (parked)"]
     SW --> TN["truenas .10<br/>NFS + B2 backups"]
     SW --> DEB["debbie .120<br/>ops workstation"]
     SW --> CLIENTS["phones, laptops, etc<br/>DHCP .100-.249"]
@@ -102,7 +103,8 @@ flowchart TB
         S1["grafana .18"]
         S2["ntfy .16"]
     end
-    RPI["raspberrypi .11<br/>quorum member, zero guests"]
+    RPI["raspberrypi .11 -- corosync-qnetd arbiter (parked;<br/>the qdevice attach waits for an even node count)"]
+    PD["pve-prodesk .7 -- zero guests<br/>(fresh capacity, 2026-12-02)"]
 ```
 
 (2026-11-30 SMR incident: volume1's disks are SMR BarraCudas;

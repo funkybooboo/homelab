@@ -33,6 +33,13 @@ Two tracks run in parallel from here:
   the ONCE trio DEPLOYED 2026-12-01 (fronts live; the
   operator's wizards + household joins pending); next: the
   personal-content family, the router 26.1 closer.
+- **The hardware arc (2026-12-02)** -- prodesk, the HP
+  ProDesk, enrolled as the 5th amd64 member (bootstrap
+  streamlined for it: scripts/bootstrap.sh rewritten for
+  the nate+sudo era); the Pi demoted + converted in-place
+  to the parked corosync-qnetd arbiter (OPS-6 landed;
+  the even-count attach remains). Cluster shape: 5
+  members, odd, quorate -- the healthy form.
 - **Storage + HA** (ADR-0024, OPS-32) -- root cause found
   2026-11-30: the NAS pool is SMR; live CT storage moved to node
   local-lvm as the interim. RESOLVED as option 1 (disks
@@ -77,9 +84,10 @@ sessions, L = an era's backbone.
 
 | Track | State | Opens when | Size | Ends with |
 |-------|-------|------------|------|-----------|
-| v3 curation | ACTIVE (keeps done; trio + family remain) | - | L | the curated list running and documented |
+| v3 curation | ACTIVE (keeps + trio deployed; the wizards/joins + family remain) | - | L | the curated list running and documented |
 | Storage + HA (OPS-32 + ADR-0023 retirements) | parallel; P0 RESOLVED (option 1, disks ordered) | CMR disks arrive -> swap + burst test -> the return moves | L | any node dies, the fleet keeps running |
-| Upstream sovereignty (OPS-34) | planned (design recorded) | after the ONCE trio, or any quiet window | M | every dependency kept local + a fast fork-fix loop |
+| Upstream sovereignty (OPS-34) | planned (design recorded; ISO archive DONE) | after the ONCE trio, or any quiet window | M | every dependency kept local + a fast fork-fix loop |
+| The Pi's second life (OPS-35 + USER-25) | planned (design recorded 2026-12-02) | bench day (printer + camera + sensor in hand) | S/M | the parked arbiter earns its watts |
 | v4 automation polish | queued | v3 close + the opening protocol | L | durability + visibility + automation |
 | v5 platform refresh | queued | v4 close, hardware appetite | M/L | router re-platform, QDevice re-role |
 | Backlog | demand recorded | a named trigger fires | - | nothing queued silently |
@@ -240,8 +248,10 @@ Ends with: rebuild-a-node and add-a-service are runbook-only.
 ## v5: Platform refresh (queued)
 
 The router re-platform onto Proxmox
-([OPS-3](./stories/OPS-3-router-on-proxmox.md)), the Pi's QDevice
-re-role ([OPS-6](./stories/OPS-6-cluster-and-qdevice.md)), the
+([OPS-3](./stories/OPS-3-router-on-proxmox.md)), the Pi QDevice
+re-role ([OPS-6](./stories/OPS-6-cluster-and-qdevice.md) -- the
+demotion + conversion LANDED 2026-12-02 in-place; only the
+even-count ATTACH remains), the
 PVE rolling-upgrade criteria that survived OPS-17's evaporation,
 [OPS-19 the NAS re-platform](./stories/OPS-19-nas-replatform.md)
 (someday-story, kept separate from ADR-0024's new-NAS purchase),

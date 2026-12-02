@@ -100,18 +100,22 @@ make verify     # read-only drift check, same
 make update     # patch pass; prints REBOOT REQUIRED flags when kernels stack
 ```
 
-Truth: 16 hosts converge green, guests changed=0. When node
-kernels stack up, the reboot runbook
+Truth: the full converge runs green with guests changed=0
+(the recap's host count moves as the roster moves -- prodesk
+in, the Pi out; `ls ansible/inventory/host_vars/` is the
+truth). When node kernels stack up, the reboot runbook
 ([scripts/reboot-node.sh](../scripts/reboot-node.sh), one node at
 a time) clears the flags; guests recover via onboot, quorum holds.
 
 ## 7. The cluster (the PVE view)
 
 `https://192.168.1.3:8006` (or the tailnet front) -> Datacenter:
-35 guests across 4 nodes (20 framework CTs, 8 thermaltake, 4
-aspiree15, 2 aspires, + VM 300 winbox1 -- the truth is `ls guests/`
-plus `qm list`, the picture below is a snapshot), 4/4 quorate +
-the Pi QDevice.
+35 guests across 5 nodes (20 framework CTs, 8 thermaltake, 4
+aspiree15, 2 aspires, prodesk hosts zero, + VM 300 winbox1 -- the
+truth is `ls guests/`
+plus `qm list`, the picture below is a snapshot), 5/5 quorate
+(prodesk joined 2026-12-02); the Pi is the PARKED qnetd arbiter
+host, not a member -- pvecm nodes must show exactly five.
 
 CLI: `source local/pve-api.env` + the storage/guest API calls the
 scripts use; or just `curl -sk -H "Authorization: Bearer ..."`.

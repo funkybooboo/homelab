@@ -694,6 +694,38 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   USER-17 knowledge-base organization conversation.
 
 
+## 2026-12-02: fizzy's email; the speedtest relapse; the ISO archive
+
+- FIZZY'S SIGNUP EMAIL WIRED (816f343): the fizzy docs' "code in
+  the container logs" fallback is fiction for the no-SMTP path
+  (Rails defaults to localhost:25 and the SolidQueue delivery
+  dies, no code anywhere). Fix: fizzy's SMTP rides the
+  protonmail bridge (.72:587, STARTTLS, self-signed LAN hop).
+  Credential trap on the way: the bridge's SMTP pair is NOT
+  bichon's IMAP password -- the working pair is the Proton
+  Pass "protonmail-bridge (homelab)" item, fetched via
+  pass-cli (OPS-26 machinery: logged in, item found, relay
+  verified end to end). The operator's completed signup
+  confirmed the path; the fizzy API token landed in
+  local/fizzy-api.env, verified against the live front.
+- THE SPEEDTEST 500s RELAPSE (90a6807): the trio's fleet
+  converge re-imposed manifest data_dir owner 1000 over the
+  image's baked-in abc (uid 911) -> sqlite journals could not
+  be created -> "readonly database" again, but a DIFFERENT
+  root cause than the original symlink bug (DB_DATABASE was
+  fine). Fix: PUID/PGID=1000 in the manifest env -- the lscr
+  idiomatic way; converge and the runtime now agree
+  permanently. One hourly data point lost. A class trap: any
+  lscr guest without PUID breaks on the next converge;
+  apprise audited clean (runs as root).
+- THE ISO ARCHIVE (9af5136, OPS-34 item 4 partial): all four
+  rebuild-critical ISOs -- proxmox-ve 9.3-1 (hash verified
+  against the official page), Win10, Win11, and virtio-win
+  (pulled from framework local:iso) -- archived to
+  /mnt/truenas/nate/ISOs with post-copy hash verification;
+  the home/nate dataset rides B2. The very next node (the
+  ProDesk, hours later) installed from that archive.
+
 ## 2026-12-02: pve-prodesk enrolled; node addition streamlined
 
 - THE 6TH NODE (HP ProDesk, 192.168.1.7, ext4/LVM per the fleet
