@@ -36,11 +36,43 @@ container:
   data_dir:
     owner: "1000"     # Rails app convention, same as once-campfire
     group: "1000"
+  sidecars:           # container_guest extra services -- USER-17:
+                      # the writebook-cli MCP server (agent access
+                      # to read+change books, ADR-0025 2nd amendment).
+                      # HOST-LEVEL PIECE (not compose-expressible): nginx
+                      # on the CT listens 172.17.0.1:443 ONLY (the docker
+                      # bridge gateway -- containers reach it, the LAN
+                      # cannot, model B holds) with the tailscale-cert
+                      # LE cert, proxying to the app. The cert:
+                      # `tailscale cert writebook.tail54538d.ts.net`
+                      # -> /opt/app/tls/ (confs: /etc/nginx/sites-
+                      # available/writebook-mcp). Rationale: the MCP
+                      # container must reach writebook at its REAL
+                      # https URL (the OAuth metadata advertises the
+                      # instance back to agents) -- MagicDNS cannot
+                      # resolve into docker nets and a node cannot
+                      # connect to its own tailscale-serve address.
+    - name: mcp
+      image: ghcr.io/basecamp/writebook-cli
+      digest: "sha256:20a749915493cc3cc8cf1d3868fe4780182d22ffc66734c443450840c62f848f"
+      tag: "latest"
+      port: 8081      # CT-local listen (tailscale serve path /mcp)
+      target: 80
+      env:
+        WRITEBOOK_MCP_INSTANCE: "https://writebook.tail54538d.ts.net"
+        WRITEBOOK_MCP_PUBLIC_URL: "https://writebook.tail54538d.ts.net"
+        WRITEBOOK_MCP_SECRET: "env:WRITEBOOK_MCP_SECRET"
+      extra_hosts:    # the instance resolves to the bridge nginx
+        - { name: writebook.tail54538d.ts.net, ip: 172.17.0.1 }
   env:
     TZ: "America/Edmonton"
     SECRET_KEY_BASE: "env:WRITEBOOK_SECRET_KEY_BASE"
     DISABLE_SSL: "true"
+    MCP_SERVER_URL: "https://writebook.tail54538d.ts.net/mcp"
+    MCP_SERVER_SECRET: "env:WRITEBOOK_MCP_SECRET"
 tailnet: true
 tailnet_serve: 8080    # https://writebook.tail54538d.ts.net
+tailnet_serve_paths:   # the MCP authoring leg (ADR-0025, USER-17)
+  - { path: /mcp, target: 8081 }
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)

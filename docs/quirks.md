@@ -68,6 +68,27 @@ where the fix lives. Code comments link here instead of retelling.
   (it breaks ties; odd clusters have no ties). The Pi's qnetd
   stays ready; --join when the count is even.
 
+- **MCP servers behind docker cannot reach MagicDNS names or
+  the node's own tailscale-serve address** (the 2026-12-02
+  writebook-cli deployment): docker containers resolve via the
+  CT's resolv.conf (router DNS -- no MagicDNS), and a node
+  cannot connect to its OWN tailnet IP (kernel local-delivery
+  bypasses tailscaled's netstack listeners -> connection
+  refused). The writebook-cli MCP server additionally refuses
+  non-https instance URLs except literal localhost/127.0.0.1
+  (src/creds.rs is_local) -- and http://127.0.0.1 would poison
+  the OAuth metadata it advertises to agents. The working shape:
+  a host-level nginx on the CT listening on the DOCKER BRIDGE
+  GATEWAY only (172.17.0.1:443 -- containers reach it, the LAN
+  cannot), carrying the genuine LE cert from `tailscale cert`,
+  proxying to the app; compose extra_hosts points the instance
+  name at it. Real TLS, real name, correct metadata, model B
+  intact.
+- **Hand-rendering compose through ssh+sudo+heredoc eats shell
+  variables** (nginx conf came out with empty $host) -- write
+  config files locally, scp/pct-push them; never nest heredocs
+  through two shell layers.
+
 ## NVIDIA
 
 - **The GTX 1060 has no apt-managed driver.** Debian trixie's 550

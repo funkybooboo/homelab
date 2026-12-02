@@ -45,3 +45,31 @@ services:
     # stdout -> the guest journal -> promtail -> loki
     logging:
       driver: journald
+{% if app_container.sidecars is defined %}
+{% for sc in app_container.sidecars %}
+  {{ sc.name }}:
+    image: {{ sc.image }}@{{ sc.digest }}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:{{ sc.port }}:{{ sc.target | default(80) }}"
+{% if sc.env is defined %}
+    environment:
+{% for k, v in sc.env.items() %}
+{% if v.startswith('env:') %}
+      {{ k }}: "{{ lookup('ansible.builtin.env', v[4:]) }}"
+{% else %}
+      {{ k }}: "{{ v }}"
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if sc.extra_hosts is defined %}
+    extra_hosts:
+{% for eh in sc.extra_hosts %}
+      - "{{ eh.name }}:{{ eh.ip }}"
+{% endfor %}
+{% endif %}
+    # stdout -> the guest journal -> promtail -> loki
+    logging:
+      driver: journald
+{% endfor %}
+{% endif %}
