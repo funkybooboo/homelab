@@ -804,6 +804,29 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   parked arbiter -- arm64 PVE retired forever per the
   acceptance criteria.
 
+## 2026-12-02: the library's first book (SSH); the wb CLI
+
+- BOOK: SSH IS LIVE -- the exemplar per the plan, seeded from
+  Protocols/SSH.md (the 131-line note) and completed per the
+  start doctrine: four chapters (The Protocol, Keys, Everyday
+  Use, The Server) with eight pages, the fleet's own posture
+  written in (PermitRootLogin prohibit-password, the admin-key
+  rotation discipline, the 127.0.0.1+forward pattern). The
+  operator reads it signed-in (unpublished = anonymous 404, as
+  designed) and blesses the SHAPE every other book follows.
+- THE CLI (scripts/writebook/wb.py): the automation the
+  operator directed -- a reusable knowledge-base CLI speaking
+  the writebook JSON API with the agent's OAuth credential
+  (the token exchange replicated from the MCP server's
+  exchange.rs; a 5-minute API token per run). The API's true
+  shapes earned by probe: titles ride the nested leaf param
+  (pages default "Untitled" without it), sections are
+  leaf-titled, and interleaving chapters with pages is
+  creation-order (the manifest is linear). list / new /
+  pages / section / page / update / rm / search -- the whole
+  migration is now scripted repetition, and the operator has
+  the same tool for hand edits.
+
 ## Greenfield arcs (to be written as they ship)
 
 v4 automation polish, v5 platform refresh -- each appended above

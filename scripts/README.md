@@ -5,6 +5,7 @@
 | console-setup-operator.sh | runbook | paste at a future node's physical console: creates the nate account |
 | bootstrap.sh | live | node enrollment, proven 2026-12-02 on pve-prodesk: FQDN fix + hosts block, deb822 no-subscription repos, tailscale repo + up, nag suppression, join by peer FQDN (never IP -- cert SAN trap), post-join storage list. Console part in the header |
 | deploy-node-glue.sh | live | per-node glue push (nate+sudo): renew-pve-tls + pve-nag-suppress weekly cron, laptop/thermaltake specifics. Sources in node-glue/ |
+| writebook/wb.py | live | the knowledge base CLI (USER-17): token exchange (the agent's OAuth credential -> the short-lived writebook API token) + list/new/pages/section/page/update/rm/search against the writebook JSON API. The API SHAPES live in the docstring (leaf.title carries titles; sections are leaf-titled; pages are body+leaf.title) |
 | node-glue/ | live | the pushed sources: renew-pve-tls.sh (cert validity re-check), pve-nag-suppress.sh (community-edition popup patch, idempotent) |
 | setup-qdevice.sh | live | the Pi arbiter: --prepare-pi ran in-place 2026-12-02 (no reflash); --join <node> wires the qdevice -- WAITING for an even node count (pvecm qdevice setup refuses odd, by Proxmox guidance) |
 | extract-legacy.sh | runbook | the legacy extraction (`--copy-from-dump <id>`); dumps remain on pve-backups so re-extracts stay possible |
