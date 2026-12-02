@@ -60,7 +60,7 @@ container:
       target: 80
       env:
         WRITEBOOK_MCP_INSTANCE: "https://writebook.tail54538d.ts.net"
-        WRITEBOOK_MCP_PUBLIC_URL: "https://writebook.tail54538d.ts.net"
+        WRITEBOOK_MCP_PUBLIC_URL: "https://writebook.tail54538d.ts.net:8443"
         WRITEBOOK_MCP_SECRET: "env:WRITEBOOK_MCP_SECRET"
       extra_hosts:    # the instance resolves to the bridge nginx
         - { name: writebook.tail54538d.ts.net, ip: 172.17.0.1 }
@@ -68,11 +68,17 @@ container:
     TZ: "America/Edmonton"
     SECRET_KEY_BASE: "env:WRITEBOOK_SECRET_KEY_BASE"
     DISABLE_SSL: "true"
-    MCP_SERVER_URL: "https://writebook.tail54538d.ts.net/mcp"
+    MCP_SERVER_URL: "https://writebook.tail54538d.ts.net:8443/mcp"
     MCP_SERVER_SECRET: "env:WRITEBOOK_MCP_SECRET"
 tailnet: true
 tailnet_serve: 8080    # https://writebook.tail54538d.ts.net
-tailnet_serve_paths:   # the MCP authoring leg (ADR-0025, USER-17)
-  - { path: /mcp, target: 8081 }
+tailnet_serve_ports:   # the MCP authoring leg gets its OWN serve
+                        # port: full-path proxy (a serve PATH mount
+                        # strips the prefix -- the exact /mcp endpoint
+                        # forwards as / and 404s, and the discovery
+                        # docs at the server root cannot be mounted
+                        # without shadowing writebook's own OAuth
+                        # well-knowns)
+  - { port: 8443, target: 8081 }
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)
