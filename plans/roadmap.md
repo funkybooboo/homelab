@@ -185,6 +185,26 @@ repos, the vztmpl + Windows-ISO archive gaps. Additive and
 storage-light: it can run in any quiet window without
 competing with the disk-swap track.
 
+## Parallel track: the Pi's second life (planned)
+
+The parked arbiter (OPS-6 landed in-place; the QDevice attach
+waits for an even count) is a Pi 4 / 8GB doing one idle daemon.
+The operator's direction (2026-12-02): give it standby jobs that
+never make it a dependency --
+[design/pi-second-life.md](./design/pi-second-life.md) holds the
+principle + the four jobs.
+[OPS-35](./stories/OPS-35-pi-watchdog.md): Uptime Kuma probing
+the fleet from the OUTSIDE with direct-to-phone alerts (phase 0
+of the offsite-alerting design: alerting stops sharing a power
+supply with the thing it monitors), the backup tailscale exit
+node, and a BME280 room-climate probe feeding the phone +
+grafana. [USER-25](./stories/USER-25-printer-bridge.md): the 3D
+printer bridge -- OctoPrint + camera, tailnet-fronted remote
+print management. Open decisions live in the design record:
+Klipper vs OctoPrint (printer in hand), camera module vs USB,
+and the sensor order. All of it is scripts/pi-jobs/ + a setup
+script, no docker, qnetd untouched.
+
 ## v4: Automation polish (queued)
 
 Order: make the loop pleasant, make the fleet visible, then
