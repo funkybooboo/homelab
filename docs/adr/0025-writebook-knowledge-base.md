@@ -1,5 +1,29 @@
 # ADR-0025: writebook is the knowledge base
 
+> **SECOND AMENDMENT 2026-12-02 (operator directive, same evening):
+> the agent completes the books, and the vault RETIRES.**
+>
+> 1. **AGENT COMPLETION IS AUTHORIZED.** The operator's notes are
+>    the SEED of each book; an agent (via writebook's MCP server,
+>    writebook-cli) may add onto them, filling missing chapters
+>    and deepening thin ones, so each book is COMPLETE for its
+>    topic. The operator reads and owns the result. The
+>    "deliberate authoring" doctrine evolves into: the operator's
+>    words seed it, the agent completes it, the operator reviews
+>    it.
+> 2. **THE VAULT RETIRES.** `~/Documents/knowlege_base` is
+>    TEMPORARY staging: once everything worth keeping has moved,
+>    it is REMOVED from the laptop. The retirement gate (in
+>    order): a full audit that every kept note lives in a book;
+>    the vault tarballed to the NAS archive as the COLD ARCHIVE
+>    OF RECORD (home/nate rides B2); the operator's final read;
+>    then deletion. Writebook's vzdump is the live tier-0 after
+>    that -- the "vault stays as staging" mitigation from the
+>    original decision ends at retirement, by design.
+>
+> The book-model amendment (granular topics, sub-topic chapters,
+> live books, pruning) stands as first-amended below.
+>
 > **AMENDED 2026-12-02 (operator design conversation, the USER-17
 > opener)** -- the book model is now specified, superseding the
 > earlier "each topic becomes a book" generality:

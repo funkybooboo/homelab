@@ -144,23 +144,55 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 | **Coursework** | School survivors (cheat sheets, exam notes, Thesis, Gta dates, the defence) | private; chapter per course; the stubs pruned |
 | **Journal** | `Daily/*` (13) | CALL: fold-in model vs retire |
 
-## OPEN CALLS (operator decides, then wave 1 starts)
+## OPEN CALLS -- PROPOSED ANSWERS (2026-12-02, operator asked for
+## the proposal; these are the defaults wave 1 runs with, veto
+## cheaply at any first read)
 
-1. **Email trio**: one transport book (3 chapters) vs three
-   small books?
-2. **TCP/IP**: one book (TCP/UDP/IP chapters) vs three?
-3. **SOAP/RPC**: one book or two?
-4. **REST**: a chapter of HTTP, or its own book?
-5. **CLI Toolbox + Markup reference**: I propose one book each
-   (a chapter per tool/format) -- they are each ONE topic
-   ("my toolbox", "markup formats"), which is your granularity
-   rule honestly applied. Overrule if you want per-tool books.
-6. **Apache keep-list**: which projects earn their keep?
-7. **School**: migrate the survivors as a private Coursework
-   book, or leave in the vault (the mail is already archived in
-   bichon)?
-8. **Journal**: fold-in model (capture elsewhere, periodical
-   chapters) vs retire vs direct?
+1. **Email trio** -> ONE book, **Email Transport** (chapters:
+   SMTP, IMAP, POP3). One topic: how mail moves.
+2. **TCP/IP** -> ONE book (chapters: IP, TCP, UDP). One stack.
+3. **SOAP/RPC** -> ONE book (chapters: RPC, SOAP).
+4. **REST** -> a CHAPTER of the HTTP book (REST is an
+   architectural style over HTTP, not a peer topic).
+5. **CLI Toolbox + Markup reference** -> one book each, a
+   chapter per tool/format ("my toolbox" and "markup formats"
+   are each honestly ONE topic).
+6. **Apache keep-list** -> keep: kafka, spark, airflow, maven,
+   http server, flink. The rest prune (revisit cheaply at
+   wave 4 -- veto any keep/drop then).
+7. **School** -> migrate the SURVIVORS (cheat sheets, exam
+   notes, the Thesis cluster, Gta dates, the defence) as one
+   private **Coursework** book; the stubs prune; the mail
+   already lives in bichon.
+8. **Journal** -> the FOLD-IN model: capture dailies wherever
+   friction is lowest, periodically fold into a **Journal**
+   book (chapters per month); the existing 13 entries migrate
+   as the first chapters.
+
+## THE EXECUTION PLAN (operator-directive version, 2026-12-02)
+
+Division of labor per the second amendment: the operator's
+notes seed each book; THE AGENT COMPLETES IT (missing chapters,
+thin spots -- e.g. the SSH book earns the agent-forwarding +
+known_hosts + sshd-hardening chapters the original note never
+had); the operator reads and owns every result.
+
+- **Phase 0 -- the authoring path**: wire writebook's MCP
+  server (writebook-cli, doc/mcp-server.md) -- MCP_SERVER_URL
+  + MCP_SERVER_SECRET in the manifest env (secret to
+  local/writebook.env), verified with a read + a no-op write.
+- **Phase 1 -- the exemplar**: Book: SSH end-to-end (seeded
+  from Protocols/SSH.md, completed, operator reads it live and
+  blesses the SHAPE every other book follows). Then TLS (the
+  merge test), then the rest of wave 1.
+- **Phases 2-5** -- the waves as mapped. Each book: deduped
+  seed -> completed chapters -> operator spot-read.
+- **Phase 6 -- completion audit + VAULT RETIREMENT**:
+  every kept note verified present in a book; the vault
+  tarballed to the NAS archive as the COLD ARCHIVE OF RECORD
+  (B2 rides it); the operator's final read; then
+  ~/Documents/knowlege_base is deleted. Writebook vzdump is
+  the live tier-0 from that moment.
 
 ## Mechanics (unchanged, on record)
 

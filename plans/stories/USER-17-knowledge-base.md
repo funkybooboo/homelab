@@ -61,5 +61,10 @@ original writing, unrecoverable)
       worksheet's dead/dup flags actioned
 - [ ] An editing session from a NON-laptop device (phone or
       tablet) verified by the operator
-- [ ] The Daily/ journal has a decided home (a journal book,
-      or retired) -- on record either way
+- [ ] The Daily/ journal has a decided home (PROPOSED: the
+      fold-in model -- capture elsewhere, periodic chapters)
+- [ ] RETIREMENT (operator directive 2026-12-02): every kept
+      note audited into a book; the vault tarballed to the NAS
+      archive as the cold archive of record; the operator's
+      final read; then ~/Documents/knowlege_base is REMOVED --
+      writebook vzdump is the live tier-0
