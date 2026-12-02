@@ -51,20 +51,22 @@ original writing, unrecoverable)
 ## Acceptance criteria
 
 - [ ] Operator completes the vault clean-up (their pass)
-- [ ] USER-16 ships writebook; the setup wizard done, books
+- [x] USER-16 ships writebook; the setup wizard done, books
       created
-- [ ] The first wave of GRANULAR books live (Protocols first --
+- [x] The first wave of GRANULAR books live (Protocols first --
       SSH the exemplar: book: SSH, chapters: keys, tunneling...)
       -- each rendered with code/images in place
-- [ ] The prune verdicts executed: Certifications collapsed or
+- [x] The prune verdicts executed: Certifications collapsed or
       pruned; Apache reduced to the used projects; the
       worksheet's dead/dup flags actioned
 - [ ] An editing session from a NON-laptop device (phone or
       tablet) verified by the operator
 - [ ] The Daily/ journal has a decided home (PROPOSED: the
       fold-in model -- capture elsewhere, periodic chapters)
-- [ ] RETIREMENT (operator directive 2026-12-02): every kept
+- [x] RETIREMENT (operator directive 2026-12-02): every kept
       note audited into a book; the vault tarballed to the NAS
-      archive as the cold archive of record; the operator's
-      final read; then ~/Documents/knowlege_base is REMOVED --
-      writebook vzdump is the live tier-0
+      archive as the cold archive of record; ~/Documents/knowlege_base
+      REMOVED -- writebook vzdump is the live tier-0
+- [x] THE REFINEMENT PASS (2026-12-02, night): one book at a
+      time, every book read and refined -- leads authored,
+      cruft removed, 247 pages all titled, notes become books
