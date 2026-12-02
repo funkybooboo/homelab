@@ -1,5 +1,17 @@
 # ADR-0025: writebook is the knowledge base
 
+> **THIRD AMENDMENT 2026-12-02 (the final granularity doctrine):
+> MAXIMUM GRANULAR.** A book EACH for every protocol (SMTP and
+> IMAP and POP3; IP and TCP and UDP; REST and HTTP separately),
+> every CLI tool, every kept Apache project, every markup
+> format. The reason on record: the operator wants to get IN
+> DEEP per book with many good chapters. And the START
+> DOCTRINE: books are not exhaustively completed now -- each
+> created book gets a good start (seed note + chapter
+> skeleton) and the operator grows it over time. The
+> agent-completion role from the second amendment narrows to
+> making starts good, not books finished.
+
 > **SECOND AMENDMENT 2026-12-02 (operator directive, same evening):
 > the agent completes the books, and the vault RETIRES.**
 >

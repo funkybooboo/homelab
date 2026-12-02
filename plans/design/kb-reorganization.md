@@ -86,15 +86,16 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 |---|---|---|
 | **SSH** | `Protocols/SSH.md` (131 lines) | the exemplar; chapters: what/keys/tunneling/hardening |
 | **TLS** | SSL.md + TLS.md + ssl_tls_overview.md merged | the dedupe test |
-| **HTTP** | HTTP.md (+ REST.md as a chapter -- call below) | |
-| **TCP/IP** | TCP.md, UDP.md, IP.md as chapters | one stack, one book -- call below |
+| **HTTP** | HTTP.md | |
+| **REST** | REST.md | its own book |
+| **IP / TCP / UDP** | one book EACH | |
 | **Sockets** | Sockets.md | |
 | **DHCP** | DHCP.md | |
 | **NAT** | NAT.md | |
 | **GraphQL** | GraphQL.md | |
-| **SOAP + RPC** | SOAP.md, RPC.md -- one book or two tiny ones? | call below |
-| **Email** | SMTP.md, IMAP.md, POP3.md | one transport book w/ 3 chapters, or 3 smalls -- call below |
-| **FTP, RDP, OCPP** | each one small book | OCPP (EV charging) is the fun one |
+| **SOAP, RPC** | a book EACH | |
+| **SMTP, IMAP, POP3** | a book EACH | |
+| **FTP, RDP, OCPP** | a book EACH | OCPP (EV charging) is the fun one |
 
 ### Wave 2 -- Tools + runtimes
 
@@ -107,7 +108,7 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 | **Bash** | `Tools/bash/basic.md` | |
 | **GDB** | `Tools/gdb` | |
 | **cloud-init** | `Tools/cloud-init/basic.md` | |
-| **CLI Toolbox** | eza, bat, fish, fnm, glow, asciinema one-pagers | one book, a chapter each -- call below (they are ONE topic: the toolbox) |
+| **CLI tools** | eza, bat, fish, fnm, glow, asciinema -- a book EACH | the toolbox dissolves into its tools |
 | **Assembly** | `Programming/Assembly/*` + `Examples/C/assembly_examples/*` | |
 
 ### Wave 3 -- Languages
@@ -128,7 +129,7 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 |---|---|---|
 | **AWS** | `Cloud/aws/*` (44 notes, nested) | chapters per service: IAM, EC2, VPC+networking, storage, lambda, the data stack |
 | **Firebase** | `Cloud/firebase/*` (11 notes) | |
-| **Apache / The Data Stack** | the collapse survivors from Apache/ | |
+| **Apache kept projects** | kafka, spark, airflow, maven, http server, flink -- a book EACH | |
 | **Linux hardening** | `Linux/Security/{aduitd(rename), Apparmor, systemd-analyze}` + systemd-analyze's 14.8K | |
 | **Linux administration** | `Linux/Management/Mounting...`, k8s-adjacent system bits | small |
 
@@ -136,7 +137,7 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 
 | Book | From | Notes |
 |---|---|---|
-| **Markup reference** | `Markup/*` (17 uniform 2-4K one-pagers) | one book, a chapter per language (these are one topic: markup formats) -- same reasoning as CLI Toolbox |
+| **Markup** | `Markup/*` (17 uniform 2-4K one-pagers) | a book EACH per the same doctrine |
 | **Software engineering** | SE notes minus Git Branches (Testing Philosophy 7.3K, Conventions, IAC, Lessons, Problems, Automation) | |
 | **AI memory platforms** | `AI/{Mem0 x2, Memory Platforms}` | a real Feb-2026 research cluster |
 | **Personal Rules** | `Personal/Rules/*` | private; 2 chapters |
@@ -144,30 +145,32 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
 | **Coursework** | School survivors (cheat sheets, exam notes, Thesis, Gta dates, the defence) | private; chapter per course; the stubs pruned |
 | **Journal** | `Daily/*` (13) | CALL: fold-in model vs retire |
 
-## OPEN CALLS -- PROPOSED ANSWERS (2026-12-02, operator asked for
-## the proposal; these are the defaults wave 1 runs with, veto
-## cheaply at any first read)
+## CALLS -- OPERATOR-DECIDED 2026-12-02 (maximum granularity,
+## final)
 
-1. **Email trio** -> ONE book, **Email Transport** (chapters:
-   SMTP, IMAP, POP3). One topic: how mail moves.
-2. **TCP/IP** -> ONE book (chapters: IP, TCP, UDP). One stack.
-3. **SOAP/RPC** -> ONE book (chapters: RPC, SOAP).
-4. **REST** -> a CHAPTER of the HTTP book (REST is an
-   architectural style over HTTP, not a peer topic).
-5. **CLI Toolbox + Markup reference** -> one book each, a
-   chapter per tool/format ("my toolbox" and "markup formats"
-   are each honestly ONE topic).
-6. **Apache keep-list** -> keep: kafka, spark, airflow, maven,
-   http server, flink. The rest prune (revisit cheaply at
-   wave 4 -- veto any keep/drop then).
-7. **School** -> migrate the SURVIVORS (cheat sheets, exam
-   notes, the Thesis cluster, Gta dates, the defence) as one
-   private **Coursework** book; the stubs prune; the mail
-   already lives in bichon.
-8. **Journal** -> the FOLD-IN model: capture dailies wherever
-   friction is lowest, periodically fold into a **Journal**
-   book (chapters per month); the existing 13 entries migrate
-   as the first chapters.
+1. **Email** -> a book EACH: SMTP, IMAP, POP3.
+2. **TCP/IP** -> a book EACH: IP, TCP, UDP.
+3. **SOAP and RPC** -> a book EACH.
+4. **REST and HTTP** -> a book EACH.
+5. **CLI tools** -> a book EACH (eza, bat, fish, fnm, glow,
+   asciinema...). Markup formats likewise: a book EACH
+   (Markdown, AsciiDoc, LaTeX...), by the same doctrine.
+6. **Apache** -> a book EACH (per kept project). Keep-list
+   unchanged (kafka, spark, airflow, maven, http server,
+   flink; veto cheaply at wave 4).
+7. **School** -> one private **Coursework** book (the
+   survivors; stubs pruned). CONFIRMED.
+8. **Journal** -> the FOLD-IN model, one **Journal** book,
+   month chapters. CONFIRMED.
+
+## THE START DOCTRINE (operator directive, same message)
+
+Books are NOT exhaustively completed now. Each created book
+gets a GOOD START: the vault note as the seed + a solid
+chapter skeleton -- then the operator grows and edits them
+over time ("I will add onto them and change them as I find
+out more over time"). The agent's completion work makes the
+START good, not the book finished.
 
 ## THE EXECUTION PLAN (operator-directive version, 2026-12-02)
 
