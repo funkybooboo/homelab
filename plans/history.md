@@ -734,6 +734,33 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   space); signup completed, which also confirms the SMTP-via-
   bridge fix delivered the code end-to-end.
 
+
+## 2026-12-02: the Pi re-role landed (in-place)
+
+- OPS-6, the operator's in-place call over the recorded
+  reflash: pvecm delnode raspberrypi (zero guests verified;
+  5 odd members, quorate throughout), then the full arm64
+  PVE stack purged off the Raspberry Pi OS base -- computed
+  package lists (never blind patterns), the proxmox-ve
+  prerm-hook trap force-cleared, libpve/libproxmox swept to
+  zero residue, NFS member-era mounts unwound. The Pi now
+  runs exactly one daemon: corosync-qnetd, listening on 5403,
+  with root key-ssh restored for the pvecm cert path.
+- THE MID-PURGE LOCKOUT (and its rescue, now a quirk): the
+  purge of pve-cluster dangles /root/.ssh/authorized_keys
+  (a symlink into /etc/pve) and root key auth died -- the
+  operator account survived and carried the conversion the
+  rest of the way, then the symlink became a real file.
+- THE ATTACH IS DEFERRED, deliberately: pvecm qdevice setup
+  refuses odd node counts by Proxmox's own guidance, and 5
+  odd members already carry clean quorum. The arbiter host
+  is ready; setup-qdevice.sh --join <node> is the one
+  command when the node count is even again.
+- Cluster shape after today: 5 amd64 members (framework,
+  thermaltake, aspiree15, aspires, prodesk) + the Pi as the
+  parked arbiter -- arm64 PVE retired forever per the
+  acceptance criteria.
+
 ## Greenfield arcs (to be written as they ship)
 
 v4 automation polish, v5 platform refresh -- each appended above

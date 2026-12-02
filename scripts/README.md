@@ -6,7 +6,7 @@
 | bootstrap.sh | live | node enrollment, proven 2026-12-02 on pve-prodesk: FQDN fix + hosts block, deb822 no-subscription repos, tailscale repo + up, nag suppression, join by peer FQDN (never IP -- cert SAN trap), post-join storage list. Console part in the header |
 | deploy-node-glue.sh | live | per-node glue push (nate+sudo): renew-pve-tls + pve-nag-suppress weekly cron, laptop/thermaltake specifics. Sources in node-glue/ |
 | node-glue/ | live | the pushed sources: renew-pve-tls.sh (cert validity re-check), pve-nag-suppress.sh (community-edition popup patch, idempotent) |
-| setup-qdevice.sh | parked | the Pi re-role (Raspberry Pi OS + corosync-qnetd) |
+| setup-qdevice.sh | live | the Pi arbiter: --prepare-pi ran in-place 2026-12-02 (no reflash); --join <node> wires the qdevice -- WAITING for an even node count (pvecm qdevice setup refuses odd, by Proxmox guidance) |
 | extract-legacy.sh | runbook | the legacy extraction (`--copy-from-dump <id>`); dumps remain on pve-backups so re-extracts stay possible |
 | harden-ssh.sh | runbook | node good-ssh pass; re-run for future nodes |
 | truenas.sh | live | read-only TrueNAS API helper (GET) |

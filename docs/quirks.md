@@ -50,6 +50,24 @@ where the fix lives. Code comments link here instead of retelling.
   found it) -- restart, or trust cron's own per-minute rescan of
   /etc/cron.d.
 
+- **Purging pve-cluster severs root ssh on the node being
+  converted** (the 2026-12-02 Pi lockout): /root/.ssh/
+  authorized_keys is a SYMLINK into /etc/pve (PVE's key-merge),
+  so removing the cluster config dangles it and root key auth
+  dies mid-purge. Rescue: the operator account survives --
+  drive the rest via nate+sudo, then replace the symlink with
+  a real dir + file.
+- **proxmox-ve's prerm apt-hook fails mid-purge** (error from
+  /usr/share/proxmox-ve/pve-apt-hook) when the stack is being
+  torn down live. Force-clear: rm the hook, dpkg --force-remove,
+  re-run the computed purge list; then apt --fix-broken +
+  dpkg --configure -a before installing anything else.
+- **pvecm qdevice setup refuses odd node counts** ("Clusters
+  with an odd node count are not officially supported!") and
+  needs an interactive confirm -- it is for EVEN member counts
+  (it breaks ties; odd clusters have no ties). The Pi's qnetd
+  stays ready; --join when the count is even.
+
 ## NVIDIA
 
 - **The GTX 1060 has no apt-managed driver.** Debian trixie's 550

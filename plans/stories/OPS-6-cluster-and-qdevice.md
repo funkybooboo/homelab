@@ -4,10 +4,17 @@ As the operator, I want the greenfield cluster formed natively on
 192.168.1.x with the Pi as a QDevice (not a PVE node), so that quorum
 exists without ever hosting guests on arm64.
 
-**Status**: IN PROGRESS 2026-12-02 -- the demotion half is DONE
-(pvecm delnode raspberrypi; the cluster is 5 members, odd,
-quorate); the arbiter half (fresh Pi OS Lite 64 + setup-qdevice.sh
---prepare-pi/--join) runs next. The Pi never returns as a PVE node.
+**Status**: LANDED (in-place variant) 2026-12-02. Demotion:
+pvecm delnode raspberrypi (zero guests confirmed first; 5 members,
+odd, quorate). Conversion: the operator chose IN-PLACE over the
+recorded reflash -- purged the full arm64 PVE stack off the Pi
+OS base (libpve/libproxmox sweep to zero), installed + enabled
+corosync-qnetd, restored root key-ssh. The ATTACH is deferred:
+pvecm qdevice setup refuses odd node counts (Proxmox officially
+supports QDevices for even counts), and 5 odd members already
+carry clean quorum. scripts/setup-qdevice.sh --join <node> is the
+one command when the node count is even again. The Pi never
+returns as a PVE node -- that half of the acceptance stands.
 **Arc**: v5 (folded into [OPS-17](./OPS-17-pve9-rolling-upgrade.md))
 
 ## Acceptance criteria
