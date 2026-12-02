@@ -11,3 +11,8 @@ constraints:
     an even node count (Proxmox guidance; 5 odd members are already
     clean). setup-qdevice.sh --join when that day comes.
   - keeps: tailscale (admin access), the nate operator account.
+  - SWEPT to a single-service box 2026-12-02: qnetd + sshd +
+    tailscaled + unattended-upgrades only. Removed: member-era
+    node-exporter/promtail, postfix, the nfs client -- and the
+    LEGACY nas-watchdog (the v2-era auto-reboot-NAS triage, a
+    zombie nobody wanted). Boot state verified post-sweep.
