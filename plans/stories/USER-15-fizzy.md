@@ -4,10 +4,10 @@ As a household member, I want ONCE Fizzy -- Basecamp's
 kanban-as-it-should-be -- running on-cluster, so that household
 boards (projects, chores, plans) live on our hardware.
 
-**Status**: deployed 2026-12-01 (CT 229/.76, front live);
-open: the operator's signup + a board with a card moved
-(SMTP now wired via the protonmail bridge .72:587 -- the
-vault pair, STARTTLS; codes email to the member's address)
+**Status**: deployed 2026-12-01; operator signup DONE
+2026-12-02 (SMTP via the bridge delivered the code; the API
+token is in local/fizzy-api.env, verified). Remaining: a
+board + card moved -- informal, first household use
 **Arc**: v3
 
 ## Acceptance criteria

@@ -696,6 +696,17 @@ and trips systemd's start limit (guest_common drop-in fixes it).
 
 ## 2026-12-02: fizzy's email; the speedtest relapse; the ISO archive
 
+- THE TRIO'S OPERATOR HALVES VERIFIED (2026-12-02, evening):
+  the operator joined campfire + writebook and declared both
+  good to go -- USER-14 and USER-16 close (fizzy's signup
+  had landed earlier the same day). The household-member
+  halves ride informal adoption from here. Same evening's
+  directive: n8n's chat channel is CAMPFIRE, not Discord --
+  the mechanism is campfire bots (per-room POST URLs with the
+  token in the URL; the UI prints the curl examples), so an
+  n8n HTTP node is the whole integration. Recorded in
+  plans/design/n8n-workflow-ideas.md.
+
 - FIZZY'S SIGNUP EMAIL WIRED (816f343): the fizzy docs' "code in
   the container logs" fallback is fiction for the no-SMTP path
   (Rails defaults to localhost:25 and the SolidQueue delivery

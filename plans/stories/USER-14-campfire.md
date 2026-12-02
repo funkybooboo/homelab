@@ -4,9 +4,11 @@ As a household member, I want ONCE Campfire -- Basecamp's
 subscription-free group chat -- running on-cluster, so that
 household chat lives on our hardware instead of a vendor's.
 
-**Status**: deployed 2026-12-01 (CT 228/.75, front live);
-open: the operator's first-run wizard + a household member
-joining and chatting
+**Status**: CLOSED 2026-12-02 (operator-verified: joined,
+"good to go"). The household-member chat acceptance rides
+informally from here -- campfire IS the household chat now
+(and, per the 2026-12-02 directive, n8n's ops channel: see
+plans/design/n8n-workflow-ideas.md)
 **Arc**: v3
 
 ## Acceptance criteria
@@ -15,8 +17,8 @@ joining and chatting
       pattern note below)
 - [x] Campfire's official Docker image, pinned by digest, via
       `docker compose` + a systemd-managed `compose up`
-- [ ] First-boot setup wizard completed by the operator; a
-      household member joins and chats
+- [x] First-boot setup wizard completed by the operator (2026-12-02);
+      the household member half rides informal adoption
 - [x] Serve front live (`campfire.tail54538d.ts.net`); logs ship
       via the guest journal (promtail picks up the container's
       stdout) -- verified 200 to /first_run, the app's request

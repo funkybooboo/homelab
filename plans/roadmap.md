@@ -30,9 +30,12 @@ Two tracks run in parallel from here:
   live, bad-news alerts via the apprise bridge, prometheus
   scraped); the school mailbox LANDED via the winbox1 pst path
   (8451 messages, bichon 2.4.6 with the Firefox viewer fix);
-  the ONCE trio DEPLOYED 2026-12-01 (fronts live; the
-  operator's wizards + household joins pending); next: the
-  personal-content family, the router 26.1 closer.
+  the ONCE trio COMPLETE 2026-12-02 (campfire + writebook
+  operator-verified; fizzy signup done, first board rides
+  household use); n8n's chat channel moves to campfire per
+  the 2026-12-02 directive; next: the personal-content
+  family (USER-17's KB conversation opens it), the router
+  26.1 closer.
 - **The hardware arc (2026-12-02)** -- prodesk, the HP
   ProDesk, enrolled as the 5th amd64 member (bootstrap
   streamlined for it: scripts/bootstrap.sh rewritten for
@@ -122,11 +125,12 @@ container-guest mechanism (official images, digest-pinned).
 
 Remaining order:
 
-1. The ONCE trio: [USER-14 campfire](./stories/USER-14-campfire.md),
-   [USER-15 fizzy](./stories/USER-15-fizzy.md),
-   [USER-16 writebook](./stories/USER-16-writebook.md) --
-   DEPLOYED 2026-12-01; the open halves are the operator
-   wizards + the household joins
+1. The ONCE trio -- COMPLETE (deployed 2026-12-01;
+   [campfire](./stories/USER-14-campfire.md) +
+   [writebook](./stories/USER-16-writebook.md) closed
+   operator-verified 2026-12-02;
+   [fizzy](./stories/USER-15-fizzy.md) signup done, the
+   first board rides household use)
 2. The personal-content family:
    [USER-17 knowledge base](./stories/USER-17-knowledge-base.md)
    (writebook, per [ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);

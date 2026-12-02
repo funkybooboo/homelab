@@ -19,7 +19,7 @@ Every workflow below is built exception-first.
 1. **Backup verification, silent when green** -- nightly:
    did the vzdumps land on truenas? did the B2 cloud-syncs
    complete? did mysqldump run? NOTHING posted when all pass.
-   Discord/ntfy message only on the first failing item, with
+   Campfire/ntfy message only on the first failing item, with
    enough state to act on. No AI needed. This one earns the
    channel its trust.
 
@@ -28,8 +28,8 @@ Every workflow below is built exception-first.
    product). FreshRSS (postgres, 208 feeds) -> AI agent scores
    unreads against a preference profile stored AS DATA (small
    postgres table: liked/muted topics with weights) -> top-N
-   posted to Discord, each item carrying "more like this" /
-   "less like this" LINKS (n8n webhooks -- no Discord bot, no
+   posted to Campfire, each item carrying "more like this" /
+   "less like this" LINKS (n8n webhooks -- no bot framework, no
    gateway). Clicks update the profile; next day's prompt reads
    it. Weekly self-summarization keeps the profile bounded.
    Honest limits on record: prompt-context learning, not a
@@ -43,7 +43,7 @@ Every workflow below is built exception-first.
    every job failure):
    - Stage 1, diagnose only: failure notification -> workflow
      reads the failing job's log over ssh (read-only) -> AI
-     agent produces cause ranking + suggested fix -> Discord.
+     agent produces cause ranking + suggested fix -> Campfire.
      NOTHING executes.
    - Stage 2, one-click repair: the message carries an
      "apply fix" link. The workflow then runs ONE OF A SMALL
@@ -80,7 +80,19 @@ Every workflow below is built exception-first.
 
 ## Channel mechanics (shared by all)
 
-- Discord webhook for posting (no bot token needed).
+**OPERATOR DIRECTIVE 2026-12-02: Campfire replaces Discord as
+n8n's chat channel.** The household chat on our hardware is the
+ops channel now; no third-party hop. The mechanism is even
+simpler than a Discord webhook: a Campfire BOT (created in the
+campfire UI, added to a room) gets UNIQUE PER-ROOM POST URLs
+with the auth token embedded IN the URL -- a plain
+`curl -d 'message' <room-url>` lands the message, and the
+Campfire UI prints the curl examples per room. n8n's HTTP
+Request node is the whole integration. The token rides the
+URL: store the room URLs like webhooks (local/ env, never in
+the repo), and rotate by deleting the bot in the UI.
+
+- Campfire bot room-URLs for posting (no bot framework needed).
 - Approval/feedback = n8n webhook links embedded in messages.
 - Failure-driven workflows trigger off ntfy's `homelab` topic
   or cronmaster's wrapper logs.
@@ -122,7 +134,8 @@ something -- a click, a model, a webhook, a human -- it is n8n.**
 - HUMAN-IN-THE-LOOP: a webhook that waits for a click
   ("approve fix", "more like this") with state carried across
   the pause. In bash that means building a web server in sh.
-- Rich HTTP integrations: Discord, pagination, retries with
+- Rich HTTP integrations: campfire's bot room URLs, pagination,
+  retries with
   backoff, credentialed APIs, JSON transforms.
 - Flows the operator iterates on by eye: open the execution,
   see the data at every step, tweak, re-run. That loop is how
