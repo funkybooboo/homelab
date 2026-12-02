@@ -15,7 +15,11 @@ original writing, unrecoverable)
 
 ## The plan (operator-led, deliberately)
 
-1. **Survey** (done 2026-11-30, read-only -- the map):
+1. **Survey + the full worksheet** (done 2026-12-02:
+   [design/kb-reorganization.md](../design/kb-reorganization.md)
+   -- the complete granular library map, the prune/dedupe/
+   collapse verdicts, five migration waves, and the eight
+   open calls):
    - Notes/ dominates: 369 md across 62 dirs -- Programming 73,
      Linux 55, Cloud 53, Apache 44, Certifications 44, Examples
      31 (contains 23 .c + .s/.h code files + 3 png that must
