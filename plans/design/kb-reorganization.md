@@ -180,15 +180,15 @@ C lessons, the AWS + Firebase stacks, `Personal/Rules`,
    Networking/Programming/Markup prefix layer was applied and
    reversed the same evening by operator decision (AWS and
    Apache prefixes stand -- they are the things' own names).
-5. **Descriptive book titles** (operator directive, the
-   evening's final word): names read like the books they are --
-   THE RUST PROGRAMMING LANGUAGE, not "Rust"; The Bash Shell,
-   The Git Version Control System, The Linux Audit Daemon,
-   Regular Expressions, Bulletin Board Code, The LaTeX
-   Typesetting System. Full names that already describe the
-   topic (the protocol family, the AWS family, the Apache
-   family) stand as-is. Personal Notes + Journal are exempt --
-   personal books, not real books.
+5. **Plain direct names** (operator's final word, same
+   evening): name the tool, nothing more -- Rust, Java, Git,
+   Docker, Bash, auditd, LaTeX, BBCode. A descriptive-title
+   layer ("The Rust Programming Language") was applied and
+   REVERSED the same evening: just the name. The full protocol
+   names (Secure Shell, Transport Layer Security, the AWS and
+   Apache families) stand -- they are the things' names.
+   Personal Notes + Journal are exempt -- personal books, not
+   real books.
 
 AUDITED 2026-12-02: all four layers verified against the live
 120-book shelf -- zero prefixes, zero stage words, zero
