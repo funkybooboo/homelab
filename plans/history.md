@@ -827,6 +827,21 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   migration is now scripted repetition, and the operator has
   the same tool for hand edits.
 
+## 2026-12-02: the refinement pass -- notes become books
+
+- One book at a time, every book read and refined: the
+  migration damage repaired (222 pages swept), authored
+  leads added, AI-era cruft and citation dumps removed,
+  stub pages deleted, Ansible + Terraform authored for
+  real.
+- Every page titled: 247 pages, zero Untitled. The
+  sweep-wipes-titles trap (PATCH body without leaf resets
+  it) discovered and recovered from the survey dump.
+- Numerical Bases and Regex de-coursed; Journal and
+  Personal Notes exempt by directive.
+- The knowledge base story is DONE: 119 books, every kept
+  note ported and refined, the vault retired.
+
 ## 2026-12-02: the knowledge base migration COMPLETE
 
 - THE LIBRARY: 120 books in writebook, built in five scripted

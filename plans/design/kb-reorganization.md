@@ -206,6 +206,36 @@ things' own names). Search covers discovery at depth; if the
 shelf ever outgrows browsing, the honest path is an upstream
 feature ask via the artifact-sovereignty runbook.
 
+## THE REFINEMENT PASS (2026-12-02, night -- the operator's final ask)
+
+One book at a time, the agent read and refined every book:
+random notes became genuine books. What was done:
+
+- **A mechanical sweep first**: 222 pages repaired -- stripped
+  contractions and eaten separator damage from the migration,
+  dropped redundant headers repeating page titles, removed
+  stage-word headers, cleaned horizontal-rule clutter.
+- **Authored leads**: 65 books whose pages opened with a
+  header or table got a plain-prose lead sentence.
+- **Manual refinement, book by book**: every single-page book
+  read and edited; roughly fifty fully re-authored; Ansible
+  and Terraform rewritten from scratch (both had carried the
+  identical generic IaC note). Multi-page books: swept,
+  scanned for stubs and AI-era cruft (explanatory voice
+  sections, citation dumps -- all removed), two content-free
+  stub pages deleted from C.
+- **Every page titled**: the sweep had wiped page titles
+  (PATCH body without leaf resets the title -- TRAP);
+  recovered from the pre-sweep survey dump and curated:
+  129 titles, zero Untitled across 247 pages.
+- **Course framing dissolved**: Numerical Bases and Regex
+  lost their Module 1..N headers; titles are topics.
+- Exempt by operator directive: Journal + Personal Notes
+  (personal books, not real books).
+
+Final shape: 119 books, 247 pages, every page titled and
+read once. The library is the operator's to grow.
+
 ## THE RESTRUCTURE + THE RETIREMENT (2026-12-02, evening)
 
 The operator's final shape, applied:
