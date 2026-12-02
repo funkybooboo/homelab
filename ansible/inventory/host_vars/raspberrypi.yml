@@ -1,11 +1,12 @@
 # raspberrypi -- the arm64 box; quorum member
 ansible_host: 192.168.1.11
 arch: arm64
-role: quorum-witness
+role: qnetd-arbiter   # OPS-6: corosync-qnetd only, never a PVE node
 mac: d8:3a:dd:45:d3:7e
 hardware: Raspberry Pi
 constraints:
   - never hosts guests (zero-guest policy; it exists for quorum)
-  - a full PVE member today (runs pve-cluster/pveproxy, mounts
-    pve-shared); node_glue, scraping, and the watcher treat it
-    like any member. The qdevice demotion is the v5 OPS-17 plan.
+  - OPS-6 LANDED 2026-12-02: demoted from full PVE member to
+    corosync-qnetd arbiter (fresh Pi OS Lite 64 + setup-qdevice.sh).
+    Never a PVE node again; node_glue/scraping treat it as the
+    qnetd host only.

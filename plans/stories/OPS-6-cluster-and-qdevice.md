@@ -4,7 +4,10 @@ As the operator, I want the greenfield cluster formed natively on
 192.168.1.x with the Pi as a QDevice (not a PVE node), so that quorum
 exists without ever hosting guests on arm64.
 
-**Status**: deferred 2026-11-21 (Pi never revives as a PVE node)
+**Status**: IN PROGRESS 2026-12-02 -- the demotion half is DONE
+(pvecm delnode raspberrypi; the cluster is 5 members, odd,
+quorate); the arbiter half (fresh Pi OS Lite 64 + setup-qdevice.sh
+--prepare-pi/--join) runs next. The Pi never returns as a PVE node.
 **Arc**: v5 (folded into [OPS-17](./OPS-17-pve9-rolling-upgrade.md))
 
 ## Acceptance criteria
