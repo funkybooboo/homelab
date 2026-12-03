@@ -71,9 +71,13 @@ clunky, this story re-opens with TA as the known upgrade.
 - [ ] A playlist link enqueues all its videos (the heavy path;
       operator's first playlist paste closes this)
 - [ ] A channel/playlist subscription picks up a new upload
-      without operator action (metube's built-in
-      subscriptions; operator pins their first channel to
-      close this)
+      without operator action (subscription LIVE + verified
+      checking: "Ben Eater - Videos", 60-min interval, id
+      ea45356e; self-proves the moment he uploads)
+- [x] A playlist/channel link enqueues all its videos (the
+      heavy path) -- operator's first paste 2026-12-03: the
+      full Ben Eater channel, 137/137 videos enqueued through
+      the tailnet front; grinding at 3-concurrent afterwards
 - [x] The downloads land in h264/mp4 (the pinned format) --
       ffprobe on the test download: h264 1920x1080 + aac in
       mp4; avc1 tops at 1080p on YouTube, so pinned h264
@@ -86,13 +90,14 @@ clunky, this story re-opens with TA as the known upgrade.
       -- https://metube.tail54538d.ts.net 200, enqueue via the
       front proven
 
-## The operator's two remaining clicks
+## The operator's remaining click
 
 1. jellyfin: Dashboard -> Libraries -> Add media library,
    content type **Mixed Content** (or Home Videos -- no
    metadata fetcher churn on YouTube titles), name
    "YouTube", folder /mnt/media/media/youtube.
-2. First real use: paste a playlist link in metube (the
-   heavy path), and pin a channel/playlist subscription
-   (metube's Subscriptions tab). Those two closes are yours
-   by design -- they are the use, not the build.
+
+The paste + subscription pins closed 2026-12-03 (agent-driven
+at the operator's direction, via the API): the full Ben Eater
+channel backfilled (137 videos) + a live 60-minute
+subscription for new uploads. That IS the use, proven.

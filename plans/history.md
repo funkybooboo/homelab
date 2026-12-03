@@ -827,6 +827,24 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   migration is now scripted repetition, and the operator has
   the same tool for hand edits.
 
+## 2026-12-03: the first channel lands (Ben Eater)
+
+- The operator's first real use closes the use-side criteria:
+  the FULL Ben Eater channel enqueued through the tailnet
+  front (137 videos, 46 hours, ~50-80GB at the pinned
+  1080p60 avc1 -- the queue grinds at 3-concurrent over a
+  few hours, unattended), landing under youtube/Ben Eater/.
+- And the continuous-sync ask shipped with it: a live
+  metube subscription, "Ben Eater - Videos", 60-minute
+  checks (id ea45356e, subscription state on the share) --
+  his next upload enqueues itself, downloads, and rides
+  Sunday's B2 leaf. Nothing left for the operator to do,
+  ever, for this channel.
+- The agent drove both via the API (POST /add, POST
+  /subscribe -- routes confirmed in metube's source); the
+  one operator click left in the whole story is the
+  jellyfin "YouTube" library.
+
 ## 2026-12-02: metube -- the media fleet grows an acquisition leg
 
 - USER-19 shipped: metube CT 208 @ thermaltake .78 (the media
