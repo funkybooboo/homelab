@@ -13,7 +13,7 @@
 name: n8n
 vmid: 218
 state: present
-node: pve-framework
+node: pve-prodesk
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm        # 2026-11-30: SMR incident, interim; sqlite
                            # lives in /opt/app/data on this rootfs

@@ -16,7 +16,7 @@
 name: writebook
 vmid: 230
 state: present
-node: pve-framework
+node: pve-prodesk
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm
 cores: 1
@@ -52,6 +52,19 @@ container:
                       # instance back to agents) -- MagicDNS cannot
                       # resolve into docker nets and a node cannot
                       # connect to its own tailscale-serve address.
+                      # SYSTEMD OVERRIDE (required, learned 2026-12-03):
+                      # /etc/systemd/system/nginx.service.d/override.conf
+                      # with [Unit] After=docker.service Wants=docker.service
+                      # and [Service] Restart=on-failure RestartSec=10. Without
+                      # it, CT boot races docker0: nginx binds 172.17.0.1:443
+                      # before the bridge exists, fails, and stays dead ->
+                      # app-mcp-1 crash-loops on its instance probe
+                      # ("Connection refused"). Do not remove.
+                      # NOTE: the legacy /etc/hosts BEGIN PVE block
+                      # (name -> own LAN IP) was cruft from the nginx-
+                      # on-LAN era and was deleted from this CT
+                      # 2026-12-03; the mcp container resolves the
+                      # instance via compose extra_hosts, not /etc/hosts.
     - name: mcp
       image: ghcr.io/basecamp/writebook-cli
       digest: "sha256:20a749915493cc3cc8cf1d3868fe4780182d22ffc66734c443450840c62f848f"

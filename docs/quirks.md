@@ -665,6 +665,26 @@ where the fix lives. Code comments link here instead of retelling.
 
 ## CT creation + local-lvm (2026-12-01)
 
+- **Legacy `BEGIN PVE` /etc/hosts blocks in every CT**: each
+  container carries `192.168.1.<x> <name>.tail54538d.ts.net
+  <name>` from the pre-tailscale-serve nginx-front era, pointing
+  its own front name at its LAN IP where nothing has listened
+  on :443 for months. Harmless unless an in-CT process
+  self-references its front name (the ONLY known case:
+  writebook's app-mcp-1 instance probe, which is why it got
+  the compose `extra_hosts` -> 172.17.0.1 model instead).
+  Removed from CT 230 (writebook) 2026-12-03 as dead weight;
+  the rest are inert cruft, sweep on touch.
+- **CT boot races nginx-vs-docker0 (writebook, model B)**:
+  nginx.service binds 172.17.0.1:443 at boot BEFORE docker
+  creates the bridge -> bind fails -> nginx stays dead (no
+  Restart in Debian's unit) -> app-mcp-1 crash-loops its
+  instance probe. Fix (applied in CT 230 2026-12-03, documented
+  in guests/writebook.yaml):
+  /etc/systemd/system/nginx.service.d/override.conf with
+  After/Wants=docker.service + Restart=on-failure
+  RestartSec=10. Without it every writebook CT reboot
+  resurrects the mcp crash-loop.
 - **The ostemplate default follows the CT's storage**, and
   lvmthin cannot host vztmpl: with the interim fleet on
   local-lvm, new-CT creation failed until guests.yml's

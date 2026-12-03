@@ -20,7 +20,7 @@
 name: cronmaster
 vmid: 217
 state: present
-node: pve-framework
+node: pve-prodesk
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm
 cores: 4

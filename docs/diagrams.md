@@ -23,7 +23,7 @@ flowchart TB
     SW --> FW["pve-framework .4<br/>laptop board, self-heal NIC"]
     SW --> A15["pve-aspiree15 .5"]
     SW --> ASP["pve-aspires .6"]
-    SW --> PD["pve-prodesk .7<br/>6th machine, 2026-12-02"]
+    SW --> PD["pve-prodesk .7<br/>the light tier, 2026-12-03"]
     SW --> RPI["raspberrypi .11<br/>qnetd arbiter (parked)"]
     SW --> TN["truenas .10<br/>NFS + B2 backups"]
     SW --> DEB["debbie .120<br/>ops workstation"]
@@ -79,20 +79,12 @@ flowchart TB
         TT6["loki .19"]
         TT7["n8n-sandbox .21<br/>(local-lvm by design)"]
     end
-    subgraph FW["pve-framework .4 -- the tools tier"]
-        FW1["it-tools .61"]
-        FW2["searxng .62"]
-        FW3["excalidraw .63"]
-        FW4["drawio .64"]
-        FW5["freshrss .65"]
-        FW6["firefox sync .58<br/>(sync.tail54538d.ts.net)"]
-        FW7["n8n .60 + cronmaster .59"]
+    subgraph FW["pve-framework .4 -- the heavy tier<br/>(RAM-pressing services, 8 CTs)"]
         FW8["linkwarden .66 + meili .67"]
         FW9["omnivore .68"]
-        FWA["opengist .69 + jupyter .70"]
+        FWA["jupyter .70"]
         FWB["bichon .71 + bridge .72<br/>(the mail pair: USER-11/12)"]
-        FWC["speedtest .73 + apprise .74<br/>(USER-13 + the notification bridge)"]
-        FWD["campfire .75 + fizzy .76 + writebook .77<br/>(the ONCE trio, USER-14/15/16)"]
+        FWD["campfire .75 + fizzy .76<br/>(the ONCE remnant, USER-14/15)"]
     end
     subgraph A15["pve-aspiree15 .5 -- forge + metrics"]
         A1["forgejo .52"]
@@ -105,7 +97,7 @@ flowchart TB
         S2["ntfy .16"]
     end
     RPI["raspberrypi .11 -- corosync-qnetd arbiter (parked;<br/>the qdevice attach waits for an even node count)"]
-    PD["pve-prodesk .7 -- zero guests<br/>(fresh capacity, 2026-12-02)"]
+    PD["pve-prodesk .7 -- the light tier (2026-12-03:<br/>it-tools .61, searxng .62, excalidraw .63, drawio .64,<br/>freshrss .65, sync .58, cronmaster .59, n8n .60,<br/>opengist .69, speedtest .73, apprise .74, writebook .77<br/>-- 12 CTs from framework, ~8.5G committed)"]
 ```
 
 (2026-11-30 SMR incident: volume1's disks are SMR BarraCudas;
