@@ -40,6 +40,7 @@ media_mounts:
   - { name: movies, export: /mnt/volume1/media/movies }
   - { name: tvshows, export: /mnt/volume1/media/tvshows }
   - { name: youtube, export: /mnt/volume1/media/youtube }   # USER-19 acquisition leg (mapall root, like movies)
+  - { name: photos, export: /mnt/volume1/media/photos }      # USER-21 immich originals (mapall root; B2 leaf task 10)
   - { name: music, export: /mnt/volume1/home/nate/Music }
   - { name: audiobooks, export: /mnt/volume1/home/nate/Audiobooks }
   - { name: books, export: /mnt/volume1/home/nate/Books }

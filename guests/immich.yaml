@@ -1,0 +1,109 @@
+# immich.yaml -- USER-21: the photo library, the mirror leg of
+# the personal-content family. The chain (operator 2026-12-03):
+# phone -> Proton Photos (existing habit) -> proton-drive CLI
+# pull (cronmaster, official CLI) -> the photos share -> this
+# library. A MIRROR, not a migration: Proton stays a source
+# copy, like github -> forgejo. The immich phone app is NOT
+# part of the chain (refine dial only).
+#
+# Upstream v3.4.2 (2026-11-18), all four images digest-pinned.
+# ghcr pins are hand-rolled (roll-pins.sh speaks only Docker Hub;
+# metube precedent); valkey + the immich postgres carry upstream's
+# own release-compose digest pins verbatim -- upstream pinning them
+# means we trust their pin discipline, and v3.4.2's release file
+# is the provenance record.
+#
+# One CT holds the whole upstream compose (application isolation:
+# whatever containers upstream ships): server (web served from
+# the server image since v1.83 -- no separate web container),
+# machine-learning (face/place/thing search), valkey (redis
+# replacement, upstream's pick), immich postgres + vectorchord.
+#
+# Storage split (load-bearing): ORIGINALS on NFS
+# (volume1/media/photos, mapall-root export, B2 leaf task 10
+# Sunday 23:35 -- the mirror is the operator's third copy);
+# DB + thumbnails + ML model cache on the CT's local-lvm
+# (upstream forbids network shares for the DB; local SSD is
+# SMR-safe; vzdump covers it Saturdays). UPLOAD_LOCATION=/data
+# is the mp-bound /mnt/media/photos with two subtrees:
+#   upload/  = immich's internal library (future direct drops)
+#   proton/  = the CLI mirror, imported read-only as an
+#              EXTERNAL library (immich never writes it, so
+#              immich-side mistakes cannot corrupt the mirror)
+name: immich
+vmid: 232
+state: present
+node: pve-prodesk          # the reserved light-tier headroom;
+                           # vmid 232 keeps 231 free for the
+                           # OPS-34 registry per roadmap
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 4
+memory: 6144
+swap: 512
+disk: 30
+ip: 192.168.1.22           # the static zone BELOW the router's DHCP pool
+                           # (.41-.245, discovered the hard way: .79 got
+                           # grabbed by a household device and the two
+                           # owners fought -- issues.md "the DHCP pool
+                           # swallows the static rows")
+role: container_guest
+container:
+  image: ghcr.io/immich-app/immich-server
+  digest: "sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd"
+  tag: "v3.4.2"
+  port: 2283          # CT-local listen (fronted by tailnet serve)
+  target: 2283
+  volumes:
+    - "/mnt/media/photos:/data"
+    - "/etc/localtime:/etc/localtime:ro"
+  depends_on:         # start-order; the unit's `compose up --wait`
+    - redis           # rides image-builtin healthchecks
+    - database
+  env:
+    TZ: "America/Edmonton"
+    DB_HOSTNAME: "database"
+    DB_USERNAME: "postgres"
+    DB_PASSWORD: "env:IMMICH_DB_PASSWORD"
+    DB_DATABASE_NAME: "immich"
+    REDIS_HOSTNAME: "redis"
+    IMMICH_MACHINE_LEARNING_URL: "http://ml:3003"
+    IMMICH_TELEMETRY_ENABLED: "false"
+  sidecars:
+    - name: ml
+      image: ghcr.io/immich-app/immich-machine-learning
+      digest: "sha256:739405742a79bd7447227c553bb62ed5491aa36acf00bc667af7f9c93b6fae91"
+      env:
+        TZ: "America/Edmonton"
+        MACHINE_LEARNING_MODEL_REVISION: "v2"
+        DB_HOSTNAME: "database"
+        DB_USERNAME: "postgres"
+        DB_PASSWORD: "env:IMMICH_DB_PASSWORD"
+        DB_DATABASE_NAME: "immich"
+        REDIS_HOSTNAME: "redis"
+      volumes:
+        - "model-cache:/cache"
+    - name: redis
+      # upstream's own pinned valkey (their release compose)
+      image: docker.io/valkey/valkey
+      digest: "sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd"
+    - name: database
+      # upstream's own pinned immich postgres (vectorchord)
+      image: ghcr.io/immich-app/postgres
+      digest: "sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23"
+      shm_size: 128mb
+      volumes:
+        - "/opt/app/postgres:/var/lib/postgresql/data"
+      env:
+        POSTGRES_PASSWORD: "env:IMMICH_DB_PASSWORD"
+        POSTGRES_USER: "postgres"
+        POSTGRES_DB: "immich"
+        POSTGRES_INITDB_ARGS: "--data-checksums"
+  compose_volumes:
+    - { name: model-cache }
+tailnet: true
+tailnet_serve: 2283    # https://immich.tail54538d.ts.net (private
+                       # data: tailnet-only, no LAN front)
+mounts:
+  - { mp: /mnt/media/photos, src: /mnt/media/photos }
+features: [nesting]    # docker-in-LXC (the container_guest mechanism)

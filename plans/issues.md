@@ -27,7 +27,29 @@ lives in git history.
    (b) a support ask to codeberg for a cap raise;
    (c) accept 96/108 permanently.
 
-2. **Linkwarden access-token 401** (parked 2026-11-29, harmless).
+2. **The DHCP pool swallows the static rows** (OPEN 2026-12-03,
+   discovered during USER-21: a household device grabbed
+   192.168.1.79 while the immich CT held it -- OPNsense's ARP
+   table mapped .79 to a real device, ssh timed out from
+   debbie, ping failed both directions; the CT now sits at .22,
+   below the pool). The router's DHCP range is
+   .41-.245, covering EVERY static CT row (.51-.78 media,
+   .58-.77 tools, .11-.21 infra) -- the fleet has lived on
+   "no DHCP client happened to collide" luck. Fix (operator's
+   router window, one OPNsense change): shrink the pool to
+   .150-.245 (or reserve .41-.99 for statics). Any node's
+   `cat /proc/net/arp` or the OPNsense ARP view confirms
+   collisions; nothing fleet-side breaks if the pool moves.
+
+3. **Converge does not reconcile net0 on IP drift** (noted
+   2026-12-03, USER-21): changing a manifest's `ip:` field
+   updates the inventory + ssh target, but play 2 never pct
+   sets the live CT's net0 -- the CT keeps the old IP and the
+   converge dies unreachable. Applied manually via `pct set
+   <vmid> --net0 ...`; a reconcile task would close the gap
+   (creation-only today).
+
+4. **Linkwarden access-token 401** (parked 2026-11-29, harmless).
    The DB stores the inner UUID (AccessToken.id 1 "homelab");
    Bearer auth 401s for every cookie/token name tried. Nothing
    consumes it today; re-open when an n8n workflow needs the

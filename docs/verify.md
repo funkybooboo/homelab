@@ -36,6 +36,8 @@ https://writebook.tail54538d.ts.net    -> 302 (books; /session/new -> 200;
       unpublished books 404 anonymous -- sign in to read)
 https://metube.tail54538d.ts.net       -> 200 (the YouTube queue UI, open;
       tailnet-gated is the only gate -- operator-only by membership)
+https://immich.tail54538d.ts.net      -> 200 (the photo library web; admin
+      sign-in -- before onboarding it serves the setup page)
 ```
 
 The list is the manifests' `tailnet_serve` fields; a new front

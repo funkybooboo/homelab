@@ -45,13 +45,24 @@ services:
     # stdout -> the guest journal -> promtail -> loki
     logging:
       driver: journald
+{% if app_container.depends_on is defined %}
+    # start-order only (restart: always rides out the races);
+    # readiness is governed by image-builtin healthchecks under
+    # the unit's `compose up --wait`
+    depends_on:
+{% for d in app_container.depends_on %}
+      - {{ d }}
+{% endfor %}
+{% endif %}
 {% if app_container.sidecars is defined %}
 {% for sc in app_container.sidecars %}
   {{ sc.name }}:
     image: {{ sc.image }}@{{ sc.digest }}
     restart: unless-stopped
+{% if sc.port is defined %}
     ports:
       - "127.0.0.1:{{ sc.port }}:{{ sc.target | default(80) }}"
+{% endif %}
 {% if sc.env is defined %}
     environment:
 {% for k, v in sc.env.items() %}
@@ -68,8 +79,31 @@ services:
       - "{{ eh.name }}:{{ eh.ip }}"
 {% endfor %}
 {% endif %}
+{% if sc.volumes is defined %}
+    volumes:
+{% for v in sc.volumes %}
+      - "{{ v }}"
+{% endfor %}
+{% endif %}
+{% if sc.shm_size is defined %}
+    # postgres-sidecar shape (upstream immich): larger /dev/shm
+    shm_size: {{ sc.shm_size }}
+{% endif %}
+{% if sc.depends_on is defined %}
+    depends_on:
+{% for d in sc.depends_on %}
+      - {{ d }}
+{% endfor %}
+{% endif %}
     # stdout -> the guest journal -> promtail -> loki
     logging:
       driver: journald
+{% endfor %}
+{% endif %}
+{% if app_container.compose_volumes is defined %}
+# named compose volumes (docker-managed, on the CT's local disk)
+volumes:
+{% for v in app_container.compose_volumes %}
+  {{ v.name }}:
 {% endfor %}
 {% endif %}
