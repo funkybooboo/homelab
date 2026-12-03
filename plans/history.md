@@ -827,49 +827,6 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   migration is now scripted repetition, and the operator has
   the same tool for hand edits.
 
-## 2026-12-03: the first channel lands (Ben Eater)
-
-- The operator's first real use closes the use-side criteria:
-  the FULL Ben Eater channel enqueued through the tailnet
-  front (137 videos, 46 hours, ~50-80GB at the pinned
-  1080p60 avc1 -- the queue grinds at 3-concurrent over a
-  few hours, unattended), landing under youtube/Ben Eater/.
-- And the continuous-sync ask shipped with it: a live
-  metube subscription, "Ben Eater - Videos", 60-minute
-  checks (id ea45356e, subscription state on the share) --
-  his next upload enqueues itself, downloads, and rides
-  Sunday's B2 leaf. Nothing left for the operator to do,
-  ever, for this channel.
-- The agent drove both via the API (POST /add, POST
-  /subscribe -- routes confirmed in metube's source); the
-  one operator click left in the whole story is the
-  jellyfin "YouTube" library.
-- STORY CLOSED DONE-DONE same day (operator added the
-  jellyfin library; effects-verified in jellyfin's DB:
-  CollectionFolder "YouTube" at /mnt/media/media/youtube
-  with videos already indexed as playable items). The
-  record folds here; the story file retires.
-- FINAL SHAPE: metube CT 208 @ thermaltake .78,
-  https://metube.tail54538d.ts.net (open UI, tailnet-gated,
-  operator-only by membership), ghcr image digest-pinned,
-  nightly yt-dlp extractor refresh 04:30, queue state on
-  the share (CT stateless, rebuild-safe), B2 leaf task 9
-  (Sunday 23:25). Acceptance: paste-to-jellyfin chain
-  proven end-to-end; playlist/channel expansion proven
-  (137/137); format pin proven (ffprobe h264 1080p60);
-  subscription live + verified checking (self-proves on
-  his next upload); backup proven (live B2 run).
-- Refine dials for later (operator's answer 7, none urgent):
-  TheMovieDb fetchers churn lookups on YouTube titles
-  (disable if library scans feel slow); 4K presets for
-  avc1-tolerant clients (the pin trades 4K for universal
-  TV direct-play); AUDIO_DOWNLOAD_DIR into the music share
-  for navidrome. In-flight metube merge artifacts
-  (.f299/.temp) appear briefly in the library and vanish
-  on rescan -- known, harmless.
-
-## 2026-12-02: metube -- the media fleet grows an acquisition leg
-
 ## 2026-12-02: metube -- the media fleet grows an acquisition leg
 
 - USER-19 shipped: metube CT 208 @ thermaltake .78 (the media
@@ -981,6 +938,133 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   acceptance bar (all books, everything ported, the dir gone)
   is met -- subject to the operator's final read of the
   library itself.
+
+## 2026-12-03: the first channel lands (Ben Eater)
+
+- The operator's first real use closes the use-side criteria:
+  the FULL Ben Eater channel enqueued through the tailnet
+  front (137 videos, 46 hours, ~50-80GB at the pinned
+  1080p60 avc1 -- the queue grinds at 3-concurrent over a
+  few hours, unattended), landing under youtube/Ben Eater/.
+- And the continuous-sync ask shipped with it: a live
+  metube subscription, "Ben Eater - Videos", 60-minute
+  checks (id ea45356e, subscription state on the share) --
+  his next upload enqueues itself, downloads, and rides
+  Sunday's B2 leaf. Nothing left for the operator to do,
+  ever, for this channel.
+- The agent drove both via the API (POST /add, POST
+  /subscribe -- routes confirmed in metube's source); the
+  one operator click left in the whole story is the
+  jellyfin "YouTube" library.
+- STORY CLOSED DONE-DONE same day (operator added the
+  jellyfin library; effects-verified in jellyfin's DB:
+  CollectionFolder "YouTube" at /mnt/media/media/youtube
+  with videos already indexed as playable items). The
+  record folds here; the story file retires.
+- FINAL SHAPE: metube CT 208 @ thermaltake .78,
+  https://metube.tail54538d.ts.net (open UI, tailnet-gated,
+  operator-only by membership), ghcr image digest-pinned,
+  nightly yt-dlp extractor refresh 04:30, queue state on
+  the share (CT stateless, rebuild-safe), B2 leaf task 9
+  (Sunday 23:25). Acceptance: paste-to-jellyfin chain
+  proven end-to-end; playlist/channel expansion proven
+  (137/137); format pin proven (ffprobe h264 1080p60);
+  subscription live + verified checking (self-proves on
+  his next upload); backup proven (live B2 run).
+- Refine dials for later (operator's answer 7, none urgent):
+  TheMovieDb fetchers churn lookups on YouTube titles
+  (disable if library scans feel slow); 4K presets for
+  avc1-tolerant clients (the pin trades 4K for universal
+  TV direct-play); AUDIO_DOWNLOAD_DIR into the music share
+  for navidrome. In-flight metube merge artifacts
+  (.f299/.temp) appear briefly in the library and vanish
+  on rescan -- known, harmless.
+
+## 2026-12-03: the storybook retirement (housekeeping before v3)
+
+- The story-file convention extended fleet-wide (operator
+  request 2026-12-03): stories/ holds ONLY open demand. Every
+  closed/superseded/deferred story file was deleted; the
+  compact records fold here. Operational truth was already in
+  docs/access.md + verify.md + guests manifests.
+
+**v0/v1 era (the wind-down, the revival):**
+- OPS-1 legacy archive: done 11-06 -- the old homelab fully
+  documented before wipe (docs/legacy + the extraction ledger).
+- OPS-2 network plan: done 11-06 -- the 192.168.1.0/24 IP plan
+  in group_vars/host_vars, consumed by manifests + bootstrap.
+- OPS-4 truenas move: done 11-21/22 -- truenas static at .10,
+  NFS re-scoped, B2 verified.
+- OPS-5 node bootstrap: superseded by OPS-18 (revival won).
+- OPS-17 pve9 upgrade: superseded -- the cluster was already
+  PVE 9.2 at revival; no dist-upgrade ever happened.
+- OPS-18 node revival: done 11-21/22 -- all 5 nodes revived
+  in place; the entire service fleet returned without
+  reinstalling (history.md v1 has the saga).
+- OPS-20 clean-out: done 11-22 -- guests/HA/images/fossils/
+  tailnet graveyard swept; v2 built on a bare platform.
+- OPS-21 tailnet access layer: done 11-22 -- subnet router,
+  serve fronts, API token; operator verified off-LAN.
+- OPS-22 node hardening: done 11-22 -- good-ssh everywhere,
+  revival-era temporary rules purged, root@pam TOTP.
+
+**v2 era (the infra five):**
+- OPS-7 IaC skeleton: done 11-22 -- the converge loop, the
+  guest manifest format, make converge.
+- OPS-9 forgejo mirror: done 11-25 -- hub restored + both sync
+  legs live (hub nightly; codeberg via the push chain after
+  their pull-mirror ban).
+- OPS-10 postgres: done 11-22 -- restored from legacy dumps.
+- OPS-23 update model: done 11-22 -- every guest carries an
+  update plan; make update first pass green.
+- OPS-26 pass CLI secrets: done 11-25 -- every credential in
+  Proton Pass; 13/13 env files rebuilt live from the vault.
+
+**v3 era (shipped stories):**
+- OPS-24 cronmaster port: shipped 11-28 -- both ported jobs
+  verified with real effects (protonpass->bitwarden 709
+  ciphers; the bw chain proven).
+- OPS-28 router exit proton: done + closed 11-28 -- the
+  OPNsense router is a tailnet exit node riding ProtonVPN;
+  operator-verified in-house + away.
+- OPS-30 repo text structure: shipped -- four passes, every
+  file one topic, current, plainly written.
+- OPS-6 cluster + qdevice: landed in-place 12-02 -- the Pi
+  demoted from PVE node to corosync-qnetd arbiter; 5 amd64
+  members, quorate.
+- OPS-3 router on proxmox: deferred -- the V1210 keeps
+  routing bare-metal until a better box exists.
+- USER-1 vaultwarden: done -- restored, operator unlocked.
+- USER-2 media fleet: shipped 11-26 -- build + metadata
+  restore, converge idempotent, fronts live.
+- USER-3 daily tools: done 11-27/28 -- freshrss (208 feeds) +
+  the tools verified by the operator in the browser.
+- USER-5 firefox sync: shipped + paired 11-28 -- fresh start
+  per directive; browsers re-seeded from a live client.
+- USER-6 n8n: closed 11-28 (operator: "n8n is done").
+- USER-7 linkwarden: closed 11-29 -- operator signed in with
+  old credentials; links + collections live.
+- USER-8 omnivore: closed 11-30 -- books verified rendering;
+  the image fix upstreamed (omnivore#4768).
+- USER-9 opengist: done 11-30 -- fresh start, signups stay
+  open per operator.
+- USER-10 jupyter: done 11-30 -- fresh start, nothing to save.
+- USER-11 bichon: shipped 11-30 -- the full chain verified
+  (Proton -> bridge -> bichon; gap-month mail pulled).
+- USER-12 protonmail bridge: shipped 11-30 -- the pairing
+  survived the restore byte-identical, no re-login/2FA.
+- USER-13 speedtest: closed 12-01 -- fresh start, series from
+  2026-12-01 (CT 226, now on prodesk .73).
+- USER-18 books: complete 11-30 -- shipped as the omnivore
+  book import; 152 PDFs one library.
+
+**Still open (stories/ after this pass):** OPS-8 (alert
+wiring), OPS-11 (dashboards as used), OPS-12/13/14/15/16
+(planned), OPS-19 (NAS replatform), OPS-25 (UPS), OPS-27
+(mise loop), OPS-29 (grafana dashboards), OPS-32 (shared
+storage HA), OPS-33 (meili merge), OPS-34 (upstream
+sovereignty), OPS-35 (pi watchdog), USER-4 (someday),
+USER-20/21/22/23/24/25 + the router 26.1 closer.
 
 ## Greenfield arcs (to be written as they ship)
 

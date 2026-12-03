@@ -9,19 +9,24 @@ file's.
 
 ## Where we stand
 
-v3 (curation) is ACTIVE and its keeps are done: media fleet
-(USER-2), daily tools (USER-3), firefox sync (USER-5), cronmaster
-(OPS-24), n8n fresh + the Assistant stack (USER-6), linkwarden
-clean-slate with 3,091 bookmarks (USER-7), omnivore fresh with
-the 152-book library (USER-8; the pdf wasm fix went upstream,
-merged as PR #4768 2026-11-30), opengist fresh (USER-9),
-jupyter fresh (USER-10).
-The router exit-node + Proton blanket arc (OPS-28) is shipped and
-closed. The secrets incident is fully closed. The knowledge
-base is DONE (2026-12-02): the vault migrated to writebook and
-refined into a genuine library -- 119 books, 247 pages, all
-titled ([ADR-0025](../docs/adr/0025-writebook-knowledge-base.md);
-the vault retired to the NAS cold archive).
+v3 (curation) is ACTIVE with the heavy lifting done. The shipped
+record lives in [history.md](./history.md) (the v1-v2 arcs, the
+keeps, the school mailbox, the ONCE trio, the knowledge base,
+the YouTube acquisition queue -- all closed done-done, story
+files retired per the convention; stories/ now holds ONLY open
+demand). The live highlights:
+
+- **The knowledge base is DONE** (2026-12-02): 119 books, 247
+  pages, the vault retired to the NAS cold archive
+  ([ADR-0025](../docs/adr/0025-writebook-knowledge-base.md)).
+- **metube shipped and closed done-done** (2026-12-03): the
+  media fleet's acquisition leg -- paste-to-jellyfin proven
+  end-to-end, the full Ben Eater channel backfilled, a live
+  60-minute subscription for every future upload, B2-covered.
+- **The cluster is rebalanced** (2026-12-03): prodesk hosts the
+  light tier (12 CTs, ~8.5G committed, headroom for immich);
+  framework carries only the RAM-heavy services; converge
+  clean; the legacy /etc/hosts blocks swept fleet-wide.
 
 Two tracks run in parallel from here:
 
@@ -31,13 +36,12 @@ Two tracks run in parallel from here:
   queue -- all closed done-done). What remains: immich
   (USER-21), offline docs (USER-22), paperless (USER-23,
   scanner-gated) + the router 26.1 closer.
-- **The hardware arc (2026-12-02)** -- prodesk, the HP
-  ProDesk, enrolled as the 5th amd64 member (bootstrap
-  streamlined for it: scripts/bootstrap.sh rewritten for
-  the nate+sudo era); the Pi demoted + converted in-place
-  to the parked corosync-qnetd arbiter (OPS-6 landed;
-  the even-count attach remains). Cluster shape: 5
-  members, odd, quorate -- the healthy form.
+- **The hardware arc (2026-12-02/03)** -- prodesk enrolled as
+  the 5th amd64 member and populated as the light tier
+  (12 CTs migrated from framework 2026-12-03); the Pi demoted
+  + converted in-place to the parked corosync-qnetd arbiter
+  (OPS-6 landed; the even-count attach remains). Cluster
+  shape: 5 members, odd, quorate -- the healthy form.
 - **Storage + HA** (ADR-0024, OPS-32) -- root cause found
   2026-11-30: the NAS pool is SMR; live CT storage moved to node
   local-lvm as the interim. RESOLVED as option 1 (disks
@@ -233,11 +237,11 @@ Ends with: rebuild-a-node and add-a-service are runbook-only.
 
 ## v5: Platform refresh (queued)
 
-The router re-platform onto Proxmox
-([OPS-3](./stories/OPS-3-router-on-proxmox.md)), the Pi QDevice
-re-role ([OPS-6](./stories/OPS-6-cluster-and-qdevice.md) -- the
-demotion + conversion LANDED 2026-12-02 in-place; only the
-even-count ATTACH remains), the
+The router re-platform onto Proxmox (OPS-3, deferred -- the
+V1210 keeps routing bare-metal until a better box exists;
+record in history.md), the Pi QDevice ATTACH on an even node
+count (the demotion + conversion LANDED 2026-12-02 in-place,
+OPS-6 in history.md), the
 PVE rolling-upgrade criteria that survived OPS-17's evaporation,
 [OPS-19 the NAS re-platform](./stories/OPS-19-nas-replatform.md)
 (someday-story, kept separate from ADR-0024's new-NAS purchase),

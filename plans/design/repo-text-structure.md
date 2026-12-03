@@ -2,7 +2,7 @@
 
 Operator directive 2026-11-26, consolidated from a full-repo read
 (docs, plans, scripts, ansible, root files). Story:
-[OPS-30](../stories/OPS-30-repo-text-structure.md). This plan is the
+[OPS-30](../../plans/history.md) (shipped; record in history.md). This plan is the
 record of what was found and what will change.
 
 ## Principles

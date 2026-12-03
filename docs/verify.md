@@ -56,12 +56,13 @@ curl -sG 'http://192.168.1.19:3100/loki/api/v1/query_range' \
   --data-urlencode 'query={host=~".+"}' --data-urlencode 'limit=50'
 ```
 
-Truth: streams from all 4 nodes (pve-thermaltake, pve-framework,
-pve-aspiree15, pve-aspires). The shippers:
+Truth: streams from all 5 amd64 nodes (pve-thermaltake,
+pve-framework, pve-aspiree15, pve-aspires, pve-prodesk). The
+shippers:
 
 ```
-for ip in 192.168.1.3 192.168.1.4 192.168.1.5 192.168.1.6; do
-  ssh nate@$ip systemctl is-active promtail; done   # active x4
+for ip in 192.168.1.3 192.168.1.4 192.168.1.5 192.168.1.6 192.168.1.7; do
+  ssh nate@$ip systemctl is-active promtail; done   # active x5
 ```
 
 ## 3. Prometheus (metrics)
@@ -116,11 +117,12 @@ a time) clears the flags; guests recover via onboot, quorum holds.
 ## 7. The cluster (the PVE view)
 
 `https://192.168.1.3:8006` (or the tailnet front) -> Datacenter:
-35 guests across 5 nodes (20 framework CTs, 8 thermaltake, 4
-aspiree15, 2 aspires, prodesk hosts zero, + VM 300 winbox1 -- the
-truth is `ls guests/`
-plus `qm list`, the picture below is a snapshot), 5/5 quorate
-(prodesk joined 2026-12-02); the Pi is the PARKED qnetd arbiter
+35 guests across 5 nodes (8 framework CTs -- the heavy tier;
+12 prodesk -- the light tier, migrated 2026-12-03; 9
+thermaltake -- the media row; 4 aspiree15, 2 aspires, +
+VM 300 winbox1 -- the truth is `ls guests/` plus `qm list`,
+the picture below is a snapshot), 5/5 quorate (prodesk
+joined 2026-12-02); the Pi is the PARKED qnetd arbiter
 host, not a member -- pvecm nodes must show exactly five.
 
 CLI: `source local/pve-api.env` + the storage/guest API calls the
