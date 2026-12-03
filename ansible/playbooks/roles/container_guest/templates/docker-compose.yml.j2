@@ -14,6 +14,11 @@ services:
   app:
     image: {{ app_container.image }}@{{ app_container.digest }}
     restart: unless-stopped
+{% if app_container.command is defined %}
+    # optional image-CMD override (list form; JSON-rendered so
+    # quoting survives the YAML round trip)
+    command: {{ app_container.command | to_json }}
+{% endif %}
     ports:
       - "{{ app_container.listen_ip | default('127.0.0.1') }}:{{ app_container.port }}:{{ app_container.target }}"
 {% if app_container.volumes is defined %}

@@ -1,0 +1,65 @@
+# devdocs.yaml -- USER-22: the offline docs library, layer 1
+# (DevDocs-first, the operator design's priority order). The
+# official upstream image BAKES ALL ~500 docsets in at build time
+# (thor docs:download --all in their Dockerfile) -- the image IS
+# the corpus artifact: re-fetchable by re-pulling, satisfying the
+# story's "re-fetchable, no tier-0 backup" without a NAS round-
+# trip. Refresh = rolling this digest pin (a make-update-class
+# action), same as every other image guest.
+#
+# The OTHER corpora (Arch/Gentoo wikis, security, references,
+# RFCs) are static trees for later windows: they land in the NAS
+# dataset volume1/docs (mapall-root export id 14, 120G quota, NO
+# B2 -- re-fetchable by design) and get served by an nginx sidecar
+# at a SECOND tailnet front (docs.tail54538d.ts.net) when the
+# first of them (the Arch wiki) joins -- this manifest gains the
+# mount + sidecar then.
+name: devdocs
+vmid: 233
+state: present
+node: pve-prodesk
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 2
+memory: 2048
+swap: 512
+disk: 40              # image layers: ~4.1G compressed / ~14G
+                        # on-disk for all docsets + the Rails app
+ip: 192.168.1.23      # the static zone BELOW the router's DHCP
+                        # pool (.41-.245 -- the .79 lesson,
+                        # issues.md item 2)
+role: container_guest
+container:
+  # official upstream image, hand-rolled ghcr digest pin (the
+  # roll-pins.sh Docker-Hub-only pattern, metube/immich precedent).
+  # This digest is the amd64 manifest OF the latest index -- pinned
+  # at build time, rolls on operator-approved updates.
+  image: ghcr.io/freecodecamp/devdocs
+  digest: "sha256:ae84bc6d0ec8de4067d9f42291f1a1c174279faada5313fa97d6845e228d0f84"
+  tag: "latest"
+  port: 9292          # CT-local listen (fronted by tailnet serve)
+  target: 9292
+  env:
+    # THE LOAD-BEARING SETTING (earned live): the image CMD is bare
+    # `rackup`, which boots Sinatra in DEVELOPMENT env, where the
+    # host-authorization allowlist is localhost-only -> every
+    # tailnet-front request 403s "Host not permitted". Production
+    # env uses an empty allowlist (allow-all) + serves the
+    # precompiled assets; HttpsRedirect rides tailscale serve's
+    # X-Forwarded-Proto, so the proxy stays a non-issue.
+    RACK_ENV: "production"
+  # THE OFFLINE FIX: production env is required (host authorization)
+  # but the image's COMPILED client config points docset fetching at
+  # their CDN (documents.devdocs.io -- the hosted-site shape), which
+  # would break the offline promise. One sed at container start
+  # rewrites the compiled config to the local /docs tree (the image
+  # ships all docsets there); idempotent, re-runs each boot.
+  # Upstream dial: an env-configurable DOCS_ORIGIN (a real PR).
+  command:
+    - sh
+    - -c
+    - "sed -i 's|//documents.devdocs.io|/docs|' /devdocs/public/assets/app/config-*.js && exec rackup -o 0.0.0.0 -E production"
+tailnet: true
+tailnet_serve: 9292    # https://devdocs.tail54538d.ts.net (the
+                       # DevDocs web UI, all ~500 docsets, offline)
+features: [nesting]    # docker-in-LXC (the container_guest mechanism)
