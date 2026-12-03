@@ -13,6 +13,13 @@ protondrive_version: "0.9.0"
 protondrive_url: "https://proton.me/download/drive/cli/{{ protondrive_version }}/linux-x64/proton-drive"
 protondrive_sha256: "4f66f984b6361084d46567b8f4fd4851f4271eb9f77e5d181e1eff3c8a332501"
 
+# USER-21: immich's external library (proton-mirror) -- the pull
+# job triggers a scan after new photos land, so indexing never
+# waits for the nightly pass. Library id is instance-stable; a
+# rebuilt immich gets a new id and this moves with it.
+cronmaster_immich_url: "https://immich.tail54538d.ts.net"
+cronmaster_immich_library: "2640cf3d-14ba-4fcf-a690-129f0774d291"
+
 # The app bits are staged from the digest-pinned image (the bare-run
 # pivot): docker create + docker cp of the standalone tree, then the
 # container is removed. docker-ce stays installed for staging only.

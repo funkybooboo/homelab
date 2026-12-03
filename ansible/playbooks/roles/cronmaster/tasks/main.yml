@@ -126,6 +126,12 @@
         led.update({x['nodeUid']: x['captureTime'] for x in tl})
         json.dump(led, open('$LEDGER', 'w'))
         "
+        # new photos landed -- tell immich to rescan its external
+        # library (the key is staged live at immich-api.env, never
+        # in git; a failed scan fails the job -> the phone pings)
+        IMMICH_KEY=$(sed -n 's/^IMMICH_API_KEY=//p' /opt/cronmaster/immich-api.env)
+        curl -sf -X POST -H "x-api-key: $IMMICH_KEY" \
+          {{ cronmaster_immich_url }}/api/libraries/{{ cronmaster_immich_library }}/scan
       else
         echo "0 new photos"
       fi

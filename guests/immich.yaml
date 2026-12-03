@@ -56,6 +56,14 @@ container:
   target: 2283
   volumes:
     - "/mnt/media/photos:/data"
+    # the same share mounted AGAIN outside UPLOAD_LOCATION: immich
+    # v3 refuses external-library import paths inside /data
+    # ("Cannot use media upload folder for external libraries" --
+    # the validator, 2026-12-03). /library shows ONLY the mirror
+    # subtrees, so the external library can never see immich's
+    # own managed dirs (upload/, thumbs/, ...) through it.
+    - "/mnt/media/photos/proton:/library/proton"
+    - "/mnt/media/photos/drive:/library/drive"
     - "/etc/localtime:/etc/localtime:ro"
   depends_on:         # start-order; the unit's `compose up --wait`
     - redis           # rides image-builtin healthchecks
