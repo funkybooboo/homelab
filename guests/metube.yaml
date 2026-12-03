@@ -40,11 +40,21 @@ container:
     - dest: ytdl-options.json
       # the safe-format pin: h264/mp4 (avc1) so every TV client
       # direct-plays without transcode surprises; fallbacks keep
-      # rare avc1-less videos downloadable instead of failing
+      # rare avc1-less videos downloadable instead of failing.
+      # The sleep/retry keys (2026-12-03): the 137-video channel
+      # backfill hit a hard YouTube 429 wall 45 videos in and
+      # error-failed everything queued at that instant; pacing
+      # requests + yt-dlp backoff keeps bulk retries under the
+      # rate limit. Costs normal one-off downloads ~nothing.
       content: |
         {
           "format": "bv*[ext=mp4][vcodec^=avc1]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
-          "merge_output_format": "mp4"
+          "merge_output_format": "mp4",
+          "sleep_interval_requests": 1.0,
+          "sleep_interval": 2.0,
+          "max_sleep_interval": 5.0,
+          "retries": 10,
+          "fragment_retries": 10
         }
   env:
     TZ: "America/Edmonton"

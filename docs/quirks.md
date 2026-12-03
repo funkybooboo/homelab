@@ -666,15 +666,21 @@ where the fix lives. Code comments link here instead of retelling.
 ## CT creation + local-lvm (2026-12-01)
 
 - **Legacy `BEGIN PVE` /etc/hosts blocks in every CT**: each
-  container carries `192.168.1.<x> <name>.tail54538d.ts.net
+  container carried `192.168.1.<x> <name>.tail54538d.ts.net
   <name>` from the pre-tailscale-serve nginx-front era, pointing
   its own front name at its LAN IP where nothing has listened
   on :443 for months. Harmless unless an in-CT process
   self-references its front name (the ONLY known case:
   writebook's app-mcp-1 instance probe, which is why it got
   the compose `extra_hosts` -> 172.17.0.1 model instead).
-  Removed from CT 230 (writebook) 2026-12-03 as dead weight;
-  the rest are inert cruft, sweep on touch.
+  SWEPT FLEET-WIDE 2026-12-03 (35 CTs, operator-directed after
+  the writebook find): every CT carried exactly one inert
+  self-referential line, no cross-entries; cronmaster's
+  role-managed vaultwarden pin (separate line, outside the
+  block, data-driven from the controller) untouched.
+  Nothing in the repo writes these blocks, so the sweep is
+  self-convergent: new CTs never get them, swept ones never
+  regrow them.
 - **CT boot races nginx-vs-docker0 (writebook, model B)**:
   nginx.service binds 172.17.0.1:443 at boot BEFORE docker
   creates the bridge -> bind fails -> nginx stays dead (no
