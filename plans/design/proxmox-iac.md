@@ -109,25 +109,25 @@ tailnet-only forgejo CT.
 ## 3. High-Level architecture
 
 ```
-┌───────────────────────────────────────────────────────────┐
-│  this repo (forgejo CT, tailnet-only)                     │
-│  ┌──────────────┐  ┌──────────────┐  ┌─────────────────┐  │
-│  │ tofu modules │  │ ansible      │  │ per-service     │  │
-│  │ (pct CT,     │  │ playbooks/   │  │ notes (already  │  │
-│  │  network,    │  │ roles        │  │ in services/*)   │  │
-│  │  storage)    │  │              │  │                 │  │
-│  └──────────────┘  └──────────────┘  └─────────────────┘  │
-└────────────────────────┬──────────────────────────────────┘
-                         │ `tofu apply` / `ansible-playbook`
-                         │ (run from Pi or workstation)
-   ┌─────────────────────▼──────────────────────┐
-   │  Proxmox cluster (192.168.8.x / tailnet)    │
-   │  pve-thermaltake  pve-framework             │
-   │  pve-aspiree15   pve-aspires   raspberrypi  │
-   │                       │                      │
-   │                       ▼                      │
-   │  truenas NFS: pve-shared + pve-backups       │
-   └─────────────────────────────────────────────┘
++-----------------------------------------------------------+
+|  this repo (forgejo CT, tailnet-only)                     |
+|  +--------------+  +--------------+  +-----------------+  |
+|  | tofu modules |  | ansible      |  | per-service     |  |
+|  | (pct CT,     |  | playbooks/   |  | notes (already  |  |
+|  |  network,    |  | roles        |  | in services/*)   |  |
+|  |  storage)    |  |              |  |                 |  |
+|  +--------------+  +--------------+  +-----------------+  |
++------------------------+----------------------------------+
+                         | `tofu apply` / `ansible-playbook`
+                         | (run from Pi or workstation)
+   +---------------------v----------------------+
+   |  Proxmox cluster (192.168.8.x / tailnet)    |
+   |  pve-thermaltake  pve-framework             |
+   |  pve-aspiree15   pve-aspires   raspberrypi  |
+   |                       |                      |
+   |                       v                      |
+   |  truenas NFS: pve-shared + pve-backups       |
+   +---------------------------------------------+
 ```
 
 ---
@@ -136,32 +136,32 @@ tailnet-only forgejo CT.
 
 ```text
 homelab/
-├── docs/                      # already exists
-├── services/                  # already exists (per-service notes/scripts)
-├── ideas/                     # this file, idea2.md
-├── iac/
-│   ├── tofu/
-│   │   ├── providers.tf       # bpg/proxmox
-│   │   ├── versions.tf
-│   │   ├── modules/
-│   │   │   ├── ct-base/       # one LXC CT: cores/mem/disk/onboot/tailnet
-│   │   │   ├── tailscale-serve/ # if not done in an ansible role
-│   │   │   └── node-glue/     # per-PVE-node: renew-pve-tls.sh + cron, lid/screen units
-│   │   └── projects/
-│   │       └── homelab/       # the actual CTs: import existing 100-128, then add
-│   ├── ansible/
-│   │   ├── inventory.ini      # generated from tofu output or maintained by hand
-│   │   ├── playbooks/
-│   │   │   ├── ct-bootstrap.yml   # base Debian: pkg updates, tailscale, dns fix
-│   │   │   ├── site.yml
-│   │   │   └── renew-tls.yml      # pve + truenas renewal glue
-│   │   └── roles/
-│   │       ├── tailscale_serve/
-│   │       ├── service_<name>/   # one per CT, mirrors services/<name>/
-│   │       └── dns_fixed/         # nameserver 192.168.8.1, accept-dns=false
-│   └── secrets/
-│       └── *.sops.yaml          # encrypted; never plaintext, never the ntfy creds
-└── README.md
++-- docs/                      # already exists
++-- services/                  # already exists (per-service notes/scripts)
++-- ideas/                     # this file, idea2.md
++-- iac/
+|   +-- tofu/
+|   |   +-- providers.tf       # bpg/proxmox
+|   |   +-- versions.tf
+|   |   +-- modules/
+|   |   |   +-- ct-base/       # one LXC CT: cores/mem/disk/onboot/tailnet
+|   |   |   +-- tailscale-serve/ # if not done in an ansible role
+|   |   |   +-- node-glue/     # per-PVE-node: renew-pve-tls.sh + cron, lid/screen units
+|   |   +-- projects/
+|   |       +-- homelab/       # the actual CTs: import existing 100-128, then add
+|   +-- ansible/
+|   |   +-- inventory.ini      # generated from tofu output or maintained by hand
+|   |   +-- playbooks/
+|   |   |   +-- ct-bootstrap.yml   # base Debian: pkg updates, tailscale, dns fix
+|   |   |   +-- site.yml
+|   |   |   +-- renew-tls.yml      # pve + truenas renewal glue
+|   |   +-- roles/
+|   |       +-- tailscale_serve/
+|   |       +-- service_<name>/   # one per CT, mirrors services/<name>/
+|   |       +-- dns_fixed/         # nameserver 192.168.8.1, accept-dns=false
+|   +-- secrets/
+|       +-- *.sops.yaml          # encrypted; never plaintext, never the ntfy creds
++-- README.md
 ```
 
 Note: deliberately **not** a parallel `proxmox-iac/` repo. Keep it in this repo;

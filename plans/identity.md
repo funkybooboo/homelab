@@ -1,7 +1,7 @@
 # Identity: the homelab constitution
 
 Every story obeys these rules. They change by superseding (an
-[ADR](../../docs/adr/) that names the successor), never by editing
+[ADR](../docs/adr/README.md) that names the successor), never by editing
 old content in place.
 
 ## The identity

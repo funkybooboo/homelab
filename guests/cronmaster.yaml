@@ -58,7 +58,11 @@ app_env:
   API_KEY: "env:CRONMASTER_API_KEY"
 tailnet: true
 tailnet_serve: 3000      # https://cronmaster.tail54538d.ts.net
-mounts: []
+mounts:
+  - { mp: /mnt/media/photos, src: /mnt/media/photos }   # USER-21:
+      # the proton-photos pull job downloads the mirror here
+      # (/mnt/media/photos/proton); immich imports it read-only
+      # as an external library
 features: [nesting]
 # outbound tailnet: gives tailscaled its TUN device (else userspace
 # mode: serve-only, no CT-to-peer connections; the protonpass job

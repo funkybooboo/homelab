@@ -23,6 +23,9 @@ update: ## Patch pass: pin roll + tier-gated dist-upgrade, never reboots (OPS-23
 		ANSIBLE_CONFIG=ansible/ansible.cfg \
 		ansible-playbook -i ansible/inventory/hosts.yml ansible/playbooks/maintenance.yml
 
+lint: ## Correctness checks: ASCII, YAML parse, manifests, inventory, playbook syntax, shell, md links
+	@bash scripts/lint.sh
+
 verify: ## Drift check: converge in check mode with diffs (read-only)
 	@set -a; for f in $(ENVFILES); do . $$f; done; set +a; \
 		ANSIBLE_CONFIG=ansible/ansible.cfg \

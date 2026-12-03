@@ -3,6 +3,15 @@
 # moving part the CT needs is the bitwarden CLI for the
 # protonpass-to-bitwarden job (stock nodejs 20 runs it).
 cronmaster_bw_version: "2026.11.1"
+# The official Proton Drive CLI (USER-21: the proton-photos pull
+# leg runs here). Binary distribution only -- no repo, no apt -- so
+# the pin is url+sha256 and the role stages it idempotently. The
+# auth SESSION lives in the CT root's ~/.local/share/proton-drive-cli
+# (one operator-assisted `proton-drive auth login`; device sign-in
+# from the phone, terminal held open until it completes).
+protondrive_version: "0.9.0"
+protondrive_url: "https://proton.me/download/drive/cli/{{ protondrive_version }}/linux-x64/proton-drive"
+protondrive_sha256: "4f66f984b6361084d46567b8f4fd4851f4271eb9f77e5d181e1eff3c8a332501"
 
 # The app bits are staged from the digest-pinned image (the bare-run
 # pivot): docker create + docker cp of the standalone tree, then the
