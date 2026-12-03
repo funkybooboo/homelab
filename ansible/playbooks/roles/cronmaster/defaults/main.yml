@@ -45,6 +45,13 @@ cronmaster_jobs:
   # Self-contained by design: reads the app's own wrapper logs,
   # one marker per job so each failure notifies exactly once, and
   # publishes over the LAN (ntfy CT 103, the homelab topic).
+  # USER-21: proton photos timeline -> the immich mirror tree
+  # (bad-news-only: failures ride the ntfy failure watch)
+  - id: pdph-pull
+    schedule: "50 * * * *"
+    comment: "# logsEnabled: true | id: pdph-pull"
+    script: proton-photos-pull.sh
+    command: bash /opt/cronmaster/scripts/proton-photos-pull.sh
   - id: ntfy-wtch
     schedule: "*/15 * * * *"
     comment: "# logsEnabled: true | id: ntfy-wtch"

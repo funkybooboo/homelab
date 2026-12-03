@@ -75,6 +75,61 @@
       export PROTON_DRIVE_CREDENTIALS_STORE=unsafe_file
       exec /usr/local/bin/proton-drive auth login
 
+- name: proton-photos pull job (USER-21 continuous leg; the CLI's
+        verified shape drives it -- plain `photo timeline -j` yields
+        nodeUid + captureTime only, and `/photos/<nodeUid>` is the
+        deterministic download path that name collisions cannot
+        break. Ledger of pulled uids at data/proton-photos.ledger;
+        entries are APPEND-only (a photo deleted from Proton stays
+        mirrored -- the mirror never loses data). Failure exit is
+        loud -- the app's wrapper log feeds the ntfy failure watch,
+        so a dead session or a failed pull pings the phone.)
+  ansible.builtin.copy:
+    dest: /opt/cronmaster/scripts/proton-photos-pull.sh
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/bash
+      # proton-photos-pull.sh -- Proton Photos timeline -> the
+      # mirror tree, hourly. Bad-news-only: any nonzero exit
+      # notifies via the cronmaster failure watch.
+      set -eu
+      export PROTON_DRIVE_CREDENTIALS_STORE=unsafe_file
+      CLI=/usr/local/bin/proton-drive
+      MIRROR=/mnt/media/photos/proton
+      LEDGER=/opt/cronmaster/data/proton-photos.ledger.json
+      mkdir -p "$MIRROR"
+      cd "$MIRROR"
+      [ -f "$LEDGER" ] || echo "{}" > "$LEDGER"
+      $CLI photo timeline -j > /tmp/tl-pull.json
+      NEW=$(python3 -c "
+      import json
+      led = json.load(open('$LEDGER'))
+      tl = json.load(open('/tmp/tl-pull.json'))
+      print(chr(10).join('/photos/' + x['nodeUid']
+            for x in tl if x['nodeUid'] not in led))
+      ")
+      if [ -n "$NEW" ]; then
+        CHUNK=20
+        TOTAL=$(echo "$NEW" | wc -l)
+        i=0
+        while read -r batch; do
+          # shellcheck disable=SC2086
+          $CLI photo download -c skip $batch . > /dev/null
+          i=$((i + CHUNK)); echo "pulled $i-ish / $TOTAL"
+        done < <(echo "$NEW" | xargs -n "$CHUNK" echo)
+        python3 -c "
+        import json
+        led = json.load(open('$LEDGER'))
+        tl = json.load(open('/tmp/tl-pull.json'))
+        led.update({x['nodeUid']: x['captureTime'] for x in tl})
+        json.dump(led, open('$LEDGER', 'w'))
+        "
+      else
+        echo "0 new photos"
+      fi
+
 - name: app directories present
   ansible.builtin.file:
     path: "{{ cronmaster_root }}/{{ item }}"
