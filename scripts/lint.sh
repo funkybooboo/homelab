@@ -19,11 +19,16 @@
 #   7. markdown       -- every relative link target resolves on disk
 set -uo pipefail
 cd "$(dirname "$0")/.."
+
+# the working tree is the truth: tracked-or-new files that exist on
+# disk (a deleted-but-uncommitted file would otherwise false-fail)
+repo_files() { git ls-files --cached --others --exclude-standard "$@" | while read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done; }
+
 FAIL=0
 fail() { echo "LINT FAIL: $*"; FAIL=1; }
 
 echo "== ASCII (pure 0x00-0x7F in all tracked text)"
-mapfile -t TEXTFILES < <(git ls-files \
+mapfile -t TEXTFILES < <(repo_files \
   '*.md' '*.yaml' '*.yml' '*.sh' '*.py' '*.service' '*.env.example' '*.j2' \
   'Makefile' '*.cfg' '*.example' '*.txt' 2>/dev/null | grep -v '^local/')
 while IFS= read -r line; do
@@ -43,7 +48,7 @@ except Exception as e:
     print(f'    $f: ' + str(e).replace(chr(10), ' ')[:160])
     sys.exit(1)
 " || FAIL=1
-done < <(git ls-files '*.yaml' '*.yml')
+done < <(repo_files '*.yaml' '*.yml')
 
 echo "== manifests (guests/*.yaml)"
 /usr/bin/python - <<'PY' || FAIL=1
@@ -77,7 +82,7 @@ ansible-inventory -i ansible/inventory/hosts.yml --list >/dev/null 2>&1 \
        ansible-inventory -i ansible/inventory/hosts.yml --list 2>&1 | head -3; }
 
 echo "== playbook syntax"
-for pb in ansible/playbooks/*.yml; do
+for pb in $(repo_files ansible/playbooks/*.yml); do
   ansible-playbook --syntax-check "$pb" >/dev/null 2>&1 \
     || fail "ansible-playbook --syntax-check $pb"
 done
@@ -86,15 +91,16 @@ echo "   playbooks: $(ls ansible/playbooks/*.yml | wc -l)"
 echo "== shell syntax"
 while IFS= read -r f; do
   bash -n "$f" 2>/dev/null || { bash -n "$f" 2>&1 | head -2; fail "$f"; }
-done < <(git ls-files '*.sh')
-echo "   $(git ls-files '*.sh' | wc -l) scripts checked"
+done < <(repo_files '*.sh')
+echo "   $(repo_files '*.sh' | wc -l) scripts checked"
 
 echo "== markdown links"
 /usr/bin/python - <<'PY' || FAIL=1
 import os, re, subprocess, sys
-files = subprocess.run(
-    ["git", "ls-files", "*.md"], capture_output=True, text=True
-).stdout.splitlines()
+files = [f for f in subprocess.run(
+    ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
+    capture_output=True, text=True,
+).stdout.splitlines() if os.path.exists(f)]
 bad = []
 for f in files:
     base = os.path.dirname(f)
@@ -111,6 +117,119 @@ for b in bad:
 print(f"    links checked across {len(files)} tracked md files")
 sys.exit(1 if bad else 0)
 PY
+
+
+echo "== compile: markdown structure (fences, tables, heading order)"
+/usr/bin/python - <<'PY' || FAIL=1
+import os, re, subprocess, sys
+files = [f for f in subprocess.run(
+    ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
+    capture_output=True, text=True,
+).stdout.splitlines() if os.path.exists(f)]
+bad = []
+for f in files:
+    lines = open(f, errors="ignore").read().splitlines()
+    live = []   # line numbers outside code fences
+    fence = None
+    for i, ln in enumerate(lines, 1):
+        st = ln.lstrip()
+        if fence is None:
+            if st.startswith("```"):
+                fence = "```"
+            elif st.startswith("~~~"):
+                fence = "~~~"
+            if fence is None:
+                live.append(i)
+        elif st.startswith(fence):
+            fence = None
+        elif st.startswith("```") or st.startswith("~~~"):
+            bad.append(f"{f}:{i}: mixed fence char")
+            fence = None
+    if fence is not None:
+        bad.append(f"{f}: unclosed code fence")
+    livelines = {i: lines[i - 1] for i in live}
+    block = []
+    for i, ln in livelines.items():
+        if ln.lstrip().startswith("|"):
+            block.append((i, ln))
+        else:
+            counts = {l.count("|") for _, l in block}
+            if len(counts) > 1:
+                bad.append(f"{f}:{block[0][0]}: table rows disagree on columns")
+            block = []
+    prev = 0
+    for i, ln in livelines.items():
+        m = re.match(r"^(#{1,6}) ", ln)
+        if m:
+            lvl = len(m.group(1))
+            if prev and lvl > prev + 1:
+                bad.append(f"{f}:{i}: heading jumps {prev} -> {lvl}")
+            prev = lvl
+for b in bad:
+    print(f"    {b}")
+sys.exit(1 if bad else 0)
+PY
+
+echo "== compile: jinja2 templates (syntax compile of every .j2)"
+while IFS= read -r f; do
+  /usr/bin/python -c "
+import sys
+import warnings; warnings.filterwarnings('ignore')
+from ansible.parsing.dataloader import DataLoader
+from ansible.template import Templar
+try:
+    t = Templar(DataLoader())
+    t.environment.compile(open('$f').read())
+except Exception as e:
+    print(f'    $f: {str(e).splitlines()[0][:150]}')
+    sys.exit(1)
+" >/dev/null 2>&1 || { /usr/bin/python -c "
+import warnings; warnings.filterwarnings('ignore')
+from ansible.parsing.dataloader import DataLoader
+from ansible.template import Templar
+try:
+    t = Templar(DataLoader())
+    t.environment.compile(open('$f').read())
+except Exception as e:
+    print(f'    $f: {str(e).splitlines()[0][:150]}')
+"; FAIL=1; }
+done < <(repo_files '*.j2')
+echo "   $(repo_files '*.j2' | wc -l) templates compiled"
+
+echo "== compile: embedded manifest JSON (config_files[].content)"
+/usr/bin/python - <<'PY' || FAIL=1
+import glob, json, sys, yaml
+bad = []
+for f in glob.glob("guests/*.yaml"):
+    d = yaml.safe_load(open(f))
+    for cf in (d.get("container") or {}).get("config_files", []) or []:
+        if str(cf.get("dest", "")).endswith(".json"):
+            try:
+                json.loads(cf["content"])
+            except Exception as e:
+                bad.append(f"{f}: config_files {cf.get('dest')}: {e}")
+for b in bad:
+    print(f"    {b}")
+sys.exit(1 if bad else 0)
+PY
+
+echo "== compile: python"
+while IFS= read -r f; do
+  /usr/bin/python -m py_compile "$f" 2>/dev/null || { /usr/bin/python -m py_compile "$f" 2>&1 | tail -1; fail "$f"; }
+done < <(repo_files '*.py')
+rm -rf scripts/__pycache__
+
+echo "== compile: systemd units (systemd-analyze verify; missing
+        CT-side executables are expected on the controller and ignored)"
+while IFS= read -r f; do
+  out=$(systemd-analyze verify "$f" 2>&1)
+  real=$(echo "$out" | grep -v "not executable: No such file or directory")
+  if [ -n "$real" ]; then
+    echo "$real" | head -3
+    fail "systemd-analyze verify $f"
+  fi
+done < <(repo_files '*.service' '*.socket')
+echo "   $(repo_files '*.service' '*.socket' | wc -l) units verified"
 
 if [ "$FAIL" -eq 0 ]; then
   echo "LINT: all green"

@@ -22,12 +22,6 @@
       - curl
       - nodejs        # trixie ships 20.x: enough for the bw CLI
       - npm
-      # proton-drive CLI session storage: the official CLI keeps its
-      # auth session in the Secret Service (libsecret); headless CT
-      # needs a keyring daemon on a private dbus session
-      - gnome-keyring
-      - libsecret-1-0
-      - dbus-x11      # dbus-launch, for the keyring service below
     state: present
     update_cache: true
     cache_valid_time: 3600
@@ -58,60 +52,28 @@
     mode: "0755"
     checksum: "sha256:{{ protondrive_sha256 }}"
 
-- name: proton keyring service (the CLI's session store lives in the
-        Secret Service; a headless CT has none, so a systemd unit holds
-        a private dbus session + gnome-keyring alive and persists the
-        dbus address for the login helper and the pull job to source.
-        A unit, not a one-off -- CT restarts wipe /run, and an ad-hoc
-        session dies with them -- earned the hard way 2026-12-03)
+- name: pd-login helper (the OPERATOR'S one-time `proton-drive auth
+        login`; device sign-in, self-run by directive. The CLI's
+        credential store is selectable via
+        PROTON_DRIVE_CREDENTIALS_STORE = keychain|unsafe_file|pass. keychain needs a Secret Service
+        daemon that a headless CT cannot host without a dbus+keyring
+        rig -- unsafe_file is the built-for-headless store, so the
+        session lands in a plain file under ~/.local/share/ and every
+        job wrapper just exports the same env. No keyring machinery.)
   ansible.builtin.copy:
-    dest: "{{ item.d }}"
+    dest: /opt/cronmaster/scripts/pd-login.sh
     owner: root
     group: root
     mode: "0755"
-    content: "{{ item.c }}"
-  loop:
-    - d: /opt/cronmaster/scripts/proton-keyring.sh
-      c: |
-        #!/bin/bash
-        # proton-keyring.sh -- runs as proton-keyring.service. Starts a
-        # private dbus session, starts + unlocks gnome-keyring (blank
-        # keyring, the headless standard) on it, writes the dbus
-        # address for CLI callers, then stays for the unit's lifetime.
-        set -eu
-        RUN=/run/proton-keyring
-        mkdir -p "$RUN" /run/user/0
-        eval "$(dbus-launch --sh-syntax)"
-        echo -n "" | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1 || true
-        printf 'DBUS_SESSION_BUS_ADDRESS=%s\n' "$DBUS_SESSION_BUS_ADDRESS" > "$RUN/env"
-        echo "keyring dbus session up"
-        exec sleep infinity
-    - d: /opt/cronmaster/scripts/pd-login.sh
-      c: |
-        #!/bin/bash
-        # pd-login.sh -- the OPERATOR'S one-time `proton-drive auth login`
-        # (device sign-in; hold the terminal open until it completes).
-        # Run as: ssh -t root@<node> pct exec <vmid> -- /opt/cronmaster/scripts/pd-login.sh
-        set -eu
-        . /run/proton-keyring/env
-        export DBUS_SESSION_BUS_ADDRESS
-        exec /usr/local/bin/proton-drive auth login
-
-- name: proton keyring unit deployed
-  ansible.builtin.template:
-    src: proton-keyring.service.j2
-    dest: /etc/systemd/system/proton-keyring.service
-    owner: root
-    group: root
-    mode: "0644"
-  notify: restart proton keyring
-
-- name: proton keyring service enabled + running
-  ansible.builtin.systemd:
-    name: proton-keyring
-    state: started
-    enabled: true
-    daemon_reload: true
+    content: |
+      #!/bin/bash
+      # pd-login.sh -- the OPERATOR'S one-time proton-drive sign-in
+      # (device flow: sign in on any device, hold the terminal open
+      # until it completes). unsafe_file store: session persists as a
+      # plain file; no keyring daemon involved.
+      set -eu
+      export PROTON_DRIVE_CREDENTIALS_STORE=unsafe_file
+      exec /usr/local/bin/proton-drive auth login
 
 - name: app directories present
   ansible.builtin.file:

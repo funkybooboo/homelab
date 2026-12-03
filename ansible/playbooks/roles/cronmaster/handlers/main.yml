@@ -1,8 +1,0 @@
-# cronmaster handlers -- USER-21: the keyring unit must restart
-# when the script template changes (a stale /run env file would
-# otherwise outlive the very session it points at).
-- name: restart proton keyring
-  ansible.builtin.systemd:
-    name: proton-keyring
-    state: restarted
-    daemon_reload: true
