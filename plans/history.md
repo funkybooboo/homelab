@@ -827,6 +827,47 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   migration is now scripted repetition, and the operator has
   the same tool for hand edits.
 
+## 2026-12-02: metube -- the media fleet grows an acquisition leg
+
+- USER-19 shipped: metube CT 208 @ thermaltake .78 (the media
+  row extension), official ghcr image digest-pinned, tailnet
+  front https://metube.tail54538d.ts.net. Scope settled with
+  the operator first: BOTH queue modes (one-off saves +
+  recurring sync -- upstream metube grew native subscriptions,
+  so the cronmaster yt-dlp leg from the original analysis is
+  dead), a WEB UI not a chat bot, a dedicated YouTube jellyfin
+  library, and the safe format pinned.
+- The format pin rides a config file (YTDL_OPTIONS_FILE,
+  shipped via the manifest config_files mechanism -- env-var
+  JSON would break the compose template's quoting): h264/mp4
+  avc1 with fallbacks. Proven live: the 4K60 test video came
+  down as 1080p60 h264+aac mp4 -- avc1 tops at 1080p on
+  YouTube; the pin deliberately trades 4K for universal TV
+  direct-play.
+- E2E proven: POST /add through the tailnet front -> the
+  video lands on the youtube share (NFS mapall root, like
+  movies; dataset + export id 12 created via midclt) in ~90s;
+  metube's queue state rides youtube/.metube on the share
+  (CT is stateless, rebuild-safe); nightly yt-dlp extractor
+  refresh at 04:30 without rolling the image pin.
+- The B2 family gains a 6th leaf: cloud-sync task 9,
+  media/youtube, Sunday 23:25, prefix /9f986564/, same
+  encryption material; live run SUCCESS (275.4 MiB at
+  19.7 MiB/s).
+- THE CONVERGE POISONING FOUND + FIXED (9f6a293): the OPS-6
+  Pi re-role session left ': ' colons inside plain YAML
+  scalars in host_vars/raspberrypi.yml -- every play touching
+  the pve group aborted with a scanner error, so make
+  converge had been dead since 2026-12-02 morning without
+  anyone noticing (builds had gone over direct ssh). Folded
+  into block scalars; the full-fleet converge ran clean
+  afterwards (metube + the youtube mount on every amd64
+  node + jellyfin's new bind, one run).
+- REMAINING (operator's own, by design): the jellyfin
+  "YouTube" library click (Mixed Content, folder
+  /mnt/media/media/youtube), first playlist paste, first
+  channel subscription pin.
+
 ## 2026-12-02: the ONCE trio + the knowledge base DONE DONE
 
 - The operator's call, same evening: the stories close with

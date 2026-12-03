@@ -5,8 +5,9 @@ have the video land in my jellyfin library so my favorite videos
 are part of my media fleet -- watchable on the TV, offline,
 permanent.
 
-**Status**: BUILDING 2026-12-02 (scope finalized with the
-operator; metube CT 208 @ thermaltake .78)
+**Status**: SHIPPED 2026-12-02 (CT 208 @ thermaltake .78, live
+and verified end-to-end; one operator UI step remains: the
+jellyfin "YouTube" library + first playlist/subscription use)
 **Arc**: v3 (the media fleet's acquisition leg -- pairs with
 USER-2)
 
@@ -63,11 +64,35 @@ clunky, this story re-opens with TA as the known upgrade.
 ## Acceptance criteria
 
 - [ ] Paste URL on phone -> video appears in jellyfin within
-      minutes, playable on the TV
-- [ ] A playlist link enqueues all its videos (the heavy path)
+      minutes, playable on the TV (the queue side is PROVEN:
+      enqueue via the tailnet front -> 275MB video on the share
+      in ~90s; the jellyfin side waits on the operator's
+      library add below)
+- [ ] A playlist link enqueues all its videos (the heavy path;
+      operator's first playlist paste closes this)
 - [ ] A channel/playlist subscription picks up a new upload
-      without operator action
-- [ ] The downloads land in h264/mp4 (the pinned format)
-- [ ] The youtube folder is part of the media share + backup
-      (cloud-sync leaf live)
-- [ ] The queue UI is served via the tailnet (operator-only)
+      without operator action (metube's built-in
+      subscriptions; operator pins their first channel to
+      close this)
+- [x] The downloads land in h264/mp4 (the pinned format) --
+      ffprobe on the test download: h264 1920x1080 + aac in
+      mp4; avc1 tops at 1080p on YouTube, so pinned h264
+      trades 4K for universal TV direct-play (a known refine
+      dial: presets for 4K-tolerant clients)
+- [x] The youtube folder is part of the media share + backup
+      (cloud-sync leaf task 9, live run SUCCESS: 275.4 MiB
+      pushed at 19.7 MiB/s)
+- [x] The queue UI is served via the tailnet (operator-only)
+      -- https://metube.tail54538d.ts.net 200, enqueue via the
+      front proven
+
+## The operator's two remaining clicks
+
+1. jellyfin: Dashboard -> Libraries -> Add media library,
+   content type **Mixed Content** (or Home Videos -- no
+   metadata fetcher churn on YouTube titles), name
+   "YouTube", folder /mnt/media/media/youtube.
+2. First real use: paste a playlist link in metube (the
+   heavy path), and pin a channel/playlist subscription
+   (metube's Subscriptions tab). Those two closes are yours
+   by design -- they are the use, not the build.

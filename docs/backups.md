@@ -53,13 +53,16 @@ capture live disks mid-write: crash-consistent, not app-consistent.
 
 ## Offsite: B2 cloud-sync
 
-Five tasks (one per leaf dataset), weekly Sunday, PUSH/SYNC,
+Six tasks (one per leaf dataset), weekly Sunday, PUSH/SYNC,
 contents and file names encrypted, snapshot=True; the pve/shared
 task excludes `/images/**` (live raw disks are crash-inconsistent
 and dominate the byte count; the vzdump artifacts in pve/backups
 are the restorable form). Bucket: `funkybooboo-truenas-backup`.
 The encryption password and salt live only in the TrueNAS
 middleware database; without them the B2 copy is unrecoverable.
+The youtube leaf (task 9, 2026-12-02) rides the USER-19
+acquisition queue -- favorite videos are tier-0 the moment
+they land.
 
 TrueNAS alerts at WARNING and above reach the phone via the ntfy
 alert service (verified live).
