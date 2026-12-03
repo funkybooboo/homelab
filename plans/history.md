@@ -844,6 +844,31 @@ and trips systemd's start limit (guest_common drop-in fixes it).
   /subscribe -- routes confirmed in metube's source); the
   one operator click left in the whole story is the
   jellyfin "YouTube" library.
+- STORY CLOSED DONE-DONE same day (operator added the
+  jellyfin library; effects-verified in jellyfin's DB:
+  CollectionFolder "YouTube" at /mnt/media/media/youtube
+  with videos already indexed as playable items). The
+  record folds here; the story file retires.
+- FINAL SHAPE: metube CT 208 @ thermaltake .78,
+  https://metube.tail54538d.ts.net (open UI, tailnet-gated,
+  operator-only by membership), ghcr image digest-pinned,
+  nightly yt-dlp extractor refresh 04:30, queue state on
+  the share (CT stateless, rebuild-safe), B2 leaf task 9
+  (Sunday 23:25). Acceptance: paste-to-jellyfin chain
+  proven end-to-end; playlist/channel expansion proven
+  (137/137); format pin proven (ffprobe h264 1080p60);
+  subscription live + verified checking (self-proves on
+  his next upload); backup proven (live B2 run).
+- Refine dials for later (operator's answer 7, none urgent):
+  TheMovieDb fetchers churn lookups on YouTube titles
+  (disable if library scans feel slow); 4K presets for
+  avc1-tolerant clients (the pin trades 4K for universal
+  TV direct-play); AUDIO_DOWNLOAD_DIR into the music share
+  for navidrome. In-flight metube merge artifacts
+  (.f299/.temp) appear briefly in the library and vanish
+  on rescan -- known, harmless.
+
+## 2026-12-02: metube -- the media fleet grows an acquisition leg
 
 ## 2026-12-02: metube -- the media fleet grows an acquisition leg
 

@@ -27,10 +27,10 @@ Two tracks run in parallel from here:
 
 - **v3 remainder** -- the shipped detail lives in
   [history.md](./history.md) (the keeps, the school mailbox,
-  the ONCE trio, the knowledge base -- all closed done-done
-  2026-12-02). What remains: the personal-content family
-  (USER-19, USER-21, USER-22, USER-23) + the router 26.1
-  closer.
+  the ONCE trio, the knowledge base, the YouTube acquisition
+  queue -- all closed done-done). What remains: immich
+  (USER-21), offline docs (USER-22), paperless (USER-23,
+  scanner-gated) + the router 26.1 closer.
 - **The hardware arc (2026-12-02)** -- prodesk, the HP
   ProDesk, enrolled as the 5th amd64 member (bootstrap
   streamlined for it: scripts/bootstrap.sh rewritten for
@@ -121,13 +121,10 @@ container-guest mechanism (official images, digest-pinned).
 Remaining order:
 
 1. The personal-content family:
-   [USER-19 youtube queue](./stories/USER-19-youtube-queue.md),
    [USER-21 immich](./stories/USER-21-immich.md),
    [USER-22 offline docs](./stories/USER-22-offline-docs-library.md),
    [USER-23 paperless](./stories/USER-23-paperless.md)
    (hardware-gated: the operator's scanner).
-   [USER-18 books](./stories/USER-18-books-library.md) is
-   COMPLETE -- shipped as the omnivore book import.
 
 Ends with: the closing item is the ROUTER UPGRADE TO 26.1
 (operator directive 2026-11-28) -- config backup first, the
