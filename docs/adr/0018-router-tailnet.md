@@ -1,6 +1,6 @@
 # ADR-0018: the router owns the tailnet
 
-- Status: accepted 2026-11-28 (shipped same day)
+- Status: accepted 2026-11-28 (shipped same day; amended 2026-12-04 by [ADR-0027](./0027-self-hosted-tailnet.md) -- the coordination self-hosts on headscale, the router's role stands)
 - Source: issues.md self-audit note 18; answers the follow-up on
   question 4
 

@@ -24,3 +24,7 @@ As the operator, I want linkwarden's search engine living inside linkwarden's ow
 - [ ] CT 220 stopped and removed from the manifest; its IP freed
 - [ ] vzdump of both CTs taken before the fold, verified after
 - [ ] No other reference to .67 or CT 220 remains in the repo
+
+## Note
+
+The linkwarden API token 401s: the database stores the token's inner UUID while auth expects the JWE, and nothing consumes the API today (understood 2026-12-03, parked since). If a workflow ever needs the API, mint a fresh token -- the stored one is inert.

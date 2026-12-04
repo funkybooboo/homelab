@@ -26,3 +26,5 @@ but never what was decided.
 - [0023 application isolation](./0023-application-isolation.md)
 - [0024 shared storage + HA](./0024-shared-storage-ha.md)
 - [0025 writebook as the knowledge base](./0025-writebook-knowledge-base.md)
+- [0026 the bash-n8n dividing line](./0026-bash-n8n-doctrine.md)
+- [0027 the tailnet's control plane comes home](./0027-self-hosted-tailnet.md)

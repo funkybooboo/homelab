@@ -1,16 +1,20 @@
 # The automation survey (research + Q&A before the build)
 
 Date: 2026-12-04. The research pass over the automation stories
-before they build. Companion stories: OPS-12/13/14/15/16/25/27
+before they build. Companion stories: OPS-14/16/25/27
 + OPS-29 (pulled forward by operator request: "all things
-grafana" first) + USER-20 + the alerting story
-(needs a number; the offsite-alerting design is its home).
+grafana" first) + USER-20. (OPS-12 push-to-apply and OPS-13 the
+auto-update port died 2026-12-04 -- the operator runs converge,
+`make update`, and `make verify` on demand; OPS-15's drift
+reporting lives on as the OPS-59 workflow; the offsite alerting
+story was retired the same day as overkill -- the lean tier plus
+the OPS-35 watchdog carry alerting.)
 
 Inputs re-read: observability-dashboards.md, homelab-auto-repair.md
 (mechanism superseded by OPS-16; diagnosis halves stand),
-review-checklist.md (the quality review below), offsite-alerting.md,
-auto-update.md (OPS-13's shipped-decision record),
-cronmaster-scheduled-jobs.md, OPS-11/12/13/14/15/16/25/27/29,
+review-checklist.md (the quality review below),
+auto-update.md (the shipped update model's record),
+cronmaster-scheduled-jobs.md, OPS-11/14/16/25/27/29,
 USER-20.
 
 ## Live scout (fleet drift since the 2026-11-26 quality review)
@@ -39,8 +43,9 @@ USER-20.
   cronmaster_jobs defaults** -- a cronmaster rebuild would lose
   it. Filed: codify into defaults (issues item).
 - **the debbie watcher: ACTIVE** (homelab-watch.timer) -- the
-  heartbeat the off-site dead-man's switch will watch.
-- **alertmanager: NOT deployed** (per design).
+  lean tier's in-workstation heartbeat.
+- **alertmanager: NOT deployed** (considered and dropped 2026-12-04 --
+the lean ntfy tier + the OPS-35 watchdog are the stance).
 - **PBS: not deployed**; vzdump Saturdays are the baseline.
 - **mise 2026.12.2 live on debbie** (OPS-27's front door ready).
 - **UPS: hardware state unconfirmed** (BE600M1 in hand? gates
@@ -67,29 +72,6 @@ the alerting story. Visibility check: the whole story IS the
 check; security check: grafana front is tailnet-only, the API key
 scopes to dashboards-provisioning.
 
-**OPS-15 drift detection.** `make verify` on a timer -> ntfy.
-Open: WHERE it runs -- debbie (the single ops workstation;
-scheduled jobs would die with it) vs a runner CT (the same
-question OPS-12's runner answers). Reliability check: the drift
-watcher must not share a power supply with... it's a fleet-internal
-job, but the VPS dead-man's switch should ALSO cover the verify
-heartbeat once the alerting tier lands.
-
-**OPS-12 push-to-apply.** Webhook source question: canonical
-remote is github (forgejo mirrors) -- a runner reacts to pushes
-in either; needs the operator's still-wanted? call (the story
-acknowledges the cost; manual converge is boring-good now).
-Security check: the runner may only invoke guest-config converge;
-cluster/storage/destructive stay human-gated BY ITS ALLOWLIST.
-
-**OPS-13 auto-update port.** The shipped S-variant decisions
-stand; the port drops GL-MT2500-era assumptions -- the router
-tier is now OPNsense (V1210): notify-only, polled via the
-firmware API (scripts/opnsense.sh proven). Truenas notify-only
-stays (midclt proven). The pending-updates textfile collector
-(OPS-29a) becomes the between-passes CVE view the quality review
-asked for.
-
 **OPS-14 PBS.** Datastore on truenas (operator provisions
 access; midclt proven). VM placement: framework (heavy tier has
 RAM headroom) -- proposed, operator confirms. The drill is the
@@ -97,11 +79,13 @@ deliverable; vzdump dataset retires only after it.
 
 **OPS-16 auto-repair.** Engine (n8n) live; missing: flows-as-code
 (USER-6 restore first), the ntfy-topic -> n8n ingestion path, and
-the safe-heal allowlist. Depends on the alerting story + 29a
-probes. Stays last on purpose (the self-minding work).
+the safe-heal allowlist. Depends on OPS-59's drift report + 29a
+probes. Stays last on purpose (the self-minding work). It absorbs
+the drift-sensing half -- OPS-15's standalone story died 2026-12-04.
 
 **OPS-25 UPS.** Design complete (NUT on the Pi, choreography,
-two-tier notification pairing with the off-site switch). Gated
+the power-independent tier riding the same battery as the OPS-35
+watchdog). Gated
 on hardware in hand + the physical wiring (router + Pi on
 battery). The nut-exporter feeds the 29c power dashboard.
 
@@ -111,16 +95,8 @@ late: every story here writes docs; do the make -> mise flip
 before the docs multiply, or keep `make` shims during the
 transition. Operator call on timing.
 
-**The alerting story (needs a number -- OPS-36).** Design
-recorded (offsite-alerting.md): detection in-lab, delivery +
-dead-man's switch on a ~$5/mo VPS, silence-is-the-signal. Pick
-ONE of Gatus/Healthchecks at build (Gatus fits config-as-code).
-First recurring paid dependency since B2. Alertmanager enters
-here. Pairs with OPS-25's two-tier outage notification and
-OPS-29's empty alert panels. NEEDS THE OPERATOR'S VPS GO.
-
 **OPS-11 (leftover).** Its two unchecked items (dashboards,
-alert routing) are now exactly OPS-29b/c + the alerting story.
+alert routing) are now exactly OPS-29b/c + OPS-8's alert wiring.
 Proposal: close OPS-11 as superseded-by, fold its record into
 history -- bookkeeping, not a build.
 
@@ -131,12 +107,13 @@ get the drop-box. Operator-minted creds per source (the operator
 mints them). The split rule is recorded; no new questions beyond
 credentials timing.
 
-## Review-gap rows the audit marked "to file" (filed today)
+## Review-gap rows the audit marked "to file" (filed + resolved 2026-12-04)
 
-- Secret rotation policy (tokens, pg passwords, tailscale keys)
+- Secret rotation policy -> [OPS-42](../stories/OPS-42-key-rotation.md)
 - B2 encryption password + salt -> copy to the Proton Pass vault
-  (the single-unrecoverable artifact)
-- truenas root ssh -> API-only over time
+  (the single-unrecoverable artifact) -> OPS-42's first drill
+- truenas root ssh -> API over time -> folded into the OPS-39/OPS-32
+  windows
 
 ## Access proofs
 
@@ -145,5 +122,5 @@ Proven: PVE API token, truenas midclt, opnsense RESTCONF
 grafana/loki/prometheus fronts, forgejo (token in local/),
 tailscale API (key minting proven), debbie watcher timer.
 Unproven / operator-gated: grafana API creds, n8n API key probe,
-SNMP on the appliances (not enabled yet), VPS purchase, UPS
-hardware, USER-20 per-source API keys.
+SNMP on the appliances (not enabled yet), UPS hardware,
+USER-20 per-source API keys.

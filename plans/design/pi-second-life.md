@@ -26,10 +26,9 @@ outage. Watchdog + probes + craft tools qualify.
 
 ### 1. The independent fleet watchdog (OPS tier)
 
-Fills the architectural hole the offsite-alerting design names:
-every current alert path (prometheus/loki, ntfy CT, apprise CT)
-shares fate with the cluster it watches. The Pi is separate
-hardware + separate storage. Shape:
+Fills an architectural hole: every current alert path (prometheus/loki,
+ntfy CT, apprise CT) shares fate with the cluster it watches. The Pi is
+separate hardware + separate storage. Shape:
 
 - **Uptime Kuma** (single arm64 binary + sqlite, built-in ntfy
   push): probes each node API (8006), the tailnet serve fronts,
@@ -38,10 +37,11 @@ hardware + separate storage. Shape:
   second server entry pointing at the Pi (or Kuma's own push),
   so the alert path survives total cluster death. Bad-news-only
   rules apply (operator directive).
-- This is phase 0 of
-  [offsite-alerting.md](./offsite-alerting.md) -- the on-site
-  independent half. The $5 VPS later covers the one case the Pi
-  cannot: house power itself.
+- This is the alerting tier's independent half. The one case the
+  Pi cannot cover is house power itself: an outage fast enough to
+  kill the battery-backed Pi leaves the phone silent -- accepted
+  2026-12-04, when the offsite dead-man's switch was retired as
+  overkill for a homelab.
 
 ### 2. Backup tailscale exit node (free rider)
 

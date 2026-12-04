@@ -2,7 +2,7 @@
 
 As the operator, I want the fleet's repair flows built in n8n, so that when something breaks, an n8n workflow can heal it or page me with everything it learned.
 
-**Status**: planned (operator directive: the repair engine is n8n, not bespoke scripts -- the design record's script-based approach is superseded by this)
+**Status**: planned (operator directive: the repair engine is n8n, not bespoke scripts -- the design record's script-based approach is superseded by this; it absorbs the drift-sensing half, the standalone OPS-15 story removed 2026-12-04, with [OPS-59](./OPS-59-drift-report.md)'s weekly report as its sensing feed)
 
 ## Workflow
 

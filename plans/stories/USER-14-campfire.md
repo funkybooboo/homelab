@@ -8,7 +8,7 @@ household chat lives on our hardware instead of a vendor's.
 "good to go"). The household-member chat acceptance rides
 informally from here -- campfire IS the household chat now
 (and, per the 2026-12-02 directive, n8n's ops channel: see
-plans/design/n8n-workflow-ideas.md)
+[ADR-0026](../../docs/adr/0026-bash-n8n-doctrine.md))
 
 ## Acceptance criteria
 
@@ -44,4 +44,4 @@ beyond the tailnet.
 
 - CT 228 @ pve-framework 192.168.1.75, node-local rootfs, the official ghcr image digest-pinned at latest, /rails/storage mounted at /opt/app/data (1000:1000), vzdump-carried.
 - Secrets: SECRET_KEY_BASE + the VAPID pair (P-256 raw base64url, web-push format) in local/campfire.env; SMTP rides the protonmail bridge. Rotating any of them invalidates sessions and push -- never casually.
-- The n8n channel: campfire bots give per-room POST URLs with the token in the URL (the UI prints the curl examples), so an n8n HTTP node is the whole integration ([n8n-workflow-ideas.md](../design/n8n-workflow-ideas.md)).
+- The n8n channel: campfire bots give per-room POST URLs with the token in the URL (the UI prints the curl examples), so an n8n HTTP node is the whole integration ([ADR-0026](../../docs/adr/0026-bash-n8n-doctrine.md)).

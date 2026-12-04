@@ -26,6 +26,7 @@ The phased DB migration (per-app databases, OPS-33 + later phases) still proceed
 - [ ] P3: enable ha-manager (watchdog fencing -- no BMCs on this hardware, on record), add every guest as an HA resource
 - [ ] P4: enable native DLB (PVE 9.3.1 has it), conservative defaults
 - [ ] P5: acceptance -- maintenance mode: evacuate a node (all guests migrate), do a real reboot, watch them return; then a simulated node death (power-off), HA restarts guests on the survivor
+- [ ] The truenas-touching windows keep the ssh-to-API migration moving (the REST API dies in TrueNAS 26.04; the fold's primary home is [OPS-39](./OPS-39-cmr-swap.md))
 
 ## Notes on record
 

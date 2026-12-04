@@ -14,4 +14,5 @@ As the operator, I want the NAS pool on CMR disks, so the fleet's live random wr
 ## Acceptance criteria
 
 - [ ] The pool on CMR disks, scrub clean, burst test passed
+- [ ] The window also migrates any REST or root-ssh touchpoint it touches to midclt / the middleware API (the deprecated REST API dies in TrueNAS 26.04; the ssh retirement rides the same windows)
 - [ ] Mounts hard; the interim local-lvm posture can retire

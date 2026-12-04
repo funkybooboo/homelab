@@ -29,7 +29,7 @@ tmpfiles aging silently removed it on three nodes, and one scheduled run covered
 If a Saturday produces fewer archives than the fleet has guests, check the per-node task log for the tmpdir error first.
 
 Failure notifications go to PVE's notification system, whose only target is mail-to-root -- silent unless postfix relays.
-This is a known gap; the fix is a PVE notification target or the alerting design ([offsite-alerting.md](../plans/design/offsite-alerting.md)).
+This is a known gap; the fix is a PVE notification target (the offsite alerting idea was retired 2026-12-04 as overkill for the homelab -- the lean tier is ntfy plus the OPS-35 watchdog).
 
 ## TrueNAS snapshots
 

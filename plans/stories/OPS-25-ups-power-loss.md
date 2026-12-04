@@ -18,7 +18,7 @@ Small battery -- expect single-digit minutes under any real load, so the choreog
   2. notify via ntfy immediately: "power out; fleet on battery; shutdown begins in N minutes if it persists"
   3. if still on battery: guests halt first (PVE API, pct shutdown order), then truenas, then the nodes, then the Pi last
   4. `onbattery` clears during grace -> cancel, notify "power back"
-- **Alerting:** the on-battery event is a first-class ntfy notification; under the off-site alerting design it also reaches the VPS delivery path, so a dead lab still tells the phone why.
+- **Alerting:** the on-battery event is a first-class ntfy notification; the delivery path stays in-lab (ntfy while the lab speaks, the Pi-on-battery watchdog for the dark case).
 - **Wake-up:** after power returns, nodes stay off until the operator presses power (the standing human-gated model) unless BIOS AC-power-on is intentionally enabled per node -- operator choice recorded at build time.
 
 ## Standing-rule amendment (explicit)
@@ -32,8 +32,8 @@ It is not a precedent for update reboots; it is its own class, recorded here.
 - [ ] UPS monitored from the Pi (NUT driver proven against the BE600M1; upsc reports on-battery + battery.charge)
 - [ ] Grace timer + cancellation proven (pull the UPS plug for 30s -> notify, no shutdown; pull it for the grace period -> choreography begins)
 - [ ] Choreography proven in a drill: guests, truenas, nodes, Pi -- in order, clean halts, no corruption
-- [ ] The operator receives a notification when the homelab loses power -- two tiers, by design: (a) immediate push (ntfy) at the moment the UPS reports on-battery -- the lab is still alive on battery, so the in-lab delivery path carries it: "power out; fleet on battery; shutdown begins in N minutes"; and (b) the guaranteed-eventual tier via the off-site dead-man's switch ([offsite-alerting.md](../design/offsite-alerting.md)): if the outage is so fast that even the UPS/Pi die before anything sends, the VPS notices the heartbeat stop and the phone learns the lab went dark -- the only path that works when the lab itself cannot speak
-- [ ] ntfy (and later the VPS path) carries the outage story end to end: on-battery, shutdown-beginning, shutdown-complete, power-restored -- the operator can reconstruct the whole event from notifications alone
+- [ ] The operator receives a notification when the homelab loses power -- the power-independent tier is the Pi on the same battery (the OPS-35 watchdog rides it): the on-battery push goes out while the lab still speaks, and shutdown-complete is the last word. The dead-man's-switch capability (a phone notification when even the battery-backed Pi dies) was retired with the offsite idea, 2026-12-04 -- the operator's call: a VPS watching a heartbeat is overkill for a homelab
+- [ ] ntfy carries the outage story end to end: on-battery, shutdown-beginning, shutdown-complete, power-restored -- the operator can reconstruct the whole event from notifications alone
 - [ ] The shutdown sequence is a repo script (declarative, not hand-wiring on the Pi)
 
 ## Notes

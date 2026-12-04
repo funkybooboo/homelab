@@ -1,7 +1,10 @@
 # ADR-0010: access layer + cloud model
 
 - Status: accepted 2026-11-21 (superseded in part by ADR-0018,
-  which moved the tailnet to the router)
+  which moved the tailnet to the router; amended 2026-12-04 by
+  [ADR-0027](./0027-self-hosted-tailnet.md) -- the coordination
+  self-hosts and the serve fronts' cert base becomes the fleet's
+  own domain)
 - Source: issues.md question 10
 
 ## Context
