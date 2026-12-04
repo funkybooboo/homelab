@@ -1,21 +1,18 @@
 # Access: how to sign in and use each guest
 
-The access layer (issues item 4, model B): every UI-facing guest has
-an https serve front -- `https://<name>.tail54538d.ts.net` with a
-real LE cert, reachable from any tailnet device, off-LAN included.
-LAN-direct also works (`http://<ip>:<port>`) for appliances without
-tailscale.
+Every UI-facing guest has an https serve front -- `https://<name>.tail54538d.ts.net` with a real LE cert, reachable from any tailnet device, off-LAN included ([ADR-0010](../docs/adr/0010-access-layer.md)).
+LAN-direct also works (`http://<ip>:<port>`) for appliances without tailscale.
 
 ## The sign-in table
 
 | Guest | URL | Sign-in | First-use notes |
 | --- | --- | --- | --- |
-| postgres | (no UI; `psql -h postgres.tail54538d.ts.net` or .14) | user `nate` + password in `local/pg-operator.env` | the hub's `forgejo` database is LIVE here |
+| postgres | (no UI; `psql -h postgres.tail54538d.ts.net` or .14) | user `nate` + password in `local/pg-operator.env` | the hub's `forgejo` database is live here |
 | opnsense (the router) | tailnet `opnsense.tail54538d.ts.net`; UI at `https://192.168.1.1` | router admin; API key in `local/opnsense-api.env` | the tailnet exit node + subnet router (192.168.1.0/24); every away device selecting it gets home LAN + the Proton exit; the house rides Proton with automatic WAN failover (gateway switching) |
 | gs1900 (the switch) | no web UI (the image has no LuCI); `ssh root@192.168.1.2` | the fleet key only (password auth off) | the managed switch running the LAN flat; runs no DHCP/DNS (OPNsense owns both); the runbook is [network.md](./network.md); configs archived in [configs/gs1900/](../configs/gs1900/) |
 | adminer | https://adminer.tail54538d.ts.net | server `192.168.1.14:5432`, user `nate`, same password | the DB admin UI; pick a database from the dropdown |
 | ntfy | https://ntfy.tail54538d.ts.net | open (topics are the access control) | subscribe from the phone app: add server, topic `homelab`; alert wiring lands with the service stories |
-| prometheus | https://prometheus.tail54538d.ts.net | open (read-only) | Status > Targets should show the whole fleet UP (incl. the forgejo-app job) |
+| prometheus | https://prometheus.tail54538d.ts.net | open (read-only) | Status > Targets should show the whole fleet up (incl. the forgejo-app job) |
 | grafana | https://grafana.tail54538d.ts.net | `admin` + the operator's grafana password (changed from the default at first login) | datasources (prometheus + loki) are pre-provisioned; build dashboards in the UI (old dashboards sit in the dump archive, see archive.md) |
 | loki | (no UI; grafana is its face) | via grafana Explore | promtail on every node ships journald here |
 | vaultwarden | https://vaultwarden.tail54538d.ts.net | the operator's vaultwarden account (client app + browser extension) | the restored vault; verify on phone + laptop |
@@ -36,12 +33,12 @@ tailscale.
 | excalidraw | https://excalidraw.tail54538d.ts.net | open | the whiteboard; scenes live in browser storage |
 | drawio | https://drawio.tail54538d.ts.net | open | the diagrams tool; diagrams live in browser storage (use File > Export for keepers) |
 | omnivore | https://omnivore.tail54538d.ts.net | your nate.stott@pm.me account (demo seed removed) | the reading app: fully self-contained per [ADR-0023](../docs/adr/0023-application-isolation.md) (bundled pgvector postgres + rustfs object storage, no minio per operator directive); holds your 152-book ~/Books pdf library (imported 2026-11-29); CT 221 .68, local-lvm |
-| linkwarden | https://linkwarden.tail54538d.ts.net | the OLD account + password (restored with the data) | the go-forward read-it-later tool: wiped 2026-11-29, then the operator imported their LibreWolf bookmark tree (3,091 links, 62 collections after cleanup); the old archive stays recoverable from dump 112; search = the meilisearch sidecar (CT 220, LAN-only) |
+| linkwarden | https://linkwarden.tail54538d.ts.net | the old account + password (restored with the data) | the go-forward read-it-later tool: wiped 2026-11-29, then the operator imported their LibreWolf bookmark tree (3,091 links, 62 collections after cleanup); the old archive stays recoverable from dump 112; search = the meilisearch sidecar (CT 220, LAN-only) |
 | n8n | https://n8n.tail54538d.ts.net | the owner account (set up at first launch; operator's own) | workflow automation, fresh instance (USER-6); Assistant runs on OpenRouter + the dedicated sandbox CT + searxng web search -- only the model calls leave the LAN |
 | opengist | https://opengist.tail54538d.ts.net | register at /-/register (the first account is the admin's; web routes live under /-/) | the gist/snippet tool (USER-9, fresh start); sqlite in-CT, self-contained |
 | bichon | https://bichon.tail54538d.ts.net | login: the operator's restored bichon user (API key in local/bichon-api.env) | the mail archive (USER-11): 2.4.6 (rolled 2026-12-01 off the 1.6.2 pin -- 1.6.2's data:-iframe viewer rendered blank in Firefox; blob-migrated + reindexed with a fresh vzdump first); pulls Proton mail via the bridge's IMAP (.72:143, hourly); school mail imported as a nosync account via scripts/bichon-import-pst.sh; CT vzdump = tier-0 backup |
 | protonmail-bridge | https://192.168.1.72:143 (IMAP) | local creds: `pass-cli` -> personal vault 'protonmail-bridge (homelab)' | the Proton IMAP/SMTP endpoint (USER-12, restored): official deb headless; the pairing state (gpg keyring + gluon store) rides /home/protonbridge; version migrations regenerate the local password (CLI 'info 0' reads it) |
-| speedtest | https://speedtest.tail54538d.ts.net | admin login (credentials in Proton Pass; account created via direct DB insert) | the speed test record (USER-13, FRESH start 2026-11-30, CLOSED 2026-12-01): hourly tests against pinned SLC Ookla servers; API token in local/speedtest-api.env; bad-news-only phone alerts via the apprise bridge |
+| speedtest | https://speedtest.tail54538d.ts.net | admin login (credentials in Proton Pass; account created via direct DB insert) | the speed test record (USER-13, fresh start 2026-11-30, closed 2026-12-01): hourly tests against pinned SLC Ookla servers; API token in local/speedtest-api.env; bad-news-only phone alerts via the apprise bridge |
 | apprise | http://192.168.1.74:8000 | internal only (no tailnet front) | the fleet notification bridge (2026-12-01): stateless POST /notify with Apprise URLs; speedtest's threshold alerts ride it to ntfy topic homelab |
 | jupyter | https://jupyter.tail54538d.ts.net | the login token: `cut -d= -f2 local/jupyter.env` on debbie (single-user, no accounts) | JupyterLab (USER-10, fresh start); scipy stack; notebooks under /home/jovyan/work on the CT's own volume (tier-0: vzdump is the backup) |
 | n8n-sandbox | http://192.168.1.21:8080 (LAN only, no tailnet front by design) | API key in the operator's Proton Pass vault + `local/n8n-sandbox.env` | the Assistant code sandbox (certs + api + DinD runner); dedicated CT, different node than n8n, never internet-exposed |
@@ -51,27 +48,17 @@ tailscale.
 
 ## The underlying rules
 
-- Bookmarks work because each guest enrolls in the tailnet at
-  converge (preauth key, `local/tailscale-authkey.env`) and serves
-  https on 443 (`tailscale serve`).
-- `tailnet_serve` in the manifest is what fronts a UI; backbone
-  services (postgres, loki) enroll without a front.
-- The LAN side is unchanged: every service also listens on its
-  LAN IP; a tailscale-less TV still reaches `http://<ip>:<port>`.
-- Backups of the cluster of record: `local/` env files (this repo,
-  debbie). The `nate` pg password lives in `local/pg-operator.env`.
+- Bookmarks work because each guest enrolls in the tailnet at converge (preauth key, `local/tailscale-authkey.env`) and serves https on 443 (`tailscale serve`).
+- `tailnet_serve` in the manifest is what fronts a UI; backbone services (postgres, loki) enroll without a front.
+- The LAN side is unchanged: every service also listens on its LAN IP; a tailscale-less TV still reaches `http://<ip>:<port>`.
+- Backups of the cluster of record: `local/` env files (this repo, debbie). The `nate` pg password lives in `local/pg-operator.env`.
 
-## MagicDNS names are for YOUR devices, not guest-to-guest
+## MagicDNS works from your devices, not guest-to-guest
 
-`postgres.tail54538d.ts.net` works from debbie / the laptop / the
-phone (full tailscale, real tun, MagicDNS resolver). It does NOT
-work from inside a guest: userspace-mode tailscaled hooks neither
-the guest's resolver nor outbound routing. Guest-to-guest traffic
-rides the LAN by design (faster, and the data plane survives a
-tailscale outage) -- use the 192.168.1.x addresses inside guests.
+`postgres.tail54538d.ts.net` works from debbie, the laptop, or the phone (full tailscale, real tun, MagicDNS resolver).
+It does not work from inside a guest: userspace-mode tailscaled hooks neither the guest's resolver nor outbound routing.
+Guest-to-guest traffic rides the LAN by design (faster, and the data plane survives a tailscale outage) -- use the 192.168.1.x addresses inside guests.
 
-## Verifying it all -- docs/verify.md
+## Verifying it all
 
-The kick-the-tires checklist (every check you can run yourself,
-from bookmarks and copy-paste commands) lives in
-[verify.md](./verify.md).
+The hands-on checklist -- every check runnable from bookmarks and copy-paste commands -- lives in [verify.md](./verify.md).
