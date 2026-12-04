@@ -18,7 +18,7 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 
 - Work runs in the roadmap's order; the list is the plan -- edit the order whenever it should change.
 - Propose work as a story file in [plans/stories/](plans/stories/): USER-nn for a household story, OPS-nn for an operator story. The file carries the story ("as a ..., I want ..., so that ..."), acceptance criteria, a status (planned, doing, done), and links to the design records behind it.
-- When a story ships: flip its status to done, keep the file (stories are records and are never deleted), write the as-built into [plans/history.md](plans/history.md), and update the live docs.
+- When a story ships: flip its status to done, keep the file (stories are records and are never deleted), add its beat to the story in [plans/history.md](plans/history.md), and update the live docs.
 
 ## Writing standard
 
