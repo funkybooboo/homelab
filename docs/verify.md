@@ -38,6 +38,10 @@ https://metube.tail54538d.ts.net       -> 200 (the YouTube queue UI, open;
       tailnet-gated is the only gate -- operator-only by membership)
 https://immich.tail54538d.ts.net      -> 200 (the photo library web; admin
       sign-in -- before onboarding it serves the setup page)
+https://devdocs.tail54538d.ts.net      -> 200 (DevDocs UI; /library/ -> 200
+      index of the corpus, /docs.json -> 302 to the digested
+      manifest; arch-wiki/current/html/en/Installation_guide.html
+      -> 200 real page)
 ```
 
 The list is the manifests' `tailnet_serve` fields; a new front

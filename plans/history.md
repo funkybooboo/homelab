@@ -1066,6 +1066,53 @@ storage HA), OPS-33 (meili merge), OPS-34 (upstream
 sovereignty), OPS-35 (pi watchdog), USER-4 (someday),
 USER-20/21/22/23/24/25 + the router 26.1 closer.
 
+## 2026-12-04: USER-22 -- the offline docs library (two layers shipped)
+
+- The settled architecture (operator): one docs CT, two
+  containers, one NAS corpus home. DevDocs is self-contained;
+  the static corpora grow in later windows. CLOSED DONE-DONE
+  same day (acceptance green; Gentoo wiki + security corpus +
+  references + RFCs stay recorded demand in the design record,
+  each its own future window -- the same way the Arch wiki got
+  its window).
+- LAYER 1, DevDocs: CT 233 @ prodesk 192.168.1.23 (the static
+  zone below the DHCP pool -- the .79 lesson; vmid 232 was taken
+  by immich so devdocs is 233), 2c/2G/40G, official
+  ghcr.io/freecodecamp/devdocs digest-pinned, ~500 docsets BAKED
+  INTO the image (4.1G compressed -- the image IS the
+  re-fetchable corpus artifact; refresh = roll the pin; no NAS
+  leg, no backup). https://devdocs.tail54538d.ts.net, 748
+  docsets live, all serving from local after two earned traps:
+  (1) the image CMD is bare rackup -> DEVELOPMENT env, where
+  Sinatra host authorization is localhost-only -- every tailnet
+  request 403'd; RACK_ENV=production fixes it (empty allowlist +
+  precompiled assets). (2) production bakes docs_origin
+  //documents.devdocs.io into the COMPILED client config (the
+  hosted-CDN shape); a boot-time sed (the new generic compose
+  'command' override) points the client at the local /docs tree.
+  Upstream dial: an env-configurable DOCS_ORIGIN PR.
+- LAYER 2, the corpus home + Arch wiki: NAS dataset
+  volume1/docs (120G quota, mapall-root export id 14, NO B2 --
+  re-fetchable by design), mounted fleet-wide via media_mounts.
+  An nginx sidecar (Docker Hub digest pin, autoindex) serves the
+  share at https://devdocs.tail54538d.ts.net/library/ via the
+  tailnet_serve_paths mount -- tailscale serve is ONE hostname
+  per node, so the second front rides a path, not a docs.
+  hostname (the omnivore pattern). EARNED GAP: the
+  tailnet_serve_paths task read a bare var that never reached
+  the guest play (omnivore's/writebook's live paths were applied
+  by hand in their builds) -- now reads manifest_item; the
+  /library mount 404'd until it was wired.
+  The Arch wiki: cronmaster job arch-wiki (monthly, 1st 04:17)
+  pulls the official arch-wiki-docs package via the
+  archlinux.org download redirect (the -any pkg ships under
+  os/x86_64; naive mirror URLs 404), month-stamped generations
+  with a 'current' symlink, keep two, prune the third; PKGINFO
+  rides along as provenance, pages carry GFDL/CC BY-SA inline.
+  First generation live: 6,283 files (en/ + ~30 languages),
+  Installation_guide.html serving 200 through the front.
+  NFS small-file extraction is the slow leg (~1h; unattended).
+
 ## Greenfield arcs (to be written as they ship)
 
 v4 automation polish, v5 platform refresh -- each appended above
