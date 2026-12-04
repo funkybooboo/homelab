@@ -64,6 +64,16 @@ cronmaster_jobs:
     comment: "# logsEnabled: true | id: ntfy-wtch"
     script: ntfy-failure-watch.sh
     command: bash /opt/cronmaster/scripts/ntfy-failure-watch.sh
+  # USER-22 layer 2: the docs corpus refresh (monthly, month-stamped
+  # generations, keep two, prune the third). Registered 2026-12-04:
+  # the first generation had run by hand during USER-22's window, and
+  # the survey's "live but unregistered" read was wrong -- the job
+  # existed nowhere, so the corpus had no scheduled refresh at all.
+  - id: arch-wiki
+    schedule: "0 4 1 * *"
+    comment: "# logsEnabled: true | id: arch-wiki"
+    script: arch-wiki-refresh.sh
+    command: bash /opt/cronmaster/scripts/arch-wiki-refresh.sh
 
 cronmaster_ntfy_url: "http://192.168.1.16:8080"
 cronmaster_ntfy_topic: "homelab"

@@ -38,10 +38,13 @@ USER-20.
   no flows exported to the repo). First criterion of OPS-16.
 - **cronmaster: LIVE, 4 jobs in defaults** (codeberg migration
   23:00, protonpass sync 00:00, pdph-pull hourly, ntfy-wtch
-  every 15m) -- **DRIFT FOUND: the arch-wiki job (monthly, id
-  arch-wiki) is registered live in the app but NOT in
-  cronmaster_jobs defaults** -- a cronmaster rebuild would lose
-  it. Filed: codify into defaults (issues item).
+  every 15m) -- the scout flagged the arch-wiki job as registered
+  live in the app but un-declared. That read was WRONG: the root
+  crontab, the app's log dirs, and the projects dir all lacked
+  it -- the job existed nowhere (USER-22's first generation had
+  run by hand), so the corpus had no scheduled refresh at all.
+  Fixed 2026-12-04: declared in cronmaster_jobs defaults + seeded
+  live by the converge -- monthly, the 1st at 04:00.
 - **the debbie watcher: ACTIVE** (homelab-watch.timer) -- the
   lean tier's in-workstation heartbeat.
 - **alertmanager: NOT deployed** (considered and dropped 2026-12-04 --
