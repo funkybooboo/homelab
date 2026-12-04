@@ -55,6 +55,36 @@ lives in git history.
    consumes it today; re-open when an n8n workflow needs the
    linkwarden API.
 
+5. **Secret rotation policy** (filed from the 2026-11-26 lens
+   audit, re-walked in the v4 Phase 0 survey 2026-12-04): no
+   schedule or drill for rotating API tokens, pg passwords,
+   tailscale auth keys. Home: a v4 story review (OPS-12's
+   runner + the alerting story both mint credentials -- the
+   policy lands with whichever runs first).
+
+6. **B2 encryption password + salt belong in the Proton Pass
+   vault** (filed from the lens audit, re-walked 2026-12-04):
+   they live ONLY in the truenas middleware DB -- the single
+   unrecoverable-if-lost artifact in the whole backup design.
+   Operator action (5 minutes, the same identity rule as every
+   secret): copy both into Proton Pass. Until then the B2 copy
+   is one DB corruption away from unrecoverable.
+
+7. **truenas root ssh -> API-only over time** (lens audit;
+   low priority): appliance ops currently use root ssh for
+   dataset/export/B2 state changes; midclt covers most of it
+   already (the USER-23 NAS script proved the pattern).
+
+8. **The arch-wiki cronmaster job is live-only** (found in the
+   v4 Phase 0 scout, 2026-12-04): the job (monthly, id
+   arch-wiki) is registered in the cronmaster APP but not in
+   `cronmaster_jobs` defaults -- a cronmaster rebuild from the
+   repo would lose the monthly corpus refresh silently (the
+   corpus would just go stale; `current` symlink frozen).
+   Fix: add the job to defaults in the next cronmaster-touching
+   commit (same id, same schedule, command bash
+   /opt/cronmaster/scripts/arch-wiki-refresh.sh).
+
 ## Promoted to ADRs (kept as one line each)
 
 - 9 operations identity -> [ADR-0009](../docs/adr/0009-operations-identity.md)

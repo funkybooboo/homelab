@@ -100,7 +100,7 @@ sessions, L = an era's backbone.
 | Storage + HA (OPS-32 + ADR-0023 retirements) | parallel; P0 RESOLVED (option 1, disks ordered) | CMR disks arrive -> swap + burst test -> the return moves | L | any node dies, the fleet keeps running |
 | Upstream sovereignty (OPS-34) | planned (design recorded; ISO archive DONE) | after the ONCE trio, or any quiet window | M | every dependency kept local + a fast fork-fix loop |
 | The Pi's second life (OPS-35 + USER-25) | planned (design recorded 2026-12-02) | bench day (printer + camera + sensor in hand) | S/M | the parked arbiter earns its watts |
-| v4 automation polish | queued | v3 close + the opening protocol | L | durability + visibility + automation |
+| v4 automation polish | Phase 0 DONE 2026-12-04 ([survey](./design/v4-era-survey.md)); Q&A with the operator pending | next: the operator's sequencing call | L | durability + visibility + automation |
 | v5 platform refresh | queued | v4 close, hardware appetite | M/L | router re-platform, QDevice re-role |
 | Backlog | demand recorded | a named trigger fires | - | nothing queued silently |
 
