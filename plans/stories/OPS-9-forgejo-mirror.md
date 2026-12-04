@@ -78,8 +78,9 @@ account's 100-repo cap -- OPEN in issues.md item 16)
 
 ## Notes
 
-The full as-built record -- the scoping decision (the whole
-personal hub, 17 users + 349 repos), the restore model, the sync
-layer decision (forgejo serves, gitea-mirror syncs), and the traps
-this build surfaced -- is in [../history.md](../history.md) (the
-the shipped records). The live gotchas are in [../docs/quirks.md](../../docs/quirks.md).
+## As built (2026-11-25)
+
+- The hub: the restored forgejo database is the whole personal hub (17 users; 347 repos at dump time, 315 on disk + 32 DB-only rows that are all mirrors and self-heal by re-pulling -- zero non-mirror data lost). Old forgejo 15.0.4 (schema 305) -> pinned 17.0.2 (codeberg ships prebuilt amd64); migrations run forward on first boot.
+- The restore model: extract from the Oct-17 vzdump -> legacy-extraction/from-dump-107/ on debbie -> the role restores only-if-absent. app.ini restored verbatim (all its secrets: INTERNAL_TOKEN, LFS JWT, oauth keys) with the database + server sections overridden by environment; SSH clone disabled (reads over https; the old class is over).
+- The sync layer, proven by the restored DB: the old fleet never used forgejo-native pull mirrors -- mirror rows sat frozen mid-July while push-driven repo activity ran to Oct 19, and the old update_mirrors cron was a silent no-op (170 due, zero pulled). The new hub keeps the same division of labor: forgejo serves, gitea-mirror (RayLabsHQ, push-based, auto-discovers new GitHub repos) syncs. Native mirror rows stay as legacy state; the homelab pull mirror (8h interval) rides along, harmless.
+- The traps this build surfaced (FORGEJO__ env overrides ignored under --config, the postgres-owned REASSIGN problem, the app.ini rewrite, the tailscaled auto-start crash-loop) are in [quirks.md](../../docs/quirks.md).

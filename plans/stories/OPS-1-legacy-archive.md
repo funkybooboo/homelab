@@ -40,4 +40,4 @@ The pure-history archive files (guest catalog, old LAN, quirks
 and incidents, the old observability plan, the index) live in git
 history, per the operator's git-is-the-archive call;
 `docs/archive.md` is the live dump-archive
-reference, and the record is in [../history.md](../history.md).
+reference, and the flow beat is in [../history.md](../history.md).
