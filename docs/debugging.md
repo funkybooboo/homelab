@@ -1,7 +1,7 @@
 # Debugging: the look order + the query toolbox
 
-When something misbehaves. Companion docs:
-[verify.md](./verify.md) (is it working?),
+When something misbehaves.
+Companion docs: [verify.md](./verify.md) (is it working?),
 [maintenance.md](./maintenance.md) (keeping it working),
 [quirks.md](./quirks.md) (known gotchas and their fixes).
 
