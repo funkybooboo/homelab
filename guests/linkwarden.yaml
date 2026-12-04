@@ -18,9 +18,9 @@ node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm   # 2026-11-29: moved rootfs off soft-NFS -- the preservation
 cores: 4       # archiver bursts (chrome/monolith) need headroom
-memory: 4096     # 2048 was app-only; the folded meili sidecar rides
-                  # the same cgroup now (OPS-33; meili alone held 3091
-                  # docs at 2048 -- OOM'd at 1024, quirks entry)
+memory: 6144     # app + meili + the folded postgres sidecar (the
+                  # OPS-45 leg: the database left shared CT 101);
+                  # framework holds 15+ GB available
 swap: 512
 disk: 24      # archives/screenshots grow per link
 ip: 192.168.1.66
@@ -34,14 +34,17 @@ container:
   volumes:
     - "/opt/app/data:/data/data"   # archives + screenshots (empty in
                                    # the old install; the db is the value)
-  depends_on:         # start-order (OPS-33): search answers before
-    - meili           # the app asks; meili has no healthcheck, --wait
-                      # treats running as ready
+  depends_on:         # start-order: meili + database answer before
+    - meili           # the app asks (OPS-33 + OPS-45); neither carries a
+    - database        # healthcheck, --wait treats running as ready
   env:
     NEXTAUTH_URL: "https://linkwarden.tail54538d.ts.net/api/v1/auth"
     NEXTAUTH_SECRET: "env:LINKWARDEN_NEXTAUTH_SECRET"   # the OLD secret,
                           # carried over so sessions/links stay intact
-    DATABASE_URL: "env:LINKWARDEN_DATABASE_URL"   # shared postgres CT 101
+    DATABASE_URL: "env:LINKWARDEN_DATABASE_URL"   # the in-CT postgres
+                              # sidecar below (compose DNS; OPS-45) -- the
+                              # SAME per-service password as CT 101 ran,
+                              # local/linkwarden.env
     MEILI_HOST: "http://meili:7700"    # the in-CT sidecar (compose DNS;
                               # was the LAN guest CT 220, OPS-33)
     MEILI_MASTER_KEY: "env:LINKWARDEN_MEILI_MASTER_KEY"
@@ -66,6 +69,23 @@ container:
         MEILI_MASTER_KEY: "env:LINKWARDEN_MEILI_MASTER_KEY"   # the SAME key
                                     # the app sends + CT 220 ran
         MEILI_NO_ANALYTICS: "true"
+    - name: database
+      # the bundled postgres (OPS-45, ADR-0023 phase 2): linkwarden
+      # leaves the shared CT 101 tenant. Version-matched to CT 101
+      # (17.12) for a clean dump restore; the per-service password
+      # is the SAME LINKWARDEN_DB_PASSWORD the shared tenant ran
+      # (already per-service -- no rotation needed).
+      image: docker.io/library/postgres
+      digest: "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"   # 17.12
+      shm_size: 128mb
+      volumes:
+        - "/opt/app/postgres:/var/lib/postgresql/data"   # the image
+          # entrypoint chowns this as root before dropping to the
+          # postgres uid, so a root-owned bind is fine
+      env:
+        POSTGRES_USER: "linkwarden"
+        POSTGRES_PASSWORD: "env:LINKWARDEN_DB_PASSWORD"   # local/linkwarden.env
+        POSTGRES_DB: "linkwarden"
   compose_volumes:
     - { name: meili-data }
 tailnet: true

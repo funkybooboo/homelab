@@ -27,7 +27,8 @@ Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exe
 | prometheus, loki | their own stores | purpose-built; forcing metrics/logs into a RDBMS is an anti-pattern |
 | grafana | sqlite + provisioning files | dashboards live in git; rebuild = converge |
 | freshrss | own postgres sidecar (in-CT, phase 2 shipped 2026-12-04) | the restored config's MagicDNS db host never resolved in-guest (quirks) -- the app ran db-broken until the fold moved the database in; dump restored, per-service app role |
-| linkwarden, forgejo | shared postgres CT 101 (grandfathered) | retirement phase 2/3: own bundled postgres per app |
+| linkwarden | own postgres sidecar (in-CT, phase 2 shipped 2026-12-04) | 3,091 links + 62 collections restored exact-count; the same per-service password the shared tenant ran; meili + database + app in one CT -- the isolation arc's showcase |
+| forgejo | shared postgres CT 101 (the last tenant) | phase 3 = OPS-46: own bundled postgres, backup-first window |
 | syncstorage | shared mysql CT 107 (grandfathered) | upstream is mysql-only; retirement phase 3: mysql into the sync CT |
 | bichon CT 224 | sqlite + blobs + tantivy index, in-CT under /data | self-contained mail archive; tier-0 vzdump of record; the proton source lives in bridge CT 225 |
 | protonmail-bridge CT 225 | gpg keyring + bridge config, in-CT home | stateful only for the pairing; a re-pair regenerates creds (quirks) |
