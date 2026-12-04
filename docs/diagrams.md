@@ -201,6 +201,10 @@ at a time.
 - PBS VM at `.12` (OPS-14, v4).
 - The router's OPNsense 26.1 upgrade closes v3 (deliberate
   window, config backup first).
+- The household VLAN rung
+  ([ADR-0019](../docs/adr/0019-vlan-split.md)): 192.168.2.0/24
+  behind the router trunk, household ports on the switch
+  ([OPS-36](../plans/stories/OPS-36-switch-vlans.md)).
 - Tailnet names as the fleet's universal addressing (the v4
   opener) -- guests still address each other by LAN IP today.
 - Router re-platform onto Proxmox + the Pi's QDevice re-role

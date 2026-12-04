@@ -49,6 +49,11 @@ watch.
 | campfire CT 228 | sqlite + attachments, in-CT under /rails/storage | ONCE trio (USER-14); VAPID + SECRET_KEY_BASE in local/campfire.env -- rotating them invalidates sessions + push, never casually |
 | fizzy CT 229 | sqlite, in-CT under /rails/storage | ONCE trio (USER-15); OAUTH_TOKEN_PEPPER set from day one; SMTP via the bridge (vault pair, STARTTLS), signup codes email to the member's address |
 | writebook CT 230 | sqlite + book files, in-CT under /rails/storage | ONCE trio (USER-16) and the knowledge base service (ADR-0025, USER-17 rides this); books are small text + images |
+| metube | queue + subscription state at youtube/.metube on the NAS share; the video files are the data | the acquisition leg (USER-19); the share rides B2 task 9, jellyfin's YouTube library picks the files up |
+| immich | originals on NAS media/photos (B2 task 10); ML + postgres + valkey in-CT | the photo library (USER-21); the proton mirror is a read-only external library on the share |
+| devdocs | the corpus is NAS volume1/docs; the CT only serves it | re-fetchable by design, no B2 leg (USER-22) |
+| paperless | postgres 18 + search index + thumbnails in-CT (local-lvm); originals + OCR'd archive copies on NAS volume1/documents (B2 task 11) | the document archive (USER-23); the consume dir on the share is the intake contract |
+| searxng | settings in the git manifest (the secret token replaced at deploy); nothing else | stateless metasearch |
 | superset (when queued) | own pg + valkey, in-CT | reaches per-service databases as read-only analytics sources |
 
 ## Practices
