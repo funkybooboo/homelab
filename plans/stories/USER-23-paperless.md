@@ -3,7 +3,6 @@
 As a household member, I want scanned documents archived, OCR'd, and searchable, so any paper document I keep is one search away.
 
 **Status**: built and proven 2026-12-04; the scanner leg waits on the ordered hardware. The consume directory is the contract: wire the scanner's intake onto it and the archive does the rest.
-**Track**: v3, the personal-content group
 
 ## Workflow
 

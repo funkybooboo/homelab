@@ -25,7 +25,7 @@ The fleet is a build artifact of this repo; any machine is a replaceable part.
 5. **Every single point of failure is documented, not denied** (the truenas NFS export, the router).
 6. **Services earn resurrection.** The service list is curated, not wholesale; what goes unused stays archived and cheap to bring back later.
 7. **Boot order is fixed**: truenas first (on a UPS), then the nodes, then the guests.
-8. **The non-goals are standing rules**: no Ceph, no VLANs in v1, no closed-loop push apply of cluster operations. (The no-Kubernetes non-goal was superseded by [ADR-0022](../docs/adr/0022-k3s-hosting.md): k3s is a hosting platform, gated on a named trigger.)
+8. **The non-goals are standing rules**: no Ceph, no closed-loop push apply of cluster operations. (The no-Kubernetes non-goal was superseded by [ADR-0022](../docs/adr/0022-k3s-hosting.md): k3s is a hosting platform, gated on a named trigger; the no-VLANs non-goal by [ADR-0019](../docs/adr/0019-vlan-split.md).)
 9. **Tool upgrades respect their pins** -- for example, never upgrade OPNsense ahead of the matching oxlorg release.
 10. **Extract before wipe; the offsite backup (B2) never stops.**
 11. **One name per concept**, used everywhere.

@@ -3,7 +3,6 @@
 As the operator, I want the fleet to know when mains power dies and shut itself down cleanly before the UPS battery empties -- so an outage costs minutes of downtime instead of a corrupted pool or a fleet of dirty filesystems.
 
 **Status**: planned (design recorded 2026-11-25)
-**Track**: v4 (resilience automation; pairs with the off-site alerting design -- power events are exactly what should page you)
 
 ## Hardware
 

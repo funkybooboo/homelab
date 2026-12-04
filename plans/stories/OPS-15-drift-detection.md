@@ -3,7 +3,6 @@
 As the operator, I want a scheduled converge-diff that publishes drift to ntfy, so that divergence between repo and reality is loud instead of silent.
 
 **Status**: planned
-**Track**: v4
 
 ## Acceptance criteria
 

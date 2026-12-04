@@ -3,7 +3,6 @@
 As a household member, I want a self-hosted, pruned, tailnet-only Monero node, so that our own transactions broadcast and query the chain without leaking tx data or view-key scans to a third-party node.
 
 **Status**: someday
-**Track**: unqueued (backlog)
 
 ## Acceptance criteria
 

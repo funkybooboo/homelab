@@ -3,7 +3,6 @@
 As the operator, I want a holistic view of my own data -- code activity, learning progress, spending, media habits, and machine usage -- assembled in Apache Superset, so I can explore it with real queries instead of a dozen websites' dashboards.
 
 **Status**: planned (design: [observability-dashboards.md](../design/observability-dashboards.md))
-**Track**: v3 late / v4 (the goal state docs/data.md was pointing at; OPS-29 builds the collection habits first)
 
 ## The split rule (recorded, from the design doc)
 

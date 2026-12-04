@@ -3,7 +3,6 @@
 As the operator, I want the fleet loop (converge / update / verify) driven by mise tasks instead of a Makefile, so the homelab repo matches the tooling convention I already use everywhere else (dotfiles, 8bit-computer: one mise.toml, self-documenting tasks, `mise run <name>`).
 
 **Status**: planned (recorded 2026-11-25, operator request)
-**Track**: v4 automation polish (small, mechanical; pull forward to v3 freely if the operator wants it sooner -- nothing depends on the version)
 
 ## The port
 

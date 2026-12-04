@@ -3,7 +3,6 @@
 As the operator, I want prometheus + grafana watching the rebuild from v2 onward, so that the fleet is observable while it is being rebuilt, not only after.
 
 **Status**: in progress (the pair + loki live 2026-11-22; dashboards + alerts land as used)
-**Track**: v2
 
 ## Acceptance criteria
 

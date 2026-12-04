@@ -3,7 +3,7 @@
 > STATUS (2026-12-04): superseded in part. The structure
 > findings and the four passes shipped as OPS-30. Two of its
 > writing rules were later replaced by the current standard in
-> [plans/README.md](../README.md) (the "short lines, one idea per
+> [AGENTS.md](../../AGENTS.md) (the "short lines, one idea per
 > line" style became plain documentation English, one sentence
 > per line; the "keep tombstone" vocabulary decision became
 > "use the community's words"). plans/identity.md is now

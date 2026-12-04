@@ -3,7 +3,6 @@
 As the operator, I want to run my own mail server, so that I learn the full mail stack and hold a piece of my infrastructure that is usually rented.
 
 **Status**: planned (experiment scope)
-**Track**: v5 (after the v3 mail stories settle the household's mail reality)
 
 ## Workflow
 

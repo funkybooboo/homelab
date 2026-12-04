@@ -3,7 +3,6 @@
 As the operator, I want the tiered auto-update system ported into ansible, so that patching survives the rebuild with the same blast-radius rules.
 
 **Status**: planned
-**Track**: v4
 
 ## Acceptance criteria
 

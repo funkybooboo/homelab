@@ -11,7 +11,24 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 - Every commit: `make lint` green first; the message references the story it serves.
 - Secrets live in `local/*.env` (gitignored, each documented by a `.example` sibling). Never echo a value into output, a file, or a commit; derive variable names from manifests and consumers, never from live secret files.
 - Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/issues.md](plans/issues.md); standing decisions in [docs/adr/](docs/adr/).
-- Records (ADRs, [plans/design/](plans/design/), [plans/history.md](plans/history.md) entries) change by superseding -- a new record or a status header -- never by editing old text in place.
+
+## Process
+
+- Work runs in the roadmap's order; the list is the plan -- edit the order whenever it should change.
+- Propose work as a story file in [plans/stories/](plans/stories/): USER-nn for a household story, OPS-nn for an operator story. The file carries the story ("as a ..., I want ..., so that ..."), acceptance criteria, a status (planned, doing, done), and links to the design records behind it.
+- When a story ships: flip its status to done, keep the file (stories are records and are never deleted), write the as-built into [plans/history.md](plans/history.md), and update the live docs.
+
+## Writing standard
+
+Every file except this one is written for a human reading it cold.
+
+1. One file answers one question. Each kind of truth has one home, and every other file links there instead of repeating it.
+2. Files state what is true now. Git history owns the timing; [plans/history.md](plans/history.md) owns the shipped narrative.
+3. Plain documentation English: complete sentences, ordinary words, no clipped shorthand.
+4. One sentence per line. A paragraph is consecutive lines -- it renders as flowing text, and diffs stay readable. Lists, tables, and code blocks keep their natural shape.
+5. Use the words the wider community already uses (converge, drift, vzdump, ADR, user story, tier-0); keep a house word only when no plain word exists.
+6. Calm and factual: no drama words, no hedging, no reassurance, no capitalization for emphasis. Caps mark identifiers.
+7. Records (ADRs, design records, history entries, shipped stories) are historical once written: decisions change by superseding -- a new record or a status header -- never by editing old content in place.
 
 ## Commands
 

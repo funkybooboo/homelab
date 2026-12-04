@@ -3,7 +3,6 @@
 As the operator, I want the NAS hardware eventually running Proxmox with the storage function as a guest, so the box joins the managed fleet instead of being a separate appliance OS.
 
 **Status**: planned (operator-confirmed)
-**Track**: v5 (platform refresh: TrueNAS becomes a Proxmox guest)
 
 ## Notes
 

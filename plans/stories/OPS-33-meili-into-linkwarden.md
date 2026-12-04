@@ -3,7 +3,6 @@
 As the operator, I want linkwarden's search engine living inside linkwarden's own CT instead of a separate meilisearch guest, so that the application is self-contained per [ADR-0023](../../docs/adr/0023-application-isolation.md) and one fewer guest needs HA management later.
 
 **Status**: planned (phase 1 of the isolation retirement schedule)
-**Track**: storage + HA (parallel to v3; runs before OPS-32's P1 move)
 
 ## Context
 

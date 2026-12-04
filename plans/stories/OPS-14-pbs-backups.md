@@ -3,7 +3,6 @@
 As the operator, I want Proxmox Backup Server as a VM with its datastore on truenas, verify jobs scheduled, and one restore drill completed, so that backups are deduplicated, verified, and provably restorable.
 
 **Status**: planned
-**Track**: v4
 
 ## Acceptance criteria
 

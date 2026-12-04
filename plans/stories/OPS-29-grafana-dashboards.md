@@ -3,7 +3,6 @@
 As the operator, I want one high-level dashboard that answers "is my homelab healthy" at a glance, plus a set of low-level dashboards that dive into each domain, so I can understand the fleet at every altitude -- network, disks, CPUs, systemd, restarts, packages, alerts, power/cost, GPU, ssh, ports, tailnet, backups, services.
 
 **Status**: planned (design: [observability-dashboards.md](../design/observability-dashboards.md))
-**Track**: v3 (dashboards) + v4 dependency (alert counts ride the alerting tier)
 
 ## The plan, in phases (the design doc has the full detail)
 

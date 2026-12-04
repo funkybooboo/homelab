@@ -3,7 +3,6 @@
 As the operator, I want every repo, image, and artifact the fleet relies on to have a retained local copy, and a practiced loop for carrying fixes into the fleet and back upstream, so that upstream deletions, outages, or slow maintainers can never strand a rebuild -- and so the next bug-with-a-code-fix takes an hour, not a day.
 
 **Status**: planned
-**Track**: parallel, additive; slots after the ONCE trio (or any quiet window -- it touches no shared storage)
 **Design record**: [artifact-sovereignty.md](../design/artifact-sovereignty.md)
 
 ## Plan

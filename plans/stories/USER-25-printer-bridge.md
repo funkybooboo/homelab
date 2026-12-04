@@ -3,7 +3,6 @@
 As a household member, I want the Pi wired to the 3D printer with a camera and a remote front, so I can queue, start, and babysit print jobs from any device without standing at the printer.
 
 **Status**: planned (design recorded in [pi-second-life.md](../design/pi-second-life.md), operator-approved 2026-12-02)
-**Track**: the Pi's second life (craft tier; no fleet coupling)
 
 ## Plan
 

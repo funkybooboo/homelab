@@ -3,7 +3,6 @@
 As the operator, I want ntfy back early, so that everything built after it narrates its own failures to the phone.
 
 **Status**: in progress (infra live 2026-11-22; alert wiring lands with the service stories)
-**Track**: v2
 
 ## Acceptance criteria
 

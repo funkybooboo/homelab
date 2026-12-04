@@ -3,7 +3,6 @@
 As the operator, I want every guest's storage on pve-shared with Proxmox HA and native Dynamic Load Balancing -- the classic, non-hacky architecture -- so that any node can die and the fleet keeps running, and so maintenance evenings cost nothing.
 
 **Status**: planned (operator directive 2026-11-29, [ADR-0024](../../docs/adr/0024-shared-storage-ha.md); amended 2026-11-30)
-**Track**: storage + HA (parallel)
 
 ## Decision context (on record)
 

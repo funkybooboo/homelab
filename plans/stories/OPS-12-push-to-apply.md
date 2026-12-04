@@ -3,7 +3,6 @@
 As the operator, I want a runner that applies guest-config changes on git push (webhook -> `make converge`), so that routine changes ship without ssh.
 
 **Status**: planned
-**Track**: v4
 
 ## Acceptance criteria
 
