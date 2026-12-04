@@ -11,7 +11,7 @@ Apps integrate through public APIs, never through shared state.
 Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exempt: the watchers cannot live inside what they watch.
 
 - Blast radius: a database failure takes down its one app, not the fleet (proven twice 2026-11-29: the linkwarden storm and the omnivore connection exhaustion were both contained).
-- Grandfathered violations retire one app at a time, lowest risk first, crown jewels last (the schedule in [application-isolation.md](../plans/design/application-isolation.md); phase 1 = [OPS-33](../plans/stories/OPS-33-meili-into-linkwarden.md)).
+- Grandfathered violations retire one app at a time, lowest risk first, crown jewels last (the schedule in [application-isolation.md](../plans/design/application-isolation.md); phase 1 shipped 2026-12-04 = [OPS-33](../plans/stories/OPS-33-meili-into-linkwarden.md), phases 2-3 open).
 - What survives from the centralized era: least privilege at the connection level -- per-service role + scram credentials in `local/` (gitignored); no app ever connects as a superuser.
 
 ## The fleet map
@@ -28,7 +28,6 @@ Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exe
 | grafana | sqlite + provisioning files | dashboards live in git; rebuild = converge |
 | freshrss, linkwarden, forgejo | shared postgres CT 101 (grandfathered) | retirement phase 2/3: own bundled postgres per app |
 | syncstorage | shared mysql CT 107 (grandfathered) | upstream is mysql-only; retirement phase 3: mysql into the sync CT |
-| meilisearch CT 220 | linkwarden's private engine (grandfathered) | retirement phase 1 = OPS-33: folds into CT 219 |
 | bichon CT 224 | sqlite + blobs + tantivy index, in-CT under /data | self-contained mail archive; tier-0 vzdump of record; the proton source lives in bridge CT 225 |
 | protonmail-bridge CT 225 | gpg keyring + bridge config, in-CT home | stateful only for the pairing; a re-pair regenerates creds (quirks) |
 | speedtest CT 226 | sqlite, in-CT under /config | self-contained; the series is the product; API token local/speedtest-api.env |

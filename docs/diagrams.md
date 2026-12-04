@@ -72,7 +72,7 @@ flowchart TB
         TT7["n8n-sandbox .21<br/>(local-lvm by design)"]
     end
     subgraph FW["pve-framework .4 -- the heavy tier<br/>(RAM-pressing services, 8 CTs)"]
-        FW8["linkwarden .66 + meili .67"]
+        FW8["linkwarden .66 + meili in-CT (OPS-33)"]
         FW9["omnivore .68"]
         FWA["jupyter .70"]
         FWB["bichon .71 + bridge .72<br/>(the mail pair: USER-11/12)"]

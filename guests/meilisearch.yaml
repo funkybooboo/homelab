@@ -1,11 +1,13 @@
-# meilisearch.yaml -- the linkwarden full-text search sidecar
-# (USER-7). One app per guest per fleet doctrine; linkwarden
-# (CT 219) reaches it over the LAN. The index is derived state
-# -- linkwarden re-indexes from the postgres database -- so this
-# guest is disposable by design.
+# meilisearch.yaml -- RETIRED 2026-12-04 (OPS-33, isolation
+# phase 1): the engine folded INTO linkwarden's CT 219 as the
+# `meili` compose sidecar (same digest, the index copied in);
+# ADR-0023's self-contained rule owns this shape now. The file
+# stays as the destroy declaration (the vzdump of this CT lives
+# on pve-backups, 2026-12-04-12_28_37). IP .67 returns to the
+# pool.
 name: meilisearch
 vmid: 220
-state: present
+state: absent
 node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm

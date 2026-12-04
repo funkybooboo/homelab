@@ -69,6 +69,11 @@ The skeleton's reach widened to addressing (OPS-41): a manifest `ip:` change now
 The Zyxel GS1900-24E (a B1 unit, caught by the revision gate after research assumed A1) was flashed to OpenWrt on an isolated bench, validated across an AC power-cycle, racked in, and surveyed: the unmanaged switch retired, every cable mapped, the LAN flat with no DHCP or DNS on the switch.
 The VLAN work ([ADR-0019](../docs/adr/0019-vlan-split.md)) is the roadmap's next item.
 
+## The isolation arc (from 2026-12-04)
+
+The isolation retirement schedule ([ADR-0023](../docs/adr/0023-application-isolation.md)) began paying out: meilisearch folded into linkwarden's CT (OPS-33) -- the engine now rides as a compose sidecar with its live index moved in, and the fleet is one guest smaller.
+Phases 2-3 (the shared postgres and mysql tenants) sit behind it on the roadmap.
+
 ## What came back from the old fleet
 
 The extraction ledger (dates = the dump used, not the restore day):

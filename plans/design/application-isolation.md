@@ -65,13 +65,13 @@ k3s is a hosting platform, not an isolation mechanism.
 | omnivore CT 221 (bundled pgvector postgres + rustfs) | COMPLIANT | first citizen of the policy |
 | n8n CT 218 (sqlite), n8n-sandbox CT 108 | COMPLIANT | -- |
 | searxng CT 212 | COMPLIANT | user-facing application; n8n consumes its public API (rule 2) |
-| meilisearch CT 220 | VIOLATION (phase 1) | folds into linkwarden's CT (OPS-33) -- it is linkwarden's private engine, no other consumer, no user front |
+| meilisearch CT 220 | VIOLATION (phase 1) -- RETIRED 2026-12-04 | folded into linkwarden's CT (OPS-33 shipped: the `meili` compose sidecar, index copied in); the guest is state: absent, its vzdump retained |
 | freshrss (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
 | linkwarden (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
 | forgejo (db in shared postgres CT 101) | VIOLATION (phase 3 -- crown jewel) | own bundled postgres; one maintenance window, backup-first |
 | syncstorage (mysql CT 107, the operator's live browser data) | VIOLATION (phase 3 -- crown jewel) | own bundled mysql; one maintenance window, backup-first |
 | ntfy, prometheus/loki, grafana, cronmaster | EXEMPT | fleet control-plane (rule 3) |
 
-Phase 1 is [OPS-33](../stories/OPS-33-meili-into-linkwarden.md).
+Phase 1 shipped 2026-12-04 ([OPS-33](../stories/OPS-33-meili-into-linkwarden.md)).
 Phases 2-3 are one app per window, each gated on a verified
 vzdump taken AFTER the migration.
