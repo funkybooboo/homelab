@@ -2,7 +2,7 @@
 
 As the operator, I want the household's devices on their own network (VLAN 20, 192.168.2.0/24), so household gear stops sharing a network with the fleet.
 
-**Status**: planned (after the VLAN session ([OPS-36](./OPS-36-switch-vlans.md)) and the router on 26.1 ([OPS-37](./OPS-37-router-26.1.md)) -- VLAN 20's interface, rules, and DHCP get written once, on 26.1's API surface)
+**Status**: planned (after the VLAN session ([OPS-36](./OPS-36-switch-vlans.md)) and the router on 26.1 ([OPS-37](./OPS-37-router-261.md)) -- VLAN 20's interface, rules, and DHCP get written once, on 26.1's API surface)
 
 ## Plan
 

@@ -4,7 +4,7 @@ The work, in order -- top first.
 The order changes whenever it should; this list is the plan.
 
 1. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain)
-2. [OPS-37](stories/OPS-37-router-26.1.md) -- the router on 26.1 + the DHCP pool fix (any quiet evening)
+2. [OPS-37](stories/OPS-37-router-261.md) -- the router on 26.1 + the DHCP pool fix (any quiet evening)
 3. [OPS-38](stories/OPS-38-vlan20-cutover.md) -- the VLAN 20 cutover (the household onto their own network)
 4. [OPS-8](stories/OPS-8-ntfy-alerting.md) + [OPS-11](stories/OPS-11-monitoring-pair.md) -- close out the alert wiring (ntfy + the monitoring pair)
 5. [USER-23](stories/USER-23-paperless.md) -- the paperless scanner leg (waiting on the scanner)
