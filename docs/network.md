@@ -2,9 +2,11 @@
 
 Answers: how is the Zyxel GS1900-24E brought from factory
 firmware to OpenWrt, proven on a bench, and kept healthy
-afterwards? Status: research and image verification complete
-2026-12-04; install path chosen: stock web UI on an isolated
-local bench (operator preference); physical session pending.
+afterwards? Status: research complete 2026-12-04; unit
+confirmed B1 from its own labels; install path chosen:
+stock web UI on an isolated local bench (operator
+preference); image set = official B1 snapshot build;
+physical session in progress.
 
 ## 1. The unit we own
 
@@ -12,23 +14,31 @@ local bench (operator preference); physical session pending.
 - SoC: Realtek RTL8382M (MIPS 4KEc, 500 MHz), 128 MB RAM,
   16 MB SPI NOR flash. No SFP cages on the -24E: a unit with
   SFP slots is not a -24E, stop.
-- Hardware revision A1 -- four ways to tell, any one of which
-  is conclusive:
-  1. the rear power rocker: a small pivoting power switch
-     marked I (on) / O (off) next to the power socket. A1 has
-     it; the newer B1 dropped it (plugged in = always on).
-  2. the back label: A1 units show no Rev. marking at all;
-     B1 units are labeled "Rev. B1" (per the V2.90 user
-     guide, table 1).
-  3. the factory-reset pinhole on the front is labeled RESET
-     on A1; B1 calls it RESTORE.
-  4. once logged into the stock web UI, Configuration >
-     System > Information shows the model and revision
-     directly. We confirm this way before uploading
-     anything.
-- Why the revision matters: the OpenWrt image is
-  revision-specific, and the known A1 quirk (section 8)
-  applies to us. Ours is A1; everything below is A1-specific.
+- Hardware revision B1 (confirmed 2026-12-04 from the unit
+  itself: back label prints "Rev. B1"; front pinhole labeled
+  RESTORE; no rear power switch). Identification tells for
+  this model:
+  1. rear panel: A1 has a tiny power rocker next to the AC
+     inlet; B1 has an inlet only (power-cycle by pulling the
+     cord).
+  2. back label: A1 shows no Rev. marking; B1 prints
+     "Rev. B1".
+  3. front factory-reset pinhole: RESET on A1, RESTORE on
+     B1.
+  4. stock web UI: Configuration > System > Information
+     shows the revision directly (authoritative).
+- Why the revision matters, illustrated by this very bench:
+  the OpenWrt image is revision-specific. The A1 image
+  carries a reset-line fix (gpio-hog) whose wiring is
+  unverified on B1 -- the B1 device author deliberately
+  excluded it -- so A1 images must never be flashed here.
+  This unit was initially misidentified as A1 (a power
+  rocker that turned out not to exist); the runbook's
+  revision gate caught it before anything was uploaded.
+- B1 hardware (per openwrt PR #24377): PCB 37ZY-GM2430+212,
+  128 MiB DDR3, external PHYs RTL8218D; same SoC, same
+  16 MB flash, same dual-slot u-boot design, same Zyxel
+  firmware family (AAHK).
 - Why OpenWrt at all: the stock Zyxel firmware is effectively
   abandoned and carries pre-auth remote-code-execution CVEs;
   ADR-0019 (the VLAN split) needs a managed switch regardless.
@@ -83,10 +93,10 @@ RUNTIME2  0xb4930000 0x6d0000      (kernel + rootfs + writable
 
 | Claim | How verified |
 |---|---|
-| Staged images are official 25.12.6 | sha256 of both local files equals the sums published on downloads.openwrt.org |
-| Merged layout in our image | DTB carved out of the staged sysupgrade bin and decompiled: firmware at 0x260000 size 0xda0000, runtime2 gone |
-| Correct image for our unit | DTB model string "Zyxel GS1900-24E A1"; only the -a1 image exists for the 24E in stable releases |
-| A1 reboot bug fixed in our image | DTB contains the mdio_reset gpio-hog (output-low) and no reset-gpios remain; the full fix for openwrt issue #18620 |
+| Staged images are the official B1 snapshot build | sha256 of both local files equals the snapshot sums on downloads.openwrt.org (stable 25.12.x ships no -b1; PR #24377 is master-only so far) |
+| Merged layout in our image | DTB carved out of the staged b1 sysupgrade bin and decompiled: firmware at 0x260000 size 0xda0000, runtime2 gone |
+| Correct image for our unit | DTB model string "Zyxel GS1900-24E B1"; unit confirmed B1 from its own labels (Rev. B1 + RESTORE pinhole) |
+| A1/B1 image separation | PR #24377: the B1 device tree deliberately omits A1's mdio_reset gpio-hog (unverified wiring on B1) -- verified in our staged b1 DTB (hog count 0). A1 images must never be flashed on this unit |
 | Stock web install works for this image | The initramfs is kept under the old single-slot size for exactly this purpose (commit message); done successfully on GS1900 family units by multiple users (forum threads), including one documented GS1900-16 with the exact slot semantics below |
 | Stock defaults | V2.90 user guide: admin/1234, web at DHCP-assigned IP or 192.168.1.1; Zyxel support states the -24E ships as a DHCP client that falls back to 192.168.1.1 |
 | The bootpartition trap | Forum-documented: after the stock-web install of the initramfs, fw_setsys bootpartition 0 must be run before sysupgrade, or the post-sysupgrade reboot lands on the wrong slot (fw_setenv is the wrong tool; fw_setsys is the right one) |
@@ -131,6 +141,18 @@ Tradeoffs we accept consciously:
   maintenance), so its wiring is documented in section 10
   and done whenever first needed.
 
+Image set for this unit (B1, staged and verified):
+- initramfs (the stock-installable factory image), sha256
+  8a33d79fb85630debb16c600748ebd45bcc137fea4d4702698bc08e65dc289d7
+- sysupgrade (the flash image), sha256
+  021522c335c2236ef806c020940931035c81d0816d66117294192e6b3d37a1d3
+- Why a snapshot: B1 support (PR #24377) is merged to
+  master but not yet in any stable release. Tradeoffs
+  accepted: rolling build pinned by hash; no LuCI in the
+  image (configuration is ssh-driven anyway); straight
+  sysupgrade hop to the next stable release, which will
+  carry B1 support, when it ships.
+
 ## 5. Bench setup for the web install
 
 Hardware needed: one ethernet cable, laptop, switch. (The
@@ -165,7 +187,8 @@ needed only for the recovery path.)
 
 ## 6. The web-UI install, step by step
 
-Step 1: power the switch on (rear rocker to I). Wait out the
+Step 1: power the switch on (plug the AC cord in; this unit
+has no power switch). Wait out the
 DHCP-fallback window, then browse:
 
       http://192.168.1.1
@@ -198,7 +221,10 @@ screen (HTTP method):
   proven procedure; the UI prompt then offers to boot the
   newly flashed image, accept it).
 - File: fw-initramfs.bin from
-  /home/nate/Downloads/openwrt-gs1900-24e/
+  /home/nate/Downloads/openwrt-gs1900-24e-b1-snapshot/
+  (the B1 snapshot set -- the -a1 images in the sibling
+  directory are for a different hardware revision and must
+  not be used on this unit)
 - WARNING: upload the INITRAMFS file
   (fw-initramfs.bin), not fw-sysupgrade.bin. The sysupgrade
   image is not a stock-installable file; stock would write
@@ -229,7 +255,7 @@ Step 7: copy the real image and verify it end to end:
       scp ~/Downloads/openwrt-gs1900-24e/fw-sysupgrade.bin \
           root@192.168.1.1:/tmp/
       ssh root@192.168.1.1 sha256sum /tmp/fw-sysupgrade.bin
-      -> 596fd10ca2eed90927880bfff6805a3dbb34701feb3a834d8c0a8f2ac58a0ec7
+      -> 021522c335c2236ef806c020940931035c81d0816d66117294192e6b3d37a1d3
 
 A mismatch means a bad copy; re-transfer, never flash it.
 
@@ -286,13 +312,16 @@ a 16 MB flash cannot hold a checkout, so configs live here):
 
 ## 8. Validation gates before rack-in
 
-1. Reboot test -- the lesson of openwrt issue #18620: on A1
-   boards an unfixed kernel develops a driver failure after
-   warm reboots (tagged ports stop passing traffic). Our image
-   carries the fix (verified in its device tree), so we prove
-   it: power-cycle via the rocker, expect a clean boot, ssh
-   key login still works, fw_printsys bootpartition still 0,
-   config intact.
+1. Reboot test -- general gate plus model history: the A1
+   boards of this model had a driver failure after warm
+   reboots (issue #18620, fixed for A1 by a gpio-hog that our
+   B1 image deliberately does not carry, since that line's
+   wiring on B1 is unverified). The B1 device author tested
+   this exact image family across running state, software
+   reboot, and full AC power-cycle with clean counters; we
+   re-prove it on our unit: power-cycle (pull and reinsert
+   the AC cord), expect a clean boot, ssh key login still
+   works, fw_printsys bootpartition still 0, config intact.
 2. Tagged-port test -- the exact historical failure mode:
    stand up a test bridge-vlan with the bench port tagged,
    talk to management through a VLAN subinterface on the
@@ -305,8 +334,8 @@ a 16 MB flash cannot hold a checkout, so configs live here):
 | Symptom | Fix |
 |---|---|
 | No web UI at 192.168.1.1 | Wait out the DHCP fallback (up to ~2 min after power-on); bench-switch profile active? ping 192.168.1.1; power-cycle once |
-| Login admin/1234 fails (or no Getting-Started wizard with them) | The unit is pre-configured (used hardware): front RESET pinhole, hold more than 6 seconds while SYS LED is steady green, wait up to 2 minutes; resets to 192.168.1.1 / admin / 1234 |
-| Information screen shows revision B1 | STOP: wrong image; do not upload the -a1 file; reassess (B1 needs the master-branch image or a DTS override) |
+| Login admin/1234 fails (or no Getting-Started wizard with them) | The unit is pre-configured (used hardware): front RESTORE pinhole, hold more than 6 seconds while SYS LED is steady green, wait up to 2 minutes; resets to 192.168.1.1 / admin / 1234 |
+| Information screen shows a revision other than B1 | STOP: the staged snapshot images are B1-specific; reassess before uploading anything |
 | Upload rejected or fails | Wrong file: must be fw-initramfs.bin (the initramfs), not fw-sysupgrade.bin; retry the upload |
 | No LuCI/ssh at .1 after the upload reboot | Wait 2 minutes; ping 192.168.1.1; power-cycle once; if still dead, the written slot may be bad -- serial recovery (section 10), other slot still holds stock |
 | sha256 mismatch on the switch | Bad copy: re-run scp; never sysupgrade a mismatched image |
@@ -339,7 +368,10 @@ Laptop prerequisites (one-time):
   can work without re-login via sg uucp -c).
 
 Wiring (switch opened: three rear screws, cover slides back;
-power rocker OFF, AC out):
+AC cord out). NOTE: the JP2 pinout below is documented for
+the A1 board; the B1 PCB (37ZY-GM2430) differs and its JP2
+pinout is unverified -- trace or measure before wiring a
+serial console to this unit:
 
 ```
 JP2 pin 1  VCC   DO NOT CONNECT anything here
@@ -414,6 +446,8 @@ the recovery path):
   regression and its fix
 - openwrt PR #16442 -- merge discussion, boot logs, and
   Stilzchen's JP2 pinout + install notes for this model
+- openwrt PR #24377 -- the B1 hardware specifics, the
+  deliberate gpio-hog omission, and the b1 image definition
 - forum.openwrt.org threads 143535, 238810, 241961 --
   dual-image semantics, the fw_setsys bootpartition trap, the
   merged-layout observation, and the stock-web install
