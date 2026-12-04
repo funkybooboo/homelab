@@ -125,8 +125,11 @@ container-guest mechanism (official images, digest-pinned).
 Remaining order:
 
 1. The personal-content family:
-   [USER-21 immich](./stories/USER-21-immich.md),
-   [USER-22 offline docs](./stories/USER-22-offline-docs-library.md),
+   [USER-21 immich](./stories/USER-21-immich.md) -- the mirror
+   chain is live and indexing; closes on the operator's spot-check.
+   [USER-22 offline docs is CLOSED](./history.md) (DevDocs +
+   the arch-wiki corpus home; Gentoo/security/references/RFCs are
+   recorded future windows in the design record).
    [USER-23 paperless](./stories/USER-23-paperless.md)
    (hardware-gated: the operator's scanner).
 
