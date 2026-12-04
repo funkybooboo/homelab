@@ -31,7 +31,9 @@ replaceable part.
    destructive ops; guest config may converge automatically.
 3. **The tailnet is the access layer**; no service faces the public
    internet.
-4. **One flat LAN** (192.168.1.0/24); the IP plan lives in one file.
+4. **The IP plan lives in one file.** The LAN runs flat
+   today; the VLAN ladder is
+   [ADR-0019](../docs/adr/0019-vlan-split.md).
 5. **Every SPOF is documented, not denied** (truenas NFS, the OPNsense
    VM).
 6. **Services earn resurrection**: curated, not wholesale; the unused
