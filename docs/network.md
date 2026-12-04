@@ -137,10 +137,20 @@ Hardware needed: one ethernet cable, laptop, switch. (The
 serial kit -- FT232 adapter and three jumper wires -- is
 needed only for the recovery path.)
 
-- Cable: laptop dock port (enp0s13f0u2u4) to any switch
-  port. This is an isolated link: the switch cannot reach
-  the homelab LAN or the internet through it. Wifi may stay
-  on for the laptop's own internet during the session.
+- Cable: laptop dock port (enp0s13f0u2u4) DIRECTLY to any
+  switch port. This must be an isolated link: the switch
+  cannot reach the homelab LAN or the internet through it.
+  Not even through a desk/unmanaged switch -- if that hub
+  uplinks to the LAN, the isolation premise is gone. The
+  hazard is concrete, not theoretical: the moment the
+  initramfs boots, OpenWrt defaults run a DHCP server
+  claiming 192.168.1.1 -- on the live LAN that is a rogue
+  DHCP server plus an address conflict with OPNsense, and
+  LAN clients can pick up bogus leases. The same applies to
+  the stock phase in reverse: stock's web UI (pre-auth RCEs)
+  is reachable by every LAN device while it is cabled in.
+  Wifi may stay on for the laptop's own internet during the
+  session.
 - Stock IP behavior: the switch boots as a DHCP client; with
   no DHCP server on the isolated link it falls back to
   static 192.168.1.1. Give it one to two minutes after
