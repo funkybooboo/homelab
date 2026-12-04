@@ -46,6 +46,7 @@ media_mounts:
   - { name: books, export: /mnt/volume1/home/nate/Books }
   - { name: podcasts, export: /mnt/volume1/home/nate/Podcasts }
   - { name: docs, export: /mnt/volume1/docs }   # USER-22: the offline-docs corpus (re-fetchable; NO B2 by design)
+  - { name: documents, export: /mnt/volume1/documents }   # USER-23 paperless originals + intake (mapall root; B2 leaf task 11) -- mounted ONLY into the paperless CT (manifest mounts), documents are private
 
 # --- ansible connection model (v2 skeleton, OPS-7) ---
 # Humans operate; assistants help under the same identity. NO root

@@ -53,7 +53,7 @@ capture live disks mid-write: crash-consistent, not app-consistent.
 
 ## Offsite: B2 cloud-sync
 
-Six tasks (one per leaf dataset), weekly Sunday, PUSH/SYNC,
+Eight tasks (one per leaf dataset), weekly Sunday, PUSH/SYNC,
 contents and file names encrypted, snapshot=True; the pve/shared
 task excludes `/images/**` (live raw disks are crash-inconsistent
 and dominate the byte count; the vzdump artifacts in pve/backups
@@ -62,7 +62,11 @@ The encryption password and salt live only in the TrueNAS
 middleware database; without them the B2 copy is unrecoverable.
 The youtube leaf (task 9, 2026-12-02) rides the USER-19
 acquisition queue -- favorite videos are tier-0 the moment
-they land.
+they land. The photos leaf (task 10, 2026-12-03) backs the
+immich mirror (USER-21); the documents leaf (task 11,
+2026-12-04) backs the paperless originals + intake share
+(USER-23) -- scanned documents are tier-0 the moment they
+are consumed.
 
 TrueNAS alerts at WARNING and above reach the phone via the ntfy
 alert service (verified live).

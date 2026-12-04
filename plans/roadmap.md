@@ -32,8 +32,11 @@ demand). The live highlights:
   Proton Photos -> cronmaster pull -> NAS mirror -> auto-scan ->
   5,006 assets indexed, faces/places/things operator-verified)
   and the offline docs library CLOSED done-done (DevDocs 748
-  docsets + the arch-wiki corpus home). v3's remainder:
-  paperless (scanner-gated) + the router 26.1 closer.
+  docsets + the arch-wiki corpus home). Paperless is BUILT +
+  proven (2026-12-04): the archive, OCR pipeline, and content
+  search are live -- only the scanner's intake wiring waits on
+  the hardware (ordered). v3's remainder: that scanner leg +
+  the router 26.1 closer.
 
 Two tracks run in parallel from here:
 
@@ -139,7 +142,8 @@ Remaining order:
    (./history.md) (DevDocs + the arch-wiki corpus home;
    Gentoo/security/references/RFCs are recorded future windows in
    the design record). Remaining:
-   [USER-23 paperless](./stories/USER-23-paperless.md)
+   [USER-23 paperless](./stories/USER-23-paperless.md) -- built
+   + proven; the scanner-intake leg waits on the hardware
    (hardware-gated: the operator's scanner).
 
 Ends with: the closing item is the ROUTER UPGRADE TO 26.1

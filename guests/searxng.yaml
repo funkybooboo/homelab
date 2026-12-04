@@ -17,7 +17,7 @@ ip: 192.168.1.62
 role: container_guest
 container:
   image: searxng/searxng
-  digest: "sha256:d1595bd9cf464bd84e30a07f4199e2cf2cddfbb633aed966b9c8458f6df62018"
+  digest: "sha256:de696bf0c9aa726ed088e3a506960b382add39d0e8b721e4c74d24051163db1d"
   port: 8080
   target: 8080
   # LAN-listen (the mysql/postgres posture): the n8n Assistant

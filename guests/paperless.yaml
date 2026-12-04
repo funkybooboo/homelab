@@ -1,0 +1,109 @@
+# paperless.yaml -- USER-23: the document archive. Paper arrives,
+# the scanner drops it into the consume dir, paperless-ngx OCRs
+# (tesseract, in-image), tags, and files it; everything becomes
+# one content search away. Scanner-integration (watched SMB share
+# vs email-in) wires up when the hardware lands -- the consume
+# dir is the contract either way.
+#
+# Upstream v3.5.1 (2026-11-18). The paperless image is
+# digest-pinned via the ghcr anonymous token (roll-pins.sh
+# precedent: ghcr pins are hand-rolled); broker + db carry
+# upstream's own compose picks (valkey:9-alpine, postgres:18),
+# digest-pinned by us.
+#
+# One container runs all three services (webserver + consumer +
+# scheduler under the image's supervisord) -- upstream's own
+# compose files run the image bare, no command override needed.
+# Application isolation holds: whatever containers upstream
+# ships live in this one CT.
+#
+# Storage split (the immich pattern): ORIGINALS on NFS
+# (volume1/documents, mapall-root export 15, B2 leaf task 11
+# Sunday 23:40 -- documents are NOT re-fetchable, tier-0-adjacent).
+# consume/ (scanner intake) + media/ (originals + OCR'd archive
+# copies) both live on the share under B2. DB + search index +
+# thumbnails on the CT's local-lvm (rebuildable from originals;
+# vzdump covers it Saturdays). Postgres 18 per upstream's pick.
+name: paperless
+vmid: 234
+state: present
+node: pve-prodesk          # light tier; vmid 231 stays reserved for
+                           # the OPS-34 registry, 232/233 taken
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 2                   # OCR is spiky, not steady
+memory: 3072
+swap: 512
+disk: 30
+ip: 192.168.1.24           # the static zone BELOW the router's DHCP
+                           # pool (.41-.245) -- the .79 lesson
+role: container_guest
+container:
+  image: ghcr.io/paperless-ngx/paperless-ngx
+  digest: "sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9"
+  tag: "3.5.1"
+  port: 8000               # CT-local listen (fronted by tailnet serve)
+  target: 8000
+  volumes:
+    # scanner intake: anything landing here is consumed + filed
+    - "/mnt/media/documents/consume:/usr/src/paperless/consume"
+    # originals + OCR'd archive copies -- the share, under B2
+    - "/mnt/media/documents/media:/usr/src/paperless/media"
+    # search index + thumbnails + models: local-lvm, rebuildable
+    - "/opt/app/data:/usr/src/paperless/data"
+    - "/opt/app/export:/usr/src/paperless/export"
+    - "/etc/localtime:/etc/localtime:ro"
+  depends_on:         # start-order; `compose up --wait` + image
+    - broker          # healthchecks govern readiness
+    - db
+  env:
+    TZ: "America/Edmonton"
+    PAPERLESS_TIME_ZONE: "America/Edmonton"
+    PAPERLESS_REDIS: "redis://broker:6379"
+    PAPERLESS_DBENGINE: "postgresql"
+    PAPERLESS_DBHOST: "db"
+    PAPERLESS_DBNAME: "paperless"
+    PAPERLESS_DBUSER: "paperless"
+    PAPERLESS_DBPASS: "env:PAPERLESS_DB_PASSWORD"
+    PAPERLESS_SECRET_KEY: "env:PAPERLESS_SECRET_KEY"
+    # superuser created on first boot; reset later via the web UI
+    PAPERLESS_ADMIN_USER: "nate"
+    PAPERLESS_ADMIN_PASSWORD: "env:PAPERLESS_ADMIN_PASSWORD"
+    # the tailscale front: URL feeds ALLOWED_HOSTS, CSRF origins
+    # (Django 4 checks Origin on form posts)
+    PAPERLESS_URL: "https://paperless.tail54538d.ts.net"
+    PAPERLESS_CSRF_TRUSTED_ORIGINS: "https://paperless.tail54538d.ts.net"
+    PAPERLESS_OCR_LANGUAGE: "eng"
+    # POLLING, not inotify: the consume dir is an NFS share and
+    # inotify cannot see writes made by OTHER hosts (the NAS-side
+    # scan drop, an SMB upload, ...). Proven live 2026-12-04: a
+    # CT-local write consumed in 30s, a NAS-origin write sat
+    # invisible. 3.5.1 reads CONSUMER_POLLING_INTERVAL (float
+    # seconds, 0 = inotify) -- the old CONSUMER_POLLING name is
+    # dead; verified against the in-image source.
+    PAPERLESS_CONSUMER_POLLING_INTERVAL: "10"
+  sidecars:
+    - name: broker
+      # upstream's own pick (their postgres compose)
+      image: docker.io/valkey/valkey
+      digest: "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+    - name: db
+      # upstream's own pick (postgres 18, their postgres compose)
+      image: docker.io/library/postgres
+      digest: "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+      env:
+        POSTGRES_DB: "paperless"
+        POSTGRES_USER: "paperless"
+        POSTGRES_PASSWORD: "env:PAPERLESS_DB_PASSWORD"
+      # postgres 18+ cluster layout (docker-library PR #1259):
+      # single mount at /var/lib/postgresql; the data itself lands
+      # under 18/postgresql-data -- the old /var/lib/postgresql/data
+      # mount path is REFUSED by the 18 image at boot
+      volumes:
+        - "/opt/app/postgres:/var/lib/postgresql"
+tailnet: true
+tailnet_serve: 8000    # https://paperless.tail54538d.ts.net
+                       # (private data: tailnet-only, no LAN front)
+mounts:
+  - { mp: /mnt/media/documents, src: /mnt/media/documents }
+features: [nesting]    # docker-in-LXC (the container_guest mechanism)

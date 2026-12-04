@@ -42,6 +42,9 @@ https://devdocs.tail54538d.ts.net      -> 200 (DevDocs UI; /library/ -> 200
       index of the corpus, /docs.json -> 302 to the digested
       manifest; arch-wiki/current/html/en/Installation_guide.html
       -> 200 real page)
+https://paperless.tail54538d.ts.net     -> 200 (login page; after
+      sign-in the document count > 0 and a content query returns
+      hits -- the acceptance docs are in the archive)
 ```
 
 The list is the manifests' `tailnet_serve` fields; a new front
