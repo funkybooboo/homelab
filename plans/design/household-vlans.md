@@ -1,11 +1,16 @@
 # Household VLANs (ADR-0019)
 
-The full design behind the VLAN-split decision. Nothing here is
-queued: the trigger is a managed switch arriving on the bench
-(the Zyxel GS1900-24E is ordered; flash it to OpenWrt before it
-ever joins the LAN -- stock firmware carries an
-unauthenticated-root-RCE CVE on its record; bench flash via
-serial console, FTDI adapter + jumpers as insurance).
+> STATUS 2026-12-04: the trigger fired. The switch arrived,
+> was flashed to OpenWrt (this unit is the B1 revision, via
+> the stock web-UI path, not the serial path this record
+> assumed), validated, and racked in. The work is live as
+> [OPS-36](../stories/OPS-36-switch-vlans.md); the port
+> survey found cables in different positions than the map
+> below (as-found + move list:
+> [configs/gs1900/rack-in-survey.md](../../configs/gs1900/rack-in-survey.md)).
+> The ladder and the day-one shape below stand unchanged.
+
+The full design behind the VLAN-split decision.
 
 ## The ladder (operator directive: "level 2 now, eventually
 level 3")
