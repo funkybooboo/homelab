@@ -22,6 +22,7 @@
       - curl
       - nodejs        # trixie ships 20.x: enough for the bw CLI
       - npm
+      - zstd         # USER-22: unpack the arch-wiki-docs pkg (.tar.zst)
     state: present
     update_cache: true
     cache_valid_time: 3600
@@ -135,6 +136,48 @@
       else
         echo "0 new photos"
       fi
+
+- name: arch-wiki refresh job (USER-22 layer 2 -- the official
+        arch-wiki-docs package -> the docs corpus, monthly. The
+        canonical artifact is the archlinux.org download redirect
+        (follows to whatever mirror is current; the -any package
+        actually ships under os/x86_64 -- the naive mirror URL
+        404s). Generations are month-stamped, 'current' is a
+        symlink flip, the third-newest generation is pruned.
+        Attribution -- the package's own .PKGINFO rides alongside
+        the generation as the provenance record; pages carry
+        their GFDL/CC BY-SA notices inline.)
+  ansible.builtin.copy:
+    dest: /opt/cronmaster/scripts/arch-wiki-refresh.sh
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/bash
+      # arch-wiki-refresh.sh -- official arch-wiki-docs package
+      # -> /mnt/media/docs/arch-wiki. Monthly; bad-news-only via
+      # the cronmaster failure watch.
+      set -eu
+      BASE=/mnt/media/docs/arch-wiki
+      mkdir -p "$BASE"
+      STAMP=$(date +%Y%m)
+      GEN="$BASE/gen-$STAMP"
+      [ -d "$GEN" ] && { echo "generation $STAMP present"; exit 0; }
+      TMP=$(mktemp -d)
+      curl -fsSL "https://archlinux.org/packages/extra/any/arch-wiki-docs/download/" \
+        -o "$TMP/pkg.tar.zst"
+      mkdir -p "$GEN"
+      tar -C "$GEN" --zstd -xf "$TMP/pkg.tar.zst"
+      rm -rf "$TMP"
+      # flatten to the serving shape: html/ + provenance, nothing
+      # else (the pkg prefixes everything usr/share/doc/arch-wiki)
+      mv "$GEN/usr/share/doc/arch-wiki/html" "$GEN/html"
+      mv "$GEN/.PKGINFO" "$GEN/PKGINFO" 2>/dev/null || true
+      rm -rf "$GEN/usr"
+      ln -sfn "gen-$STAMP" "$BASE/current"
+      ls -dt "$BASE"/gen-* | tail -n +3 | xargs -r rm -rf
+      echo "arch-wiki generation $STAMP live"
+      du -sh "$GEN"
 
 - name: app directories present
   ansible.builtin.file:

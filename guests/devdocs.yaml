@@ -48,6 +48,34 @@ container:
     # precompiled assets; HttpsRedirect rides tailscale serve's
     # X-Forwarded-Proto, so the proxy stays a non-issue.
     RACK_ENV: "production"
+  # layer 2 (USER-22): the static-corpus file server. Digest
+  # pinned via the Docker Hub API (roll-pins class). Serves the
+  # docs share read-only with directory listings; autoindex is
+  # the search story until a corpus exists that is worth a real
+  # index (the design's Pagefind/ripgrep ladder).
+  sidecars:
+    - name: library
+      image: docker.io/library/nginx
+      digest: "sha256:62223d644fa234c3a1cc785ee14242ec47a77364226f1c811d2f669f96dc2ac8"
+      tag: "1.27-alpine"
+      port: 8080
+      target: 80
+      volumes:
+        - "/mnt/media/docs:/usr/share/nginx/html:ro"
+        - "/opt/app/config/nginx-docs.conf:/etc/nginx/conf.d/default.conf:ro"
+  config_files:
+    - dest: nginx-docs.conf
+      content: |
+        server {
+          listen 80;
+          server_name _;
+          root /usr/share/nginx/html;
+          autoindex on;
+          charset utf-8;
+          location / {
+            try_files $uri $uri/ =404;
+          }
+        }
   # THE OFFLINE FIX: production env is required (host authorization)
   # but the image's COMPILED client config points docset fetching at
   # their CDN (documents.devdocs.io -- the hosted-site shape), which
@@ -60,6 +88,21 @@ container:
     - -c
     - "sed -i 's|//documents.devdocs.io|/docs|' /devdocs/public/assets/app/config-*.js && exec rackup -o 0.0.0.0 -E production"
 tailnet: true
-tailnet_serve: 9292    # https://devdocs.tail54538d.ts.net (the
+tailnet_serve: 9292    # https://devdocs.tail54538d.ts.net/ (the
                        # DevDocs web UI, all ~500 docsets, offline)
+tailnet_serve_paths:  # layer 2+ (USER-22): the static corpus
+  - { path: /library, port: 8080 }
+                       # https://devdocs.tail54538d.ts.net/library/
+                       # -> the nginx sidecar. tailscale serve is
+                       # ONE hostname per node (no second front),
+                       # so the library rides a path mount (the
+                       # omnivore pattern, longest-prefix wins in
+                       # tailscaled). serve STRIPS the /library
+                       # prefix; nginx roots at the share itself.
+mounts:
+  - { mp: /mnt/media/docs, src: /mnt/media/docs }
+                       # the corpus share (volume1/docs, export
+                       # id 14): arch-wiki lands under arch-wiki/,
+                       # each corpus its own subtree; re-fetchable,
+                       # NO B2 leaf -- the design's own class
 features: [nesting]    # docker-in-LXC (the container_guest mechanism)

@@ -59,6 +59,9 @@ app_env:
 tailnet: true
 tailnet_serve: 3000      # https://cronmaster.tail54538d.ts.net
 mounts:
+  - { mp: /mnt/media/docs, src: /mnt/media/docs }     # USER-22:
+      # the arch-wiki refresh job lands its generations here
+      # (/mnt/media/docs/arch-wiki/gen-YYYYMM + current symlink)
   - { mp: /mnt/media/photos, src: /mnt/media/photos }   # USER-21:
       # the proton-photos pull job downloads the mirror here
       # (/mnt/media/photos/proton); immich imports it read-only
