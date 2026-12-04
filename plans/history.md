@@ -29,12 +29,13 @@ The tier-0 data was extracted first (vaultwarden's vault, n8n, PGDATA -- whole-C
 The tailnet became the access layer: one subnet router, LE-certified serve fronts, everything reachable by name and nothing facing the public internet (OPS-21, [ADR-0010](../docs/adr/0010-access-layer.md)).
 SSH hardened fleet-wide (OPS-22).
 
-## Infrastructure as code (2026-11-22 to 25)
+## Infrastructure as code (2026-11-22 to 25, 12-04)
 
 The skeleton shipped (OPS-7): one YAML per guest, `make converge` applies it, `make verify` checks drift.
 The old fleet's still-armed auto-update machinery was found on the nodes and decommissioned; the tiered update model became the only system (OPS-23).
 Then the critical five, built fresh from manifests: vaultwarden with its restored vault (USER-1), postgres + adminer (OPS-10), the monitoring pair + loki (OPS-11), ntfy (OPS-8), and the forgejo hub restored with all 349 repos and both sync legs (OPS-9).
 Secrets became portable: the Proton Pass vault holds them; scripts/secrets-restore.sh materializes them (OPS-26).
+The skeleton's reach widened to addressing (OPS-41): a manifest `ip:` change now converges the live CT's net0 on its own -- a field-wise compare that preserves the interface MAC, proven by moving speedtest's address out and back through two converges with the guest ssh-reachable the whole way.
 
 ## The services era (2026-11-26 to 12-02)
 

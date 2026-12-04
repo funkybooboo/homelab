@@ -2,7 +2,7 @@
 
 As the operator, I want changing a manifest's `ip:` to update the live CT's network configuration, so that the converge is the whole truth of the fleet's addressing and no IP change needs a hand-run `pct set`.
 
-**Status**: doing -- the reconcile task rides the skeleton (2026-12-04); the live-fire drill on a throwaway guest is the one remaining step, a normal-window item that bounces one guest's IP
+**Status**: done -- shipped 2026-12-04, task and two-leg drill the same day
 
 ## As built
 
@@ -13,8 +13,14 @@ The "sane network restart" is PVE's own network hotplug (a `pct set --net0` on a
 Check mode: the probe runs under `--check` (`check_mode: false`, the faf0d2e pattern), so `make verify` prints live-vs-want lines and reports address drift; the apply branch is jinja-gated on `ansible_check_mode`, so verify never touches anything.
 The canonical net0 shape lives in that one task: the VLAN cutover (OPS-38) changes it in the same session it changes the manifests.
 
+## The drill (2026-12-04)
+
+Speedtest (vmid 226) moved `.73` -> `.80` and back, each leg through a full converge, with the manifest edit kept as scratch (never committed; the repo records the drill here).
+On both legs the task changed exactly one loop item, the MAC stayed `BC:24:11:21:5B:63`, the running interface picked up the new address without a reboot, and play 3 reached the guest over ssh at the new address -- the converge-dies-unreachable gap stays closed.
+`make verify` was green before and after, the probe silent across all 38 guests.
+
 ## Acceptance criteria
 
-- [ ] A manifest `ip:` change converges the live net0 with no manual step (the drill: a throwaway guest, manifest `ip:` moved, converge, ssh, revert)
+- [x] A manifest `ip:` change converges the live net0 with no manual step (the drill: speedtest `.73` -> `.80` -> `.73`, both converges, ssh reachable)
 - [x] The fix rides the skeleton (every guest), not a per-role patch
 - [x] `make verify` reports the gap as drift (live-vs-want + DRIFTED) and goes silent when aligned

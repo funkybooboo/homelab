@@ -17,36 +17,35 @@ The order changes whenever it should; this list is the plan.
 12. [OPS-34](stories/OPS-34-upstream-sovereignty.md) -- upstream sovereignty (kept copies + the fork-fix loop)
 13. [OPS-35](stories/OPS-35-pi-watchdog.md) + [USER-25](stories/USER-25-printer-bridge.md) -- the Pi's second life (watchdog + climate probe + the printer bridge)
 14. [OPS-27](stories/OPS-27-mise-fleet-loop.md) -- mise as the fleet-loop front door
-15. [OPS-41](stories/OPS-41-net0-reconcile.md) -- the converge reconciles net0 (small; closes the IP-change trap)
-16. [OPS-40](stories/OPS-40-record-style.md) -- the historical records in the writing standard (style only; any quiet session)
-17. [OPS-29](stories/OPS-29-grafana-dashboards.md) -- the Grafana dashboard layer
-18. [USER-20](stories/USER-20-personal-data-superset.md) -- personal-data BI (superset)
-19. [OPS-14](stories/OPS-14-pbs-backups.md) -- PBS backups + the first restore drill
-20. [OPS-25](stories/OPS-25-ups-power-loss.md) -- UPS power-loss protection
-21. [USER-4](stories/USER-4-monero-node.md) -- the monero node
-22. [OPS-16](stories/OPS-16-homelab-auto-repair.md) -- auto-repair via n8n (the self-minding engine; OPS-59 is its sensing feed)
-23. [USER-24](stories/USER-24-stalwart-mail.md) -- the own-mail experiment
-24. [OPS-42](stories/OPS-42-key-rotation.md) -- the key rotation system (the queue in Proton Pass, the drill in the repo)
-25. [OPS-44](stories/OPS-44-headscale.md) -- the tailnet's control plane comes home (headscale; [ADR-0027](../docs/adr/0027-self-hosted-tailnet.md))
-26. [OPS-58](stories/OPS-58-feed-digest.md) -- the feed digest with the taste-learning loop
-27. [OPS-59](stories/OPS-59-drift-report.md) -- the weekly drift report (silent when clean)
-28. [OPS-60](stories/OPS-60-watcher-watchdog.md) -- the watcher-watchdog (ntfy's death cannot pass in silence)
-29. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
-30. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
-31. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
-32. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
-33. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
-34. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
-35. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
-36. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
-37. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
-38. [OPS-62](stories/OPS-62-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising)
-39. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
-40. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
-41. [OPS-63](stories/OPS-63-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](../docs/adr/0021-fxa-gated.md))
-42. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](../docs/adr/0022-k3s-hosting.md))
-43. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
-44. [OPS-3](stories/OPS-3-router-on-proxmox.md) -- the router re-platform (when a better box exists)
+15. [OPS-40](stories/OPS-40-record-style.md) -- the historical records in the writing standard (style only; any quiet session)
+16. [OPS-29](stories/OPS-29-grafana-dashboards.md) -- the Grafana dashboard layer
+17. [USER-20](stories/USER-20-personal-data-superset.md) -- personal-data BI (superset)
+18. [OPS-14](stories/OPS-14-pbs-backups.md) -- PBS backups + the first restore drill
+19. [OPS-25](stories/OPS-25-ups-power-loss.md) -- UPS power-loss protection
+20. [USER-4](stories/USER-4-monero-node.md) -- the monero node
+21. [OPS-16](stories/OPS-16-homelab-auto-repair.md) -- auto-repair via n8n (the self-minding engine; OPS-59 is its sensing feed)
+22. [USER-24](stories/USER-24-stalwart-mail.md) -- the own-mail experiment
+23. [OPS-42](stories/OPS-42-key-rotation.md) -- the key rotation system (the queue in Proton Pass, the drill in the repo)
+24. [OPS-44](stories/OPS-44-headscale.md) -- the tailnet's control plane comes home (headscale; [ADR-0027](../docs/adr/0027-self-hosted-tailnet.md))
+25. [OPS-58](stories/OPS-58-feed-digest.md) -- the feed digest with the taste-learning loop
+26. [OPS-59](stories/OPS-59-drift-report.md) -- the weekly drift report (silent when clean)
+27. [OPS-60](stories/OPS-60-watcher-watchdog.md) -- the watcher-watchdog (ntfy's death cannot pass in silence)
+28. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
+29. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
+30. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
+31. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
+32. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
+33. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
+34. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
+35. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
+36. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
+37. [OPS-62](stories/OPS-62-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising)
+38. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
+39. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
+40. [OPS-63](stories/OPS-63-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](../docs/adr/0021-fxa-gated.md))
+41. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](../docs/adr/0022-k3s-hosting.md))
+42. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
+43. [OPS-3](stories/OPS-3-router-on-proxmox.md) -- the router re-platform (when a better box exists)
 
 ## Not scheduled yet
 
