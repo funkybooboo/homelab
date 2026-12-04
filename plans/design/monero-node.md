@@ -26,7 +26,7 @@ the tradeoffs that actually matter for a 1GbE tailnet-only Proxmox homelab."
 > `tailscale serve`), [`docs/verify.md`](../../docs/verify.md) (the HA posture + the
 > "Pi rule"), and [`docs/backups.md`](../../docs/backups.md) (the
 > `pve-shared` NFS + random-IO-abhors-NFS lesson already learned on the
-> Loki CT, see `ideas/observability.md`).
+> Loki CT, see `ideas/observability.md`, in git history).
 
 ---
 

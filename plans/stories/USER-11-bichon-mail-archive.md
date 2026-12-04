@@ -49,7 +49,7 @@ live); scripts/windows/README.md carries the Outlook-side
 export + download-verification runbook. Static archive (cannot
 accumulate via IMAP; re-export when wanted), backed up with
 the CT vzdump like everything else. If a future tenant blocks
-desktop export too, the honest fallback is asking the tenant
+desktop export too, the remaining fallback is asking the tenant
 admin for a takeout -- nothing else is available to a
 locked-down user.
 

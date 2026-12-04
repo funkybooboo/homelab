@@ -65,5 +65,5 @@ occasional disk prune.
 
 ## Queued as
 
-Someday (demand recorded) -- a LEARN-adjacent service; build when
+Someday (demand recorded) -- a craft-tier service; build when
 the operator asks for it.

@@ -31,7 +31,7 @@ library survives the upstream shutdown.
 
 ## Notes
 
-HONEST CAVEAT (operator accepted 2026-11-23): omnivore's upstream
+Caveat (operator accepted 2026-11-23): omnivore's upstream
 shut down -- building it means running a frozen app forever, and
 new saves may break as sites evolve. Linkwarden (USER-7) covers
 overlapping ground and is alive upstream; the two are being

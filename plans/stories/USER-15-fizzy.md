@@ -24,5 +24,5 @@ verified); the first board rides household use.
 Fizzy is the youngest of the trio (upstream still moving daily
 as of 2026-11) -- the pin matters more here than for the other
 two: pick a digest that upstream has actually shipped, not
-`latest`. Same deliberate container-guest exception as USER-14;
+`latest`. Same intentional container-guest exception as USER-14;
 same rejection of the `once` installer (it self-updates).

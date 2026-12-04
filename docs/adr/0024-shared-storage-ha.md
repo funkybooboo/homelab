@@ -48,7 +48,7 @@ shingle-rewrite stalls (97% busy at ~6 w/s, 500ms+ latency);
 SMART is clean, so this is a fitness failure, not a drive
 failure. The earlier NIC-drop theory is demoted to secondary.
 
-Interim (operator-approved 2026-11-30): ALL 23 loop-backed CT
+Interim (operator-approved 2026-11-30): all 23 loop-backed CT
 rootfs volumes moved from pve-shared to node local-lvm via
 `pct move-volume` (offline move -- stop, rsync, start; ~2GB
 real data per image; vzdump follows the CT and still archives
@@ -56,12 +56,12 @@ to the NAS, verified end-to-end with a live test dump of CT
 226). The NAS retains what SMR handles well: vzdump archives,
 media files, templates, B2 sync.
 
-Long-term resolution (operator decision 2026-12-01): OPTION 1 --
+Long-term resolution (operator decision 2026-12-01): option 1 --
 repair the current box. Ordered: 2x WD Purple 4TB WD40PURZ
 (one new, one used; WD documents Purple as CMR) to replace
 the SMR pair via online `zpool replace` one disk at a time,
 plus a SanDisk Ultra Fit 32GB pair to mirror the USB boot
-pool. The box keeps BOTH tiers (live shared storage for the
+pool. The box keeps both tiers (live shared storage for the
 guests' return + backups/media). The earlier two-NAS lean was
 reconsidered; option 3's separate-box benefit was outweighed by
 the $150 path and the fact that the fleet's live workload is
@@ -70,7 +70,7 @@ per CT) after the swap + the mount-hardening burst test. Ceph
 stays rejected (two of four nodes are old laptops). Install-day
 plan and caveats: plans/design/nas-replacement.md.
 
-## Honest notes
+## Known limitations
 
 - TrueNAS is a fleet-wide single point of failure by design;
   mitigated by the hardware replacement, its B2 offsite sync,

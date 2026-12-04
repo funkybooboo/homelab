@@ -12,6 +12,6 @@ As the operator, I want prometheus + grafana watching the rebuild from the start
 
 ## Notes
 
-The old stack is described in `docs/observability.md` (as-built 2026-08-30) + the old build plan (in git history; treat as input).
+The old stack is described in `docs/observability.md` (as-built 2026-08-30, retired to git history) + the old build plan (in git history; treat as input).
 Loki/centralized logging is intentionally out of scope here; revisit later.
 Build fresh: manifests + roles; scrape targets are the new fleet as it lands; dashboards rebuilt fresh (old grafana data sits in dump 123 if a restore is ever wanted); ntfy is the alert channel (OPS-8).

@@ -83,7 +83,7 @@ builds on them. Gathered via curl against GitHub's API + raw docs
   layer 08; real value starts with household multi-user +
   many web UIs.
 
-## Deliberate non-adoptions
+## Intentional non-adoptions
 
 Kubernetes, flux/renovate-style gitops, and per-CT tailscale
 nodes: each is documented in the ecosystem for problems we do

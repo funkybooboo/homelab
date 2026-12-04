@@ -35,7 +35,7 @@ identity convention's standing rule)
       2026-11-22: the alias died with the reboot (live-only); the
       real archaeology was FOUR 8000 rules (revival-fetch scoped to
       192.168.1.0/24 + three old-era .8.117/.8.102/.8.103), all
-      deleted; the numbered sweep shows only deliberate rules
+      deleted; the numbered sweep shows only intentional rules
       (libvirt auto-NAT + LocalSend 53317 from dotfiles 000582)
 - [x] thermaltake: the stale 192.168.8.98 alias removed from vmbr0
       (2026-11-22; it was live-only, added ad-hoc during the
@@ -59,7 +59,7 @@ The revival left two temporary aliases by design: thermaltake's
 .8.98 bridged the no-console root path (thermaltake -> aspires/
 aspiree15 before they had sudo), debbie's .8.99 served the one-shot
 HTTP fetch at truenas's console. Both outlived their purpose the
-moment the LAN renumbered. Root key-only ssh is the deliberate
+moment the LAN renumbered. Root key-only ssh is the intentional
 exception to "no root anywhere" -- PVE itself sshes between nodes
 for migration; the identity convention records that nuance
 explicitly (issues item 9c).

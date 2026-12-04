@@ -32,4 +32,4 @@ onto postgres (CT 101) or mysql (CT 107) over time.
 - The upstream constraint fact (syncstorage is mysql-flavored;
   postgres is impossible for it).
 - Embedded-only cases (jellyfin) exempt by upstream constraint;
-  vaultwarden's sqlite is a deliberate tier-0 isolation choice.
+  vaultwarden's sqlite is an intentional tier-0 isolation choice.

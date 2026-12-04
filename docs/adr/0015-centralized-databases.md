@@ -13,7 +13,7 @@ question was whether the revived fleet should keep that shape.
 
 Structured app data centralizes: shared postgres (CT 101),
 database-per-service, role-per-service. Services with postgres
-support land there as their stories run. Deliberate exceptions:
+support land there as their stories run. Intentional exceptions:
 vaultwarden (SQLite, tier-0 isolation), ntfy (transient cache),
 media servers (embedded DBs; the files are the data), monitoring
 purpose-built stores, grafana-as-provisioning-files.

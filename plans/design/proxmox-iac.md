@@ -341,7 +341,7 @@ ones stop silently diverging."
 - [bpg/proxmox Terraform provider](https://registry.terraform.io/providers/bpg/proxmox)
 - [Proxmox API tokens](https://pve.proxmox.com/wiki/User_Management#pveum_tokens)
 - [Ansible Proxmox modules](https://docs.ansible.com/ansible/latest/collections/community/general/proxmox_module.html)
-- Existing notes in this repo: `docs/overview.md`, `docs/notifications.md`,
+- Existing notes (in git history): `docs/overview.md`, `docs/notifications.md`,
   `services/ntfy/`
 
 ---

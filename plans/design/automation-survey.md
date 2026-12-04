@@ -131,7 +131,7 @@ get the drop-box. Operator-minted creds per source (the operator
 mints them). The split rule is recorded; no new questions beyond
 credentials timing.
 
-## Lens-gap rows the audit marked "to file" (filed today)
+## Review-gap rows the audit marked "to file" (filed today)
 
 - Secret rotation policy (tokens, pg passwords, tailscale keys)
 - B2 encryption password + salt -> copy to the Proton Pass vault

@@ -50,7 +50,7 @@ and [../design/browser-off-cloud.md](../design/browser-off-cloud.md)
 - FROM SCRATCH per operator: no B2 hunt for old CT 131 payloads,
   no restore window, no dump dependency. First pairing re-seeds
   from a client's local profile.
-- The honest scope note (unchanged from the design record):
+- The scope note (unchanged from the design record):
   self-hosting the sync STORAGE does not remove the Mozilla
   dependency from the auth path -- FxA still issues the OAuth
   tokens our tokenserver validates. The browser-off-cloud map

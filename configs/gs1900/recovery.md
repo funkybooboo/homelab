@@ -95,7 +95,7 @@ Why it matters: the OpenWrt image is revision-specific. The A1 image carries a r
 - openwrt/openwrt commit 35acdbe909 -- the partition merge
 - openwrt issue #18620 (+ PRs #22168 / #22132, commits ba572250 / a98f49b and ffb3f31) -- the A1 warm-reboot regression and its fix (A1-only; B1 images omit the fix deliberately)
 - openwrt PR #16442 -- merge discussion, boot logs, and Stilzchen's JP2 pinout + install notes for this model
-- openwrt PR #24377 -- the B1 hardware specifics, the deliberate gpio-hog omission, the b1 image definition
+- openwrt PR #24377 -- the B1 hardware specifics, the intentional gpio-hog omission, the b1 image definition
 - forum.openwrt.org threads 143535, 238810, 241961 -- dual-image semantics, the fw_setsys bootpartition trap, the merged-layout observation, the stock-web install procedure with slot semantics
 - Zyxel GS1900 Series User's Guide V2.90 Ed2 (download.zyxel.com, GS1900-24E_V2.90_Ed2.pdf) -- default IP/login, DHCP-client default with 192.168.1.1 fallback, revision identification (tables 1-2), the RESET/RESTORE (>6 s) procedure, firmware screens
 - Zyxel community threads (7254, 8708) -- support confirms the -24E ships as DHCP client, 192.168.1.1 fallback

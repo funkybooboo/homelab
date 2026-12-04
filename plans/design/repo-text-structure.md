@@ -6,8 +6,9 @@
 > [AGENTS.md](../../AGENTS.md) (the "short lines, one idea per
 > line" style became plain documentation English, one sentence
 > per line; the "keep tombstone" vocabulary decision became
-> "use the community's words"). plans/identity.md is now
-> plans/principles.md. This record stays as written.
+> "use the community's words"). plans/identity.md became
+> plans/principles.md; those rules now live in AGENTS.md. This
+> record stays as written.
 
 Operator directive 2026-11-26, consolidated from a full-repo read
 (docs, plans, scripts, ansible, root files). Story:

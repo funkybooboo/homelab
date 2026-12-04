@@ -30,7 +30,7 @@ Every file except this one is written for a human reading it cold.
 4. One sentence per line. A paragraph is consecutive lines -- it renders as flowing text, and diffs stay readable. Lists, tables, and code blocks keep their natural shape.
 5. Use the words the wider community already uses (converge, drift, vzdump, ADR, user story, tier-0); keep a house word only when no plain word exists.
 6. Calm and factual: no drama words, no hedging, no reassurance, no capitalization for emphasis. Caps mark identifiers.
-7. Records (ADRs, design records, history entries, shipped stories) are historical once written: decisions change by superseding -- a new record or a status header -- never by editing old content in place.
+7. Decisions change by superseding -- a new record or a status header -- never by quietly rewriting what was decided. Wording can be cleaned up anywhere; the decision itself cannot.
 
 ## Commands
 

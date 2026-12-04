@@ -11,16 +11,17 @@ our own Firefox Accounts.
 
 ## Decision
 
-Self-hosted FxA is the wanted end-state, AFTER a local mail server
+Self-hosted FxA is the wanted end-state, after a local mail server
 exists and graduates from experiment to dependable. Prerequisites
 on record:
 
-- Mail must be TRUSTED, not merely running: FxA verification codes
+- Mail must be trusted, not merely running: FxA verification codes
   make mail a tier-0 login dependency (USER-24 stalwart first).
-- A current-state research pass is REQUIRED before building
+- A current-state research pass is required before building
   (client compatibility, maintained compose, which fxa services
-  are actually needed). The reading list lives in the roadmap
-  backlog.
+  are actually needed). The reading list: mozilla/fxa,
+  ecosystem-platform, application-services (syncstorage-rs
+  already shipped).
 - The client side is the real wall: unsupported prefs
   (identity.fxaccounts.auth.uri + friends) re-break on updates.
 - Scope: multi-service platform (auth, content, oauth, profile,

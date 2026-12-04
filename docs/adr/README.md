@@ -7,7 +7,8 @@ coherent. New decisions take the next free number.
 
 Format: title, status (accepted / superseded / deferred), date,
 short context, the decision, consequences. A decision changes
-only by a superseding ADR, never by editing an old one.
+only by a superseding ADR -- wording can be cleaned in place,
+but never what was decided.
 
 - [0009 operations identity](./0009-operations-identity.md)
 - [0010 access layer + cloud model](./0010-access-layer.md)

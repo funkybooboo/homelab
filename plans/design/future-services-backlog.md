@@ -48,7 +48,7 @@ vzdump taken AFTER the migration. Full policy + evidence:
 | paperless-ngx (+gpt/+ai) | document management + OCR + AI tagging | own era; a heavyweight, high-value service -- deserves a USER story |
 | immich | photo library + apps (truenas holds the media) | media-adjacent |
 | frigate | NVR / camera detection (wants GPU) | camera era; gpu-passthrough first |
-| ollama + openwebui | local LLM serving + web UI | LEARN-1 distributed llama -- same era |
+| ollama + openwebui | local LLM serving + web UI | the removed llama.cpp idea, same trigger |
 | rustfs | S3-compatible object storage | observability/storage backend option (e.g. loki's store, OPS-14 backups) |
 | nextcloud-vm + onlyoffice | files suite + collaborative editing | files era; heavy -- evaluate against truenas' own sharing first |
 | stalwart | full mail server (IMAP/SMTP/JMAP) | mail era; big -- evaluate against bichon + protonmail-bridge scope first |
@@ -88,6 +88,6 @@ story per service" precedent). Nothing here silently joins a converge.
   (loki store, PBS target) -- not a standalone service.
 - nextcloud + onlyoffice: REMOVED (operator decision; no collab
   workflow).
-- LEARN-1 llama.cpp inference: REMOVED with the LEARN class
+- llama.cpp inference: REMOVED (the operator rejected the class)
   (every story must carry a daily-workflow use case); the ollama
   backlog entry carries the actual intent.

@@ -38,5 +38,5 @@ nothing to save -- FRESH START, no restore)
   the log detached, completed in ~20 min -- the slow phase is
   apt + the 2.5GB image pull over NFS.
 - Mobile editing is usable-but-clunky in JupyterLab; writebook
-  (ADR-0025) is the deliberate-writing surface, this stays the
+  (ADR-0025) is the intentional-writing surface, this stays the
   computation surface. The two are complements, not rivals.

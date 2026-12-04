@@ -38,7 +38,7 @@ established secrets home; the fleet should use it.
    tailscale preauth key via scripts/mint-tailscale-key.sh), the
    vault item is updated too -- the script prints the reminder.
 
-## Honest constraints
+## Known constraints
 
 - pass-cli session is per-machine and browser-authenticated: the
   initial vault population is operator-assisted (I can drive

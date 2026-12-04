@@ -15,7 +15,7 @@ management interface.
 
 Split additively: homelab keeps 192.168.1.0/24 (VLAN 10); household
 devices move to a new VLAN 20 (192.168.2.0/24) behind a firewall
-allow-list. Level 2 first (trusted vs household); level 3 rungs
+allow-list. Level 2 first (trusted vs household); level 3 VLANs
 (IoT / cameras / guest / infra-mgmt) each fire on their own device
 trigger, reserved now so nothing ever re-addresses.
 
