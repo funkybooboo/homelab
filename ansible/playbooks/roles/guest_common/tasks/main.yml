@@ -274,8 +274,13 @@
 # web -- upstream's own nginx.conf layout). Mounts accumulate in
 # tailscaled's serve config; longest-prefix wins; each rule is
 # its own idempotent re-apply.
-- name: https serve path mounts (manifest tailnet_serve_paths)
-  when: tailnet_serve_paths is defined
+- name: https serve path mounts (manifest tailnet_serve_paths;
+        read from manifest_item -- add_host stringifies complex
+        values, and the bare var never reached this play, so the
+        paths landed by hand in the omnivore/writebook builds. The
+        gap surfaced 2026-12-03 when devdocs' /library mount 404ed
+        through to the app)
+  when: manifest_item.tailnet_serve_paths is defined
   ansible.builtin.command:
     argv:
       - /usr/bin/tailscale
@@ -290,7 +295,7 @@
       # (apollo mounted at /) work either way -- which HIDES the
       # bug until a path-sensitive route 404s into them.
       - "http://localhost:{{ item.port }}{{ item.to | default('') }}"
-  loop: "{{ tailnet_serve_paths }}"
+  loop: "{{ manifest_item.tailnet_serve_paths }}"
   loop_control:
     label: "{{ item.path }} -> :{{ item.port }}"
   changed_when: false   # serve state is tailscaled's, not ansible's
