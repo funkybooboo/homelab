@@ -28,3 +28,10 @@ The lightest of the trio (single-purpose app, small state);
 this is the one guest where disk can stay minimal -- the books
 are small text + a few images. Same container-guest exception,
 same no-`once`-installer rule, same digest pinning.
+
+## As built (2026-12-01)
+
+- CT 230 @ pve-framework 192.168.1.77, node-local rootfs, official ghcr image digest-pinned at v1.4.0, /rails/storage mounted at /opt/app/data (1000:1000); the vzdump is the tier-0 backup of record (the books are data, not derived).
+- The MCP sidecar: app-mcp-1 serves writebook's MCP API on :8443 (the full-path serve port; a host-level nginx on the docker bridge carries the LE cert -- the quirks entry covers the deployment).
+- The OAuth chain: the pi.dev client exchanges the agent's OAuth credential for a short-lived writebook API token; scripts/writebook/wb.py is the CLI wrapper (list / new / pages / section / page / update / rm / search; the API shapes live in its docstring).
+- The nginx-vs-docker0 boot race and its systemd override are recorded in quirks.

@@ -172,3 +172,8 @@ Code comments link here instead of retelling.
 - The L2-table dump (/sys/kernel/debug/realtek_otto_fdb/fdb) prints its port field as the DSA index, zero-based: port 0 = panel port 1, and the CPU reads 28. A 1-based reading invents phantom silent ports and mis-attributes whole devices; verify port claims against carrier states. The worked example is in [configs/gs1900/rack-in-survey.md](../configs/gs1900/rack-in-survey.md).
 - Operator-reported panel positions have been off by one (twice in one evening). Survey via the switch's L2 table joined to the ARP table, not eyeball reports.
 - Switch operations (config changes, upgrades, recovery quick paths): [switch.md](./switch.md). The deep recovery procedure, flash layout, and revision identification live with the device archive: [configs/gs1900/recovery.md](../configs/gs1900/recovery.md).
+
+## The proton-drive CLI (the immich pull leg)
+
+- **The CLI's credential store must be `unsafe_file` on a headless CT.** The default `keychain` store needs a Secret Service daemon (dbus + gnome-keyring), which a headless CT cannot host -- the whole rig was built, failed at the never-auto-created login collection, and was removed. `PROTON_DRIVE_CREDENTIALS_STORE=unsafe_file` is the built-for-headless store.
+- CLI truths: plain `photo timeline -j` yields nodeUid + captureTime only; `/photos/<nodeUid>` is the deterministic download path; `takeout run` exists but the timeline-download mechanism covers one-time and continuous in one.
