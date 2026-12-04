@@ -4,7 +4,6 @@ The planning layer: what the homelab is for, what happens next, and what has shi
 
 | Path | What it is |
 |------|------------|
-| [principles.md](./principles.md) | who the homelab serves + the rules every change follows |
 | [roadmap.md](./roadmap.md) | the work, in order |
 | [stories/](./stories/) | one file per story, by role and number |
 | [design/](./design/) | design records: the reasoning behind stories |

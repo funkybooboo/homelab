@@ -33,7 +33,6 @@ Secrets live in `local/*.env` -- gitignored, each documented by an `.example` si
 
 - What's next: [plans/roadmap.md](plans/roadmap.md)
 - Documentation: [docs/README.md](docs/README.md)
-- The rules: [plans/principles.md](plans/principles.md)
 - For AI assistants: [AGENTS.md](AGENTS.md)
 
 Commits reference the story they serve; decisions change by superseding ADR.

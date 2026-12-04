@@ -160,7 +160,7 @@ Away devices selecting the router's exit node inherit the same Proton exit.
 The router's unbound forwards to Quad9 (9.9.9.9) over DNS-over-TLS, cert-pinned to dns.quad9.net -- one no-log, malware-filtering party resolves for the whole house.
 The ISP sees only the WireGuard stream, and a WAN failover keeps the DNS leg TLS-encrypted.
 
-**Boot order ([principles](../plans/principles.md), rule 7).**
+**Boot order ([AGENTS.md](../AGENTS.md), hard gates).**
 
 1. **truenas first** -- NFS must exist before guests boot.
 2. **then the PVE nodes** -- quorum before workloads.

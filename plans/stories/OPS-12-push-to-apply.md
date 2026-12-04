@@ -7,7 +7,7 @@ As the operator, I want a runner that applies guest-config changes on git push (
 ## Acceptance criteria
 
 - [ ] Webhook (or short poll) from the canonical remote to a runner CT; converge runs guest config only
-- [ ] Cluster-level, storage, and destructive ops remain human-gated ([principles](../principles.md), rule 2 -- enforced by what the runner is allowed to invoke, not by convention alone)
+- [ ] Cluster-level, storage, and destructive ops remain human-gated ([AGENTS.md](../../AGENTS.md) -- enforced by what the runner is allowed to invoke, not by convention alone)
 - [ ] git revert proven as the rollback path for a bad push
 
 ## Notes

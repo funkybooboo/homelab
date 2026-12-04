@@ -6,6 +6,8 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 ## How this repo is worked
 
 - The operator does the physical and console work (power, cables, installers, node consoles); the assistant drives everything else: commands, edits, research, planning.
+- The homelab serves the household, the operator, and the craft -- development is a legitimate output and rides on top of a story, never instead of one.
+- The repo is the source of truth: hand edits on boxes don't survive; change the repo, not the box.
 - One identity: everything runs as nate from debbie over ssh, one audit trail. Never sudo -- hand the operator the exact command instead.
 - `make verify` is read-only and safe any time. `make converge` changes the live fleet; cluster-level, storage, and destructive operations stay human-gated.
 - Every commit: `make lint` green first; the message references the story it serves.
@@ -51,7 +53,12 @@ Every guest is declared in [guests/](guests/) (that, not the PVE UI, is the list
 - A1 OpenWrt images are forbidden on this B1 unit: the A1 image carries a gpio-hog reset fix whose wiring is unverified on the B1 PCB.
 - Never upgrade OPNsense ahead of the matching oxlorg collection release (pin discipline, [ansible/requirements.yml](ansible/requirements.yml)).
 - Storage work: one heavy operation per window, vzdump-gated.
+- Extract before wipe; the B2 offsite backup never stops.
 - Boot order is fixed: truenas, then the nodes, then the guests.
+- No Ceph; no closed-loop push of cluster operations (the original no-Kubernetes and no-VLANs stances were superseded by [ADR-0022](docs/adr/0022-k3s-hosting.md) / [ADR-0019](docs/adr/0019-vlan-split.md)).
+- Every single point of failure is documented, not denied (truenas NFS, the router).
+- Services earn resurrection: the service list is curated; what goes unused stays archived and cheap to bring back.
+- The IP plan lives in one file ([ansible/inventory/group_vars/all.yml](ansible/inventory/group_vars/all.yml)): the LAN runs flat today; the VLAN split is [ADR-0019](docs/adr/0019-vlan-split.md).
 
 ## Session traps
 
