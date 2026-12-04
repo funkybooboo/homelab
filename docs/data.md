@@ -26,7 +26,8 @@ Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exe
 | jellyfin, navidrome, audiobookshelf | embedded DBs | metadata is derived state; the media FILES on NFS are the data |
 | prometheus, loki | their own stores | purpose-built; forcing metrics/logs into a RDBMS is an anti-pattern |
 | grafana | sqlite + provisioning files | dashboards live in git; rebuild = converge |
-| freshrss, linkwarden, forgejo | shared postgres CT 101 (grandfathered) | retirement phase 2/3: own bundled postgres per app |
+| freshrss | own postgres sidecar (in-CT, phase 2 shipped 2026-12-04) | the restored config's MagicDNS db host never resolved in-guest (quirks) -- the app ran db-broken until the fold moved the database in; dump restored, per-service app role |
+| linkwarden, forgejo | shared postgres CT 101 (grandfathered) | retirement phase 2/3: own bundled postgres per app |
 | syncstorage | shared mysql CT 107 (grandfathered) | upstream is mysql-only; retirement phase 3: mysql into the sync CT |
 | bichon CT 224 | sqlite + blobs + tantivy index, in-CT under /data | self-contained mail archive; tier-0 vzdump of record; the proton source lives in bridge CT 225 |
 | protonmail-bridge CT 225 | gpg keyring + bridge config, in-CT home | stateful only for the pairing; a re-pair regenerates creds (quirks) |

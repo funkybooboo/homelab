@@ -9,7 +9,8 @@ node: pve-prodesk
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm
 cores: 1
-memory: 512
+memory: 2048     # 512 was app-only; the bundled postgres sidecar
+                  # rides the same cgroup now (OPS-45)
 swap: 512
 disk: 8
 ip: 192.168.1.65
@@ -21,6 +22,28 @@ container:
   target: 80
   volumes:
     - "/opt/app/data:/var/www/FreshRSS/data"
+  depends_on:         # start-order (OPS-45): the db answers before
+    - database        # the app asks
+  sidecars:
+    - name: database
+      # the bundled postgres (OPS-45, ADR-0023 phase 2): freshrss
+      # leaves the shared CT 101 tenant. Version-matched to CT
+      # 101 (17.12) so the dump restored clean; the app role is
+      # per-service now -- the restored config had connected as
+      # the shared instance's POSTGRES SUPERUSER via a MagicDNS
+      # name that never resolves in-guest (quirks: the feed cron
+      # died every run from 2026-12-03 until this fold).
+      image: docker.io/library/postgres
+      digest: "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"   # 17.12
+      shm_size: 128mb
+      volumes:
+        - "/opt/app/postgres:/var/lib/postgresql/data"   # the image
+          # entrypoint chowns this as root before dropping to
+          # the postgres uid, so a root-owned bind is fine
+      env:
+        POSTGRES_USER: "freshrss"
+        POSTGRES_PASSWORD: "env:FRESHRSS_DB_PASSWORD"   # local/freshrss.env
+        POSTGRES_DB: "freshrss"
   env:
     CRON_MIN: "13,43"   # the built-in feed updater
 restore:

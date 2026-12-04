@@ -72,7 +72,8 @@ The VLAN work ([ADR-0019](../docs/adr/0019-vlan-split.md)) is the roadmap's next
 ## The isolation arc (from 2026-12-04)
 
 The isolation retirement schedule ([ADR-0023](../docs/adr/0023-application-isolation.md)) began paying out: meilisearch folded into linkwarden's CT (OPS-33) -- the engine now rides as a compose sidecar with its live index moved in, and the fleet is one guest smaller.
-Phases 2-3 (the shared postgres and mysql tenants) sit behind it on the roadmap.
+Then phase 2's first leg (OPS-45): freshrss's database moved out of the shared cluster into its own CT -- and the window found the restored app had been running database-broken since the revival (its config pointed at a MagicDNS name no guest resolves), so the move doubled as the repair: feeds flow again, the superuser connection retired with the tenant.
+Phases 2-3 (linkwarden's leg, then the shared postgres and mysql tenants) sit behind it on the roadmap.
 
 ## What came back from the old fleet
 

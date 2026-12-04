@@ -88,7 +88,7 @@ Code comments link here instead of retelling.
 
 ## Guest-to-guest service access uses LAN IPs
 
-- **MagicDNS names do not resolve inside guests.** CT resolv.conf comes from the node (the router at 192.168.1.1); tailscaled answers 443 serve traffic but does not provide the resolver. A restored config pointing at a MagicDNS host name (the old fleet's freshrss used `postgresql.tail54538d.ts.net`) fails with "could not translate host name". Guest-to-guest uses the manifest IPs (postgres = 192.168.1.14, the adminer pattern); MagicDNS names are for tailnet devices.
+- **MagicDNS names do not resolve inside guests.** CT resolv.conf comes from the node (the router at 192.168.1.1); tailscaled answers 443 serve traffic but does not provide the resolver. A restored config pointing at a MagicDNS host name (the old fleet's freshrss used `postgresql.tail54538d.ts.net`) fails with "could not translate host name". Guest-to-guest uses the manifest IPs (postgres = 192.168.1.14, the adminer pattern); MagicDNS names are for tailnet devices. The freshrss case died with OPS-45's fold (2026-12-04): the database moved into the app's CT and the config points at compose DNS now.
 
 ## Moving a CT off an offline node
 
