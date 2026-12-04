@@ -1,5 +1,14 @@
 # Repo text + structure plan
 
+> STATUS (2026-12-04): superseded in part. The structure
+> findings and the four passes shipped as OPS-30. Two of its
+> writing rules were later replaced by the current standard in
+> [plans/README.md](../README.md) (the "short lines, one idea per
+> line" style became plain documentation English, one sentence
+> per line; the "keep tombstone" vocabulary decision became
+> "use the community's words"). plans/identity.md is now
+> plans/principles.md. This record stays as written.
+
 Operator directive 2026-11-26, consolidated from a full-repo read
 (docs, plans, scripts, ansible, root files). Story:
 [OPS-30](../../plans/history.md) (shipped; record in history.md). This plan is the
