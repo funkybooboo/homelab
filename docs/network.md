@@ -3,7 +3,8 @@
 Answers: how is the Zyxel GS1900-24E brought from factory
 firmware to OpenWrt, proven on a bench, and kept healthy
 afterwards? Status: research and image verification complete
-2026-12-04; the physical flash session is pending.
+2026-12-04; install path chosen: stock web UI on an isolated
+local bench (operator preference); physical session pending.
 
 ## 1. The unit we own
 
@@ -11,50 +12,52 @@ afterwards? Status: research and image verification complete
 - SoC: Realtek RTL8382M (MIPS 4KEc, 500 MHz), 128 MB RAM,
   16 MB SPI NOR flash. No SFP cages on the -24E: a unit with
   SFP slots is not a -24E, stop.
-- Hardware revision A1. The tell is the rear power rocker:
-  a small pivoting power switch marked I (on) / O (off), next
-  to the power socket. The newer B1 revision removed it
-  (plugged in = always on). Presence of the rocker = A1.
-  This matters twice over: the firmware image is
-  revision-specific, and the known A1 quirk (section 10)
+- Hardware revision A1 -- four ways to tell, any one of which
+  is conclusive:
+  1. the rear power rocker: a small pivoting power switch
+     marked I (on) / O (off) next to the power socket. A1 has
+     it; the newer B1 dropped it (plugged in = always on).
+  2. the back label: A1 units show no Rev. marking at all;
+     B1 units are labeled "Rev. B1" (per the V2.90 user
+     guide, table 1).
+  3. the factory-reset pinhole on the front is labeled RESET
+     on A1; B1 calls it RESTORE.
+  4. once logged into the stock web UI, Configuration >
+     System > Information shows the model and revision
+     directly. We confirm this way before uploading
+     anything.
+- Why the revision matters: the OpenWrt image is
+  revision-specific, and the known A1 quirk (section 8)
   applies to us. Ours is A1; everything below is A1-specific.
 - Why OpenWrt at all: the stock Zyxel firmware is effectively
   abandoned and carries pre-auth remote-code-execution CVEs;
   ADR-0019 (the VLAN split) needs a managed switch regardless.
-- Why install over serial instead of the stock web UI: the
-  stock web UI is the untrusted attack surface. The serial
-  console talks to u-boot (the bootloader) directly and never
-  needs stock firmware to run. The web-UI path still exists
-  as a fallback (section 12).
 
 ## 2. Concepts, in 60 seconds
 
 - u-boot: the bootloader living in the first 256 KB of flash.
   It runs before any operating system, gives a command prompt
   on the serial console, and can download a file over the
-  network into RAM (TFTP). Our install procedure never
-  writes to u-boot, so it always remains as the recovery
-  path no matter what happens later.
-- UART / serial console: three wires (TX, RX, GND) exposing
-  the switch's text console at 115200 baud, 8N1. The FT232
-  USB adapter on the bench translates this to /dev/ttyUSB0.
+  network into RAM (TFTP). No part of any install path writes
+  to u-boot, so it always remains as the recovery path no
+  matter what happens later.
 - Flash layout, stock design (dual-image): the 16 MB flash
   holds two OS slots (RUNTIME1 at 0x260000, RUNTIME2 at
   0x930000, 6.9 MB each). Stock keeps a firmware copy in
   each, and a setting named bootpartition (stored in its own
-  small SYSINFO partition, printed by printsys) selects
-  which one u-boot loads. There is no automatic failover.
+  small SYSINFO partition) selects which one u-boot loads.
+  There is no automatic failover.
 
 ```
 u-boot's view (flinfo)             OpenWrt 25.12.6's view (verified
                                     in our staged image's device tree)
-LOADER    0xb4000000 0x40000  __    u-boot       0x000000 0x40000
+LOADER    0xb4000000 0x40000       u-boot       0x000000 0x40000
 BDINFO    0xb4040000 0x10000       u-boot-env   0x040000 0x10000
 SYSINFO   0xb4050000 0x10000       u-boot-env2  0x050000 0x10000
 JFFS2_CFG 0xb4060000 0x100000      jffs         0x060000 0x100000
 JFFS2_LOG 0xb4160000 0x100000      jffs2        0x160000 0x100000
 RUNTIME1  0xb4260000 0x6d0000      firmware     0x260000 0xda0000
-RUNTIME2  0xb4930000 0x6d0000  ^    (kernel + rootfs + writable
+RUNTIME2  0xb4930000 0x6d0000      (kernel + rootfs + writable
                                     overlay; spans BOTH old slots)
 ```
 
@@ -62,18 +65,19 @@ RUNTIME2  0xb4930000 0x6d0000  ^    (kernel + rootfs + writable
   commit 35acdbe909) treats both RUNTIME regions as a single
   13.9 MB firmware partition, because 6.9 MB had become too
   tight for kernel + rootfs + overlay.
-- initramfs image: a complete OpenWrt that runs entirely from
-  RAM after being downloaded by u-boot. Zero flash risk: it
-  is the installer's "try before you buy".
-- sysupgrade image: the real thing; it is what gets written
-  into flash.
+- initramfs image: a complete OpenWrt that runs from RAM. It
+  is deliberately built small enough to fit the stock single
+  slot, which is what makes the stock web UI able to install
+  it -- that is its designed role ("factory install image").
+- sysupgrade image: the real thing; what gets written into
+  flash by OpenWrt itself.
 - Consequence of the merge, understood before proceeding:
   after sysupgrade, "boot the other slot" no longer exists,
   because the second slot region has become part of the
-  writable overlay. Recovery of OpenWrt = serial + tftpboot
-  the initramfs again (always available; u-boot untouched).
-  Reverting to Zyxel stock entirely = serial + the staged
-  stock .bix file (section 11).
+  writable overlay. Recovery of OpenWrt = serial console +
+  tftpboot the initramfs again (always available; u-boot is
+  never touched). Reverting to Zyxel stock entirely = serial
+  + the staged stock .bix file (section 9).
 
 ## 3. Verified facts (receipts)
 
@@ -82,231 +86,159 @@ RUNTIME2  0xb4930000 0x6d0000  ^    (kernel + rootfs + writable
 | Staged images are official 25.12.6 | sha256 of both local files equals the sums published on downloads.openwrt.org |
 | Merged layout in our image | DTB carved out of the staged sysupgrade bin and decompiled: firmware at 0x260000 size 0xda0000, runtime2 gone |
 | Correct image for our unit | DTB model string "Zyxel GS1900-24E A1"; only the -a1 image exists for the 24E in stable releases |
-| A1 reboot bug fixed in our image | DTB contains the mdio_reset gpio-hog (output-low) and no reset-gpios remain; this is the full fix for openwrt issue #18620 |
-| JP2 pinout | Posted by a -24E owner in PR #16442: from the dotted end the pins are VCC, TX, RX, GND |
-| u-boot command sequence | Confirmed in issue #18620 by same-rev owners using exactly rtk network on; tftpboot 0x84f00000 <server>:<file>; bootm |
-| bootdelay is 0 | printenv from a same-rev unit; hence the key-spamming approach |
+| A1 reboot bug fixed in our image | DTB contains the mdio_reset gpio-hog (output-low) and no reset-gpios remain; the full fix for openwrt issue #18620 |
+| Stock web install works for this image | The initramfs is kept under the old single-slot size for exactly this purpose (commit message); done successfully on GS1900 family units by multiple users (forum threads), including one documented GS1900-16 with the exact slot semantics below |
+| Stock defaults | V2.90 user guide: admin/1234, web at DHCP-assigned IP or 192.168.1.1; Zyxel support states the -24E ships as a DHCP client that falls back to 192.168.1.1 |
+| The bootpartition trap | Forum-documented: after the stock-web install of the initramfs, fw_setsys bootpartition 0 must be run before sysupgrade, or the post-sysupgrade reboot lands on the wrong slot (fw_setenv is the wrong tool; fw_setsys is the right one) |
+| Upload slot choice | User guide: Maintenance > Firmware upload offers Image: Active or Backup; the proven procedure uploads to the currently Active slot and accepts the boot-new-image prompt |
+| JP2 pinout (serial recovery path) | Posted by a -24E owner in PR #16442: from the dotted end the pins are VCC, TX, RX, GND |
+| bootdelay is 0 (serial recovery path) | printenv from a same-rev unit; hence the key-spamming approach there |
 | Stock revert artifact | Zyxel V2.90(AAHK.1)C0 .bix downloaded and staged; it is a Zyxel-magic uImage (gzip), so u-boot can boot it |
+| Factory reset (if unit is pre-configured) | V2.90 user guide section 3.4: front RESET pinhole, held more than 6 seconds; resets to 192.168.1.1 / admin / 1234 |
 
-## 4. Tools
+## 4. Install path: web UI (chosen), serial (recovery)
 
-Hardware:
+The stock web UI is untrusted code with known pre-auth RCEs,
+which is why the original plan preferred serial. The web
+install is nonetheless a sound choice here, because:
 
-- the switch (verify the rear power rocker = A1)
-- FT232 USB serial adapter, set to 3.3 V logic
-- three female-female jumper wires (or whatever fits JP2)
-- one ethernet cable
-- Phillips screwdriver
+- the switch sits on one isolated cable to the laptop: no
+  LAN, no internet, no other possible peer. The CVEs are
+  reachability problems, and nothing can reach this UI.
+- we exercise exactly one stock function -- Maintenance >
+  Firmware upload -- which is the vendor's own self-update
+  path, the best-tested code in the whole firmware. The
+  uploaded file is hash-verified stock-signed-format OpenWrt.
+- the other OS slot still holds stock until the final
+  sysupgrade step, and u-boot is never written by anyone. So
+  no failure on this path can brick the switch: worst case
+  it needs the serial console (section 10) to recover, any
+  time, today or later.
 
-Laptop (debbie), current state as of 2026-12-04:
+Tradeoffs we accept consciously:
 
-- done: images staged and hash-verified in
-  ~/Downloads/openwrt-gs1900-24e/ (fw-initramfs.bin and
-  fw-sysupgrade.bin symlinks exist); stock .bix staged under
-  oem/extracted/; NetworkManager profile bench-switch
-  (192.168.1.111/24 static) created for the dock ethernet
-  port; dtc and dnsmasq already installed
-- pending: reboot, three packages, one group membership
-  (section 5)
+- stock firmware itself writes one flash slot (the serial
+  path instead boots the installer from RAM and lets
+  OpenWrt do all writing). If the stock write fails and the
+  switch will not boot, the other slot still has stock (boot
+  it via serial) and u-boot still loads -- recoverable, not
+  bricked.
+- no printsys/printenv/flinfo baseline capture (the stock UI
+  shows both slot versions, MAC, and serial instead; we
+  record screenshots).
+- the serial console remains necessary for the switch's
+  whole lifecycle anyway (recovery, revert, future
+  maintenance), so its wiring is documented in section 10
+  and done whenever first needed.
 
-## 5. Laptop prep (three commands, then reboot)
+## 5. Bench setup for the web install
 
-1. Reboot first. The running kernel (7.3.6-hardened) lost its
-   module directory when linux-hardened was updated to 7.3.7,
-   which is why the FT232 adapter currently has no driver and
-   no /dev/ttyUSB0 appears. Rebooting boots 7.3.7 with its
-   matching modules; the adapter then enumerates and
-   ftdi_sio binds automatically.
-2. Install the tools:
+Hardware needed: one ethernet cable, laptop, switch. (The
+serial kit -- FT232 adapter and three jumper wires -- is
+needed only for the recovery path.)
 
-       pacman -S --needed picocom atftp net-snmp
+- Cable: laptop dock port (enp0s13f0u2u4) to any switch
+  port. This is an isolated link: the switch cannot reach
+  the homelab LAN or the internet through it. Wifi may stay
+  on for the laptop's own internet during the session.
+- Stock IP behavior: the switch boots as a DHCP client; with
+  no DHCP server on the isolated link it falls back to
+  static 192.168.1.1. Give it one to two minutes after
+  power-on before expecting the web UI to answer.
+- Laptop side: the NetworkManager profile bench-switch
+  already exists (static 192.168.1.111/24 on the dock port).
+  It must be the active profile to reach .1 (the other
+  profile is DHCP and gets nothing on this link). Run:
+      nmcli connection up bench-switch
+- Nothing needs to be installed on the laptop for this
+  path: browser, ssh, scp, and sha256sum are all present.
 
-   picocom = terminal for serial consoles (manual fallback
-   and general bench use). atftp = the TFTP server u-boot
-   will download from (and a TFTP client). net-snmp = SNMP
-   tools for the later snmpd rung.
-3. Serial-port permission: on Arch, /dev/ttyUSB0 belongs to
-   group uucp, not the Debian-style dialout:
+## 6. The web-UI install, step by step
 
-       gpasswd -a nate uucp
+Step 1: power the switch on (rear rocker to I). Wait out the
+DHCP-fallback window, then browse:
 
-   No re-login is needed for the agent session (it can run
-   commands via sg uucp -c), but an eventual re-login makes
-   it permanent for interactive use.
+      http://192.168.1.1
 
-Verify after the reboot:
+Checkpoint A: the stock login screen appears. If not, see
+section 9.
 
-    uname -r          -> 7.3.7-hardened1-1-hardened
-    ls /dev/ttyUSB0   -> the adapter, once plugged in
-    pacman -Q atftp picocom net-snmp
-    id -nG            -> includes uucp
+Step 2: log in as admin / 1234. If the unit is at factory
+defaults, a Getting Started wizard appears -- that is
+actually a good sign (it confirms default credentials). If
+the wizard prompts for a new admin password, set anything
+memorable; the stock firmware is gone within the hour either
+way. Leave the wizard's IP settings untouched (we want the
+DHCP-fallback behavior on this bench).
 
-## 6. Open the switch and wire the console
+Step 3: confirm the hardware revision before uploading
+anything: Configuration > System > Information must show
+GS1900-24E A1. Stop and reassess if it says B1.
 
-- Power rocker OFF, AC cord out while wiring.
-- Three small screws on the rear panel; the cover slides
-  toward the rear and off.
-- Find JP2: a 4-pin header on the board, one end marked with
-  a white dot (and/or labeled VCC). Wire from that end:
+Step 4: record the baseline into the repo (screenshots are
+fine):
+- Maintenance > Firmware > Management: both image slots'
+  versions and which is Active (this is the stock equivalent
+  of the serial path's printsys).
+- Configuration > System > Information: MAC and serial.
 
-```
-JP2 pin 1  VCC   DO NOT CONNECT anything here
-JP2 pin 2  TX    -> adapter RX
-JP2 pin 3  RX    -> adapter TX
-JP2 pin 4  GND   -> adapter GND
-```
+Step 5: upload the installer. Maintenance > Firmware, upload
+screen (HTTP method):
+- Image: choose Active (the currently active slot -- the
+  proven procedure; the UI prompt then offers to boot the
+  newly flashed image, accept it).
+- File: fw-initramfs.bin from
+  /home/nate/Downloads/openwrt-gs1900-24e/
+- WARNING: upload the INITRAMFS file
+  (fw-initramfs.bin), not fw-sysupgrade.bin. The sysupgrade
+  image is not a stock-installable file; stock would write
+  its kernel part without the rootfs it needs.
+- Apply, confirm boot-from-new-image, and let it write and
+  reboot (a minute or two). Stock writes the initramfs into
+  the active slot; the other slot keeps stock for now.
 
-- Why no VCC: the switch powers its own logic; tying an
-  adapter's VCC to it would fight the board's supply (or
-  shove 5 V into 3.3 V logic). Only three wires are needed.
-- TX means "this side transmits": console wiring crosses
-  them, each side's TX feeding the other's RX.
-- The adapter must be in 3.3 V mode (many FT232 boards have a
-  jumper; check before first use). 5 V on the switch's RX can
-  damage the SoC.
-- If nothing appears on the console at power-on, swap the
-  wires on pins 2 and 3. A TX/RX swap is completely harmless;
-  it just yields silence.
-- Reassembly is unnecessary on the bench. AC back in. The
-  rocker stays OFF until told.
+Checkpoint B: OpenWrt initramfs answers at 192.168.1.1 --
+LuCI in the browser (http://192.168.1.1) and ssh
+(root@192.168.1.1, no password). From here the agent drives
+over ssh.
 
-## 7. Bench network and TFTP server
+Step 6: read and set the boot slot (the forum-documented
+trap lives here):
 
-- One ethernet cable: laptop dock port (enp0s13f0u2u4) to any
-  switch port. This is an isolated link: the switch cannot
-  reach the homelab LAN through it, so the stock firmware's
-  default address of 192.168.1.1 can never collide with
-  OPNsense. Wifi can stay on for internet during the session.
-- The bench-switch profile already exists (static
-  192.168.1.111/24). .111 is deliberate: it matches the
-  switch's own u-boot default for serverip, so the download
-  command is copy-paste from the runbooks.
-- Activate it and start the TFTP server once the cable is
-  moved to the switch:
-
-       nmcli connection up bench-switch
-       atftpd --daemon --no-fork \
-         --root /home/nate/Downloads/openwrt-gs1900-24e \
-         --verbose 7
-
-   atftpd needs the terminal's privileges for UDP port 69; it
-   stays in the foreground, logs every request, Ctrl-C stops
-   it. The serving directory contains fw-initramfs.bin (a
-   symlink to the real image). Verify the flags with
-   atftpd --help once installed; the meaningful ones are
-   --root and --verbose.
-
-## 8. The flash, step by step
-
-Step 0, console listener + interrupt spammer. bootdelay=0 on
-this model means the window to interrupt autoboot is nearly
-zero, so the agent floods the line with spaces starting
-before power-on until the prompt appears. (Manual
-alternative: run picocom /dev/ttyUSB0 yourself and hold the
-space bar down. Only one process may own the port; pick one.)
-
-YOU: flip the power rocker ON now.
-
-Expected first output (matching same-rev captures):
-
-    DRAM calibration garbage, then:
-    U-Boot 2011.12...
-    Board: RTL838x CPU:500MHz LXB:200MHz MEM:300MHz
-    DRAM:  128 MB
-    SPI-F: 1x16 MB
-    Switch Model: ZyXEL_GS1900_24E (Port Count: 24)
-    Switch Chip: RTL8382M
-    ...
-    RTL838x#
-
-Checkpoint A: the RTL838x# prompt. If stock firmware boots
-instead (Zyxel boot messages, no prompt): rocker OFF, restart
-the listener, retry.
-
-Step 1, baseline capture (nothing is changed yet):
-
-    printsys   -> bootpartition, dualfname0/1 (which stock
-                  firmware each slot holds), mac_start/end, sn
-    printenv   -> ipaddr 192.168.1.1, serverip 192.168.1.111,
-                  bootcmd "cst fcTest; boota", bootdelay 0
-    flinfo     -> the flash partition map (compare section 2)
-    version    -> expect the 2015-era u-boot build (A1 tell)
-
-All output is saved into the repo under configs/gs1900/.
-
-Checkpoint B: note the current bootpartition (expected 0).
-
-Step 2, select the boot slot and persist it:
-
-    setsys bootpartition 0
-    printsys        -> verify bootpartition=0
-    savesys         -> persist to SYSINFO
-    printsys        -> verify it stuck
+      fw_printsys             -> note bootpartition value
+      fw_setsys bootpartition 0
+      fw_printsys             -> must show bootpartition=0
 
 Why: sysupgrade writes at flash offset 0x260000, and u-boot
-loads the kernel from there only when bootpartition=0.
-Skipping this is the classic "stuck booting the wrong image"
-trap documented in the forums; setsys/savesys are the
-correct commands (setenv/saveenv are the wrong ones).
+loads the kernel from there only when bootpartition=0. The
+famous failure mode: skipping this leaves the switch
+rebooting the initramfs slot forever after sysupgrade.
 
-Step 3, bring up u-boot networking:
+Step 7: copy the real image and verify it end to end:
 
-    rtk network on
+      scp ~/Downloads/openwrt-gs1900-24e/fw-sysupgrade.bin \
+          root@192.168.1.1:/tmp/
+      ssh root@192.168.1.1 sha256sum /tmp/fw-sysupgrade.bin
+      -> 596fd10ca2eed90927880bfff6805a3dbb34701feb3a834d8c0a8f2ac58a0ec7
 
-Expected: "Enable network", "Force port28 link up 1G". The
-switch's CPU port now talks static 192.168.1.1 on the bench
-link; the laptop must be on bench-switch (.111).
+A mismatch means a bad copy; re-transfer, never flash it.
 
-Step 4, download the installer into RAM:
+Step 8: THE FLASH-WRITING STEP (explicit go-ahead first):
 
-    tftpboot 0x84f00000 192.168.1.111:fw-initramfs.bin
-
-Success prints Bytes transferred = 5283658 -- that exact
-number is the integrity check. Failure looks like "T T T"
-(retransmit timeouts): atftpd not running, wrong active NM
-profile, or a dead cable/port.
-
-Step 5, boot it (flash still untouched):
-
-    bootm 0x84f00000
-
-The kernel log scrolls for roughly 30 seconds and ends at the
-OpenWrt banner. Checkpoint C: OpenWrt initramfs console.
-
-Inside the initramfs, verify:
-
-    cat /etc/openwrt_release  -> 25.12.6, zyxel_gs1900-24e-a1
-    ip addr                   -> bridge at 192.168.1.1
-
-Step 6, copy the real image across (still zero flash risk).
-From the laptop:
-
-    scp ~/Downloads/openwrt-gs1900-24e/fw-sysupgrade.bin \
-        root@192.168.1.1:/tmp/
-
-(root has no password in the initramfs; accept the host key
-prompt). On the switch console, verify integrity end to end:
-
-    sha256sum /tmp/fw-sysupgrade.bin
-    -> 596fd10ca2eed90927880bfff6805a3dbb34701feb3a834d8c0a8f2ac58a0ec7
-    fw_printsys bootpartition
-    -> bootpartition=0
-
-Step 7, THE FLASH-WRITING STEP (explicit go-ahead first):
-
-    sysupgrade -n /tmp/fw-sysupgrade.bin
+      ssh root@192.168.1.1 sysupgrade -n /tmp/fw-sysupgrade.bin
 
 -n means a fresh install (no settings carryover). It writes
-kernel+rootfs at 0x260000, spanning into the old second slot;
-the first boot formats the writable overlay over that region;
-then it reboots automatically. This is the only irreversible
-step on the whole runbook (section 2 explains what it means:
-no second stock slot afterwards).
+kernel+rootfs at 0x260000, spanning into the old second
+slot; the first boot formats the writable overlay over that
+region; then it reboots automatically. This is the only
+irreversible step in this runbook: afterwards the second
+stock slot no longer exists (section 2 explains the
+recovery and revert paths that remain).
 
-Checkpoint D: first boot from flash. Console shows the boot
-log; the switch comes up at 192.168.1.1 with OpenWrt defaults.
+Checkpoint C: first boot from flash. The switch comes up at
+192.168.1.1 with OpenWrt defaults; LuCI and ssh answer.
 
-## 9. Base config (bench level)
+## 7. Base config (bench level)
 
 Scope here: identity, management address, services OFF (a
 hard gate before this switch ever joins the LAN), and
@@ -342,7 +274,7 @@ a 16 MB flash cannot hold a checkout, so configs live here):
         > configs/gs1900/backup-<date>.tar.gz
     scp root@192.168.1.2:/etc/config/* configs/gs1900/etc-config/
 
-## 10. Validation gates before rack-in
+## 8. Validation gates before rack-in
 
 1. Reboot test -- the lesson of openwrt issue #18620: on A1
    boards an unfixed kernel develops a driver failure after
@@ -358,50 +290,104 @@ a 16 MB flash cannot hold a checkout, so configs live here):
 3. Only after both pass: rack-in survey (its own session per
    the plan).
 
-## 11. When things go wrong
+## 9. When things go wrong
 
 | Symptom | Fix |
 |---|---|
-| No console output at power-on | Swap JP2 pins 2/3; check GND; adapter in 3.3 V mode; rocker actually ON; /dev/ttyUSB0 exists |
-| Garbage characters | Baud must be 115200; or TX/RX swapped |
-| Prompt never appears, stock boots | Restart the listener and spammer earlier; retry the rocker |
-| tftpboot prints T T T | atftpd not running; bench-switch not the active profile; bad cable/port |
-| Byte count not 5283658 | Wrong or missing file in the TFTP root; check the symlink |
-| scp fails in initramfs | Laptop not on bench-switch; ping 192.168.1.1 from the laptop |
-| No boot after sysupgrade | Serial recovery: spam into u-boot, rtk network on, tftpboot the initramfs, bootm, rerun steps 6-7. u-boot was never touched, so this always works |
-| Full revert to Zyxel stock | Serial: rtk network on; tftpboot 0x84f00000 192.168.1.111:runtime-GS1900-24Ev2-V2.90(AAHK.1).bix; bootm. Stock runs from RAM (flash untouched); then stock's own web UI (Maintenance > Firmware) writes the .bix to the Active slot and re-stocks itself. The .bix is staged at ~/Downloads/openwrt-gs1900-24e/oem/extracted/290AAHK1C0/ |
-| Serial totally dead | OEM-web fallback, section 12 |
+| No web UI at 192.168.1.1 | Wait out the DHCP fallback (up to ~2 min after power-on); bench-switch profile active? ping 192.168.1.1; power-cycle once |
+| Login admin/1234 fails (or no Getting-Started wizard with them) | The unit is pre-configured (used hardware): front RESET pinhole, hold more than 6 seconds while SYS LED is steady green, wait up to 2 minutes; resets to 192.168.1.1 / admin / 1234 |
+| Information screen shows revision B1 | STOP: wrong image; do not upload the -a1 file; reassess (B1 needs the master-branch image or a DTS override) |
+| Upload rejected or fails | Wrong file: must be fw-initramfs.bin (the initramfs), not fw-sysupgrade.bin; retry the upload |
+| No LuCI/ssh at .1 after the upload reboot | Wait 2 minutes; ping 192.168.1.1; power-cycle once; if still dead, the written slot may be bad -- serial recovery (section 10), other slot still holds stock |
+| sha256 mismatch on the switch | Bad copy: re-run scp; never sysupgrade a mismatched image |
+| No boot after sysupgrade | Serial recovery (section 10): u-boot still loads; tftpboot the initramfs and re-run steps 6-8 of section 6 |
+| Full revert to Zyxel stock | Serial (section 10): rtk network on; tftpboot 0x84f00000 192.168.1.111:runtime-GS1900-24Ev2-V2.90(AAHK.1).bix; bootm. Stock runs from RAM (flash untouched); then stock's own web UI (Maintenance > Firmware) writes the .bix to the Active slot and re-stocks itself. The .bix is staged at ~/Downloads/openwrt-gs1900-24e/oem/extracted/290AAHK1C0/ |
 
-## 12. OEM-web fallback (no serial required)
+## 10. Recovery path: the serial console
 
-If serial never works, stock's web UI can install the
-initramfs (it is deliberately kept small enough to fit the
-original single-slot size):
+The serial console is the switch's universal recovery and
+maintenance interface: bad-flash rescue, stock revert, future
+layout-changing upgrades, and console-level debugging all
+live here. Nothing in sections 5-9 requires it; wire it the
+first time it is needed (or as a quiet maintenance session).
 
-1. Isolated bench only, never the homelab LAN (stock claims
-   192.168.1.1); wifi off is the cautious reading of the
-   original plan, though the isolated cable alone is
-   sufficient.
-2. Stock UI (admin / factory password), Maintenance >
-   Firmware > Management: note which image is marked Active.
-3. Maintenance > Firmware > Upload: upload fw-initramfs.bin
-   to the currently ACTIVE slot; when prompted, choose to
-   boot from the newly flashed image.
-4. OpenWrt initramfs comes up. Before flashing, run:
+Laptop prerequisites (one-time):
 
-       fw_setsys bootpartition 0
+- Reboot first: the running kernel (7.3.6-hardened) lost its
+  module directory when linux-hardened was updated to 7.3.7,
+  which is why the FT232 adapter has no driver right now.
+  After reboot into 7.3.7 the adapter enumerates as
+  /dev/ttyUSB0 automatically.
+- Tools and permissions:
 
-   (the forum-documented trap: after sysupgrade the kernel
-   lives at 0x260000 and only bootpartition=0 selects it;
-   fw_setenv is the wrong tool, fw_setsys is the right one).
-5. Continue at step 6 of section 8.
+      pacman -S --needed picocom atftp net-snmp
+      gpasswd -a nate uucp
 
-## 13. Lifecycle after install
+  picocom = serial terminal; atftp = TFTP server (u-boot
+  downloads from it); net-snmp = for the later snmpd rung;
+  uucp = the Arch group that owns /dev/ttyUSB0 (the agent
+  can work without re-login via sg uucp -c).
+
+Wiring (switch opened: three rear screws, cover slides back;
+power rocker OFF, AC out):
+
+```
+JP2 pin 1  VCC   DO NOT CONNECT anything here
+JP2 pin 2  TX    -> adapter RX
+JP2 pin 3  RX    -> adapter TX
+JP2 pin 4  GND   -> adapter GND
+```
+
+- The adapter must be in 3.3 V mode (jumper on many FT232
+  boards). 5 V can damage the SoC's UART pins. No VCC wire:
+  the switch powers its own logic.
+- TX means "this side transmits": console wiring crosses them.
+- Silence at power-on means swap pins 2 and 3; a TX/RX swap
+  is harmless.
+
+Bench network for serial work: same isolated cable, laptop
+static .111 (bench-switch profile -- .111 matches u-boot's
+own default serverip), TFTP server running:
+
+      atftpd --daemon --no-fork \
+        --root /home/nate/Downloads/openwrt-gs1900-24e \
+        --verbose 7
+
+(needs a root terminal for UDP port 69; foreground, logs each
+request, Ctrl-C stops; verify flags with atftpd --help after
+install).
+
+The serial procedure (this is the original install path; now
+the recovery path):
+
+1. Console listener + interrupt spammer: bootdelay=0 on this
+   model means the window to interrupt autoboot is nearly
+   zero, so flood the line with spaces from before power-on
+   until the prompt appears (or hold the space bar in
+   picocom). Power the switch on.
+2. Expect the u-boot banner ending in the RTL838x# prompt
+   (Board: RTL838x, Switch Model: ZyXEL_GS1900_24E, Port
+   Count: 24, Switch Chip: RTL8382M; A1 units show the
+   2015-era u-boot build via version).
+3. Baseline capture: printsys, printenv, flinfo, version.
+4. setsys bootpartition 0; verify with printsys; savesys;
+   verify again.
+5. rtk network on ("Force port28 link up 1G").
+6. tftpboot 0x84f00000 192.168.1.111:fw-initramfs.bin
+   Success prints Bytes transferred = 5283658 -- that exact
+   count is the integrity check. "T T T" means server/cable/
+   profile trouble.
+7. bootm 0x84f00000 -- boots the initramfs from RAM (flash
+   untouched). Verify /etc/openwrt_release and ip addr.
+8. Continue with steps 6-8 of section 6 (fw_setsys
+   bootpartition 0, scp, sha256, sysupgrade -n).
+
+## 11. Lifecycle after install
 
 - Upgrades: normal in-place sysupgrade within 25.12.x (same
   partition layout). A future layout change will refuse
   plain sysupgrade (DEVICE_COMPAT_VERSION guard) and require
-  a factory-style reinstall again.
+  a factory-style reinstall again (section 10 equipment).
 - snmpd (v3) is its own later rung; note OpenWrt's /var is in
   RAM, so the snmpd v3 user may not survive reboots -- the
   reboot test catches it.
@@ -410,7 +396,7 @@ original single-slot size):
 - The rung-20 cutover (household VLAN 20 moves) is its own
   session; the design lives in plans/design/household-vlans.md.
 
-## Sources
+## 12. Sources
 
 - openwrt/openwrt commit 35acdbe909 -- the partition merge
 - openwrt issue #18620 (+ PRs #22168 / #22132, commits
@@ -419,8 +405,15 @@ original single-slot size):
 - openwrt PR #16442 -- merge discussion, boot logs, and
   Stilzchen's JP2 pinout + install notes for this model
 - forum.openwrt.org threads 143535, 238810, 241961 --
-  dual-image semantics, the fw_setsys bootpartition trap, and
-  the merged-layout observation
+  dual-image semantics, the fw_setsys bootpartition trap, the
+  merged-layout observation, and the stock-web install
+  procedure with slot semantics
+- Zyxel GS1900 Series User's Guide V2.90 Ed2 (download.zyxel.com,
+  GS1900-24E_V2.90_Ed2.pdf) -- default IP/login, DHCP-client
+  default with 192.168.1.1 fallback, revision identification
+  (tables 1-2), RESET (>6 s) procedure, firmware screens
+- Zyxel community threads (7254, 8708) -- support confirms
+  the -24E ships as DHCP client, 192.168.1.1 fallback
 - Own verification: staged sysupgrade DTB (sha256
   f60947b53d46bab43884e51e97eb2bbd8000adeb118df61fdb50933b4b184a84)
   decompiled with dtc -- firmware 0x260000/0xda0000, no
