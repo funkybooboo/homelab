@@ -18,7 +18,7 @@ flowchart TB
     subgraph ROUTER["OPNsense .1 (Protectli V1210)"]
         RT[router: firewall, DHCP, DNS, WireGuard]
     end
-    RT --> SW["unmanaged switch 192.168.1.0/24"]
+    RT --> SW["gs1900 managed switch (OpenWrt) 192.168.1.2"]
     SW --> TT["pve-thermaltake .3<br/>GTX 1060"]
     SW --> FW["pve-framework .4<br/>laptop board, self-heal NIC"]
     SW --> A15["pve-aspiree15 .5"]

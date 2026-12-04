@@ -1,5 +1,11 @@
 # pve-router -- the Protectli V1210 (plans/issues.md item 1)
-ansible_host: 192.168.1.2
+# ADDRESS CONFLICT RESOLVED 2026-12-04 (operator decision "A"):
+# 192.168.1.2 now belongs to the gs1900 managed switch (the
+# ADR-0019 management address; see configs/gs1900/). When OPS-3
+# actually provisions this box, choose a FRESH address and set
+# ansible_host accordingly -- do not reuse .2. Until then this
+# host is not an ansible target (not listed in hosts.yml).
+# ansible_host: 192.168.1.2
 arch: amd64
 role: pve-node
 hardware: Protectli Vault V1210 -- Intel N5105, 4GB LPDDR4 (soldered),

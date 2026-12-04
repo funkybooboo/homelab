@@ -2,10 +2,11 @@
 
 Answers: how is the Zyxel GS1900-24E brought from factory
 firmware to OpenWrt, proven on a bench, and kept healthy
-afterwards? Status: INSTALLED AND VALIDATED 2026-12-04
-(the bench phase: flashed via the stock web UI path,
-reboot-tested, archived under configs/gs1900/); rack-in
-survey and the VLAN port map are the next session.
+afterwards? Status: INSTALLED, VALIDATED, AND RACKED IN
+2026-12-04 (flashed via the stock web UI path, reboot-tested,
+then swapped in for the unmanaged switch, still flat; every
+cable mapped -- see configs/gs1900/rack-in-survey.md); the
+VLAN port map and the rung-20 cutover are the next session.
 
 ## 1. The unit we own
 
