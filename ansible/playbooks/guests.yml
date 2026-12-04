@@ -271,6 +271,61 @@
       loop_control:
         label: "{{ item.name }}"
 
+    - name: Reconcile net0 to the manifest (OPS-41 -- a manifest ip
+            change is the whole truth; the live CT follows, no
+            hand-run pct set. FIELD-WISE compare, because pct config
+            prints net0 alphabetized with hwaddr + type=veth that
+            the creation input never had -- an exact-line compare
+            would see drift on every guest forever. The apply
+            PRESERVES the live MAC -- a bare pct set --net0 would
+            mint a new one and flap the interface. The probe runs
+            in check mode so make verify reports address drift; the
+            apply is jinja-gated on ansible_check_mode, so verify
+            never touches anything)
+      when: item.state | default('present') == 'present'
+      ansible.builtin.shell: |
+        set -eu
+        C={{ item.vmid }}
+        WANT_FIELDS="name=eth0 bridge=vmbr0 ip={{ item.ip }}/24 gw={{ lan.gateway }}"
+        LIVE=$(pct config $C | grep '^net0: ' || true)
+        LIVE=${LIVE#net0: }
+        DRIFT=0
+        for kv in $WANT_FIELDS; do
+          case ",$LIVE," in *",$kv,"*) ;; *) DRIFT=1; echo "drift: missing $kv";; esac
+        done
+        if [ $DRIFT -eq 0 ]; then
+          exit 0
+        fi
+        echo "live: $LIVE"
+        echo "want: $(echo $WANT_FIELDS | tr ' ' ',')"
+        if {{ 'true' if ansible_check_mode else 'false' }}; then
+          echo DRIFTED
+          exit 0
+        fi
+        # preserve the live MAC: a bare pct set --net0 would mint a new one
+        HW=$(printf '%s\n' "$LIVE" | tr ',' '\n' | grep '^hwaddr=' || true)
+        pct set $C --net0 "name=eth0,bridge=vmbr0,ip={{ item.ip }}/24,gw={{ lan.gateway }}${HW:+,$HW}"
+        # hotplug applies the change live on a running CT; the reload
+        # is belt-and-braces for the in-container interfaces file
+        pct exec $C -- ifreload -a || true
+        # re-probe: the config side is synchronous; fail loudly if
+        # the line did not take
+        LIVE2=$(pct config $C | grep '^net0: ' || true)
+        LIVE2=${LIVE2#net0: }
+        for kv in $WANT_FIELDS; do
+          case ",$LIVE2," in *",$kv,"*) ;; *) echo "net0 did not take: $LIVE2"; exit 1;; esac
+        done
+        echo APPLIED
+      register: _net_apply
+      delegate_to: "{{ item.node }}"
+      check_mode: false   # read-only probe; must run even under --check
+      changed_when: >-
+        'DRIFTED' in _net_apply.stdout
+        or 'APPLIED' in _net_apply.stdout
+      loop: "{{ hostvars['localhost']['guests'] }}"
+      loop_control:
+        label: "{{ item.name }}"
+
     - name: Restart container guests whose apparmor changed this run
             (profile rules apply at CT start, never live)
       when:
