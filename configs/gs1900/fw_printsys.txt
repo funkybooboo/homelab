@@ -1,0 +1,6 @@
+resetdefault=0
+dualfname0=fw-initramfs.bin
+mac_end=30:BD:13:FD:40:DD
+mac_start=30:BD:13:FD:40:C5
+sn=S263C19001358
+bootpartition=0

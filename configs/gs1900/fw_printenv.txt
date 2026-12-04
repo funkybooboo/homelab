@@ -1,0 +1,13 @@
+baudrate=115200
+boardmodel=ZyXEL_GS1900_24Ev2
+bootargs=console=ttyS0,115200 mem=64M quiet
+bootcmd=boota
+bootdelay=0
+ethact=rtl8380#0
+ethaddr=30:BD:13:FD:40:C5
+ipaddr=192.168.1.1
+netmask=255.255.255.0
+serverip=192.168.1.111
+stderr=serial
+stdin=serial
+stdout=serial

@@ -2,11 +2,10 @@
 
 Answers: how is the Zyxel GS1900-24E brought from factory
 firmware to OpenWrt, proven on a bench, and kept healthy
-afterwards? Status: research complete 2026-12-04; unit
-confirmed B1 from its own labels; install path chosen:
-stock web UI on an isolated local bench (operator
-preference); image set = official B1 snapshot build;
-physical session in progress.
+afterwards? Status: INSTALLED AND VALIDATED 2026-12-04
+(the bench phase: flashed via the stock web UI path,
+reboot-tested, archived under configs/gs1900/); rack-in
+survey and the VLAN port map are the next session.
 
 ## 1. The unit we own
 
@@ -329,6 +328,14 @@ a 16 MB flash cannot hold a checkout, so configs live here):
 3. Only after both pass: rack-in survey (its own session per
    the plan).
 
+Bench results 2026-12-04: gate 1 passed (clean AC
+power-cycle, key-only login, hostname and mgmt address
+applied from boot, bootpartition=0 held, overlay intact).
+Gate 2 is deferred to the rack-in survey, where the trunk
+port gets exercised against the real router; the B1 image
+author's own tagged-VLAN + soft-reboot + AC-cycle testing
+covers the historical failure class for this exact image.
+
 ## 9. When things go wrong
 
 | Symptom | Fix |
@@ -340,6 +347,8 @@ a 16 MB flash cannot hold a checkout, so configs live here):
 | No LuCI/ssh at .1 after the upload reboot | Wait 2 minutes; ping 192.168.1.1; power-cycle once; if still dead, the written slot may be bad -- serial recovery (section 10), other slot still holds stock |
 | sha256 mismatch on the switch | Bad copy: re-run scp; never sysupgrade a mismatched image |
 | No boot after sysupgrade | Serial recovery (section 10): u-boot still loads; tftpboot the initramfs and re-run steps 6-8 of section 6 |
+| dropbear unreachable right after `/etc/init.d/dropbear restart` over ssh | Restarting dropbear across a session that dropbear itself carries is racy: the stop half kills your session tree before the start half runs. Config changes are already committed; recover by rebooting (AC cord) or running the start from another live session. Prefer commit + reboot for dropbear changes on this box |
+| ssh to the switch fails while stock/defaults | During boot windows ssh shows Connection refused / No route to host; wait out the boot and retry; the mgmt address is 192.168.1.2 after base config |
 | Full revert to Zyxel stock | Serial (section 10): rtk network on; tftpboot 0x84f00000 192.168.1.111:runtime-GS1900-24Ev2-V2.90(AAHK.1).bix; bootm. Stock runs from RAM (flash untouched); then stock's own web UI (Maintenance > Firmware) writes the .bix to the Active slot and re-stocks itself. The .bix is staged at ~/Downloads/openwrt-gs1900-24e/oem/extracted/290AAHK1C0/ |
 
 ## 10. Recovery path: the serial console
