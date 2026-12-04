@@ -14,7 +14,7 @@ Full text of anything compressed below lives in git history.
 
 4. **Linkwarden access-token 401** (parked 2026-11-29, harmless): the DB stores the inner UUID (AccessToken id 1, "homelab"); bearer auth 401s for every token name tried. Nothing consumes it; re-open when a workflow needs the linkwarden API.
 
-5. **Secret rotation policy** (quality review 2026-11-26, re-walked in the v4 Phase 0 survey 2026-12-04): no schedule or drill for rotating API tokens, pg passwords, tailscale auth keys. Belongs to: a v4 story review -- OPS-12's runner and the alerting story both mint credentials; the policy lands with whichever runs first.
+5. **Secret rotation policy** (quality review 2026-11-26, re-walked in the v4 Phase 0 survey 2026-12-04): no schedule or drill for rotating API tokens, pg passwords, tailscale auth keys. Belongs to: the next review of the credential-minting stories -- OPS-12's runner and the alerting story both mint credentials; the policy lands with whichever runs first.
 
 6. **The B2 encryption password + salt belong in the Proton Pass vault** (quality review, re-walked 2026-12-04): they live only in the truenas middleware DB -- the one unrecoverable-if-lost artifact in the backup design. Operator action, five minutes: copy both into Proton Pass. Until then the B2 copy is one DB corruption away from unrecoverable.
 
