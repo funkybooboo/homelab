@@ -73,6 +73,11 @@ alert service (verified live).
 
 ## Gaps
 
+The managed switch's config has no vzdump/B2 leg by design:
+it is archived into this repo ([configs/gs1900/](../configs/gs1900/))
+and rides the repo's own backup story. Nothing else runs on
+the switch.
+
 - **Single pool holds live disks and backups.** If truenas dies,
   live state, vzdump artifacts, and snapshots go together. The B2
   copy is the only off-box copy. PBS (OPS-14, v4) adds a second

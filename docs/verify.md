@@ -143,3 +143,16 @@ vzdump: PVE UI -> Datacenter -> Backup -> the `Sat 21:00` job,
 all guests -> pve-backups. B2: truenas UI -> Cloud Sync Tasks ->
 SUCCESS history. Old-fleet archive: `dump/` on pve-backups (187
 volumes), plus the tier-0 extracts on debbie (`legacy-extraction/`).
+
+## 9. The managed switch
+
+```
+ssh -o BatchMode=yes root@192.168.1.2 \
+  'cat /proc/sys/kernel/hostname; fw_printsys | grep bootpartition'
+```
+
+Truth: prints `gs1900`, then `bootpartition=0`. No password
+prompt is ever shown (key-only). If ssh fails: check
+`ssh-add -l` on the laptop first (an agent restart can drop
+the identity -- the operator's known trap); the switch is
+.2, never .1 (that is the router).

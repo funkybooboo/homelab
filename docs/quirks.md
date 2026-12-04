@@ -697,3 +697,20 @@ where the fix lives. Code comments link here instead of retelling.
   default was pinned to pve-shared:vztmpl/ (templates are
   cluster-shared by design; only vaultwarden-style overrides
   are still honored).
+
+## The managed switch (2026-12-04)
+
+- The L2-table dump (/sys/kernel/debug/realtek_otto_fdb/fdb)
+  prints its port field as the DSA index, ZERO-BASED: port 0
+  = panel port 1, the CPU reads 28. A 1-based reading
+  invents phantom silent ports and mis-attributes whole
+  devices; verify port claims against carrier states. The
+  worked example is
+  [configs/gs1900/rack-in-survey.md](../configs/gs1900/rack-in-survey.md).
+- Operator-reported panel positions have been off by one
+  (twice in one evening). Survey via the switch's L2 table
+  joined to the ARP table, not eyeball reports.
+- The switch session traps (dropbear restart over its own
+  ssh session, SFTP-less scp, busybox gaps, the tailscale
+  bench hijack of 192.168.1.0/24) live in the operating
+  section of [network.md](./network.md) -- the one home.

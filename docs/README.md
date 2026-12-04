@@ -12,9 +12,9 @@ grouped by what the reader is trying to do.
 
 - [`maintenance.md`](./maintenance.md) -- how updates, the fleet
   loop, and node reboots work
-- [`network.md`](./network.md) -- the GS1900-24E switch: the
-  stock-to-OpenWrt bench-flash runbook, validation gates,
-  recovery and revert paths, and its lifecycle
+- [`network.md`](./network.md) -- the managed switch
+  (gs1900): how it is run, kept healthy, and recovered; the
+  VLAN arc's runbook
 - [`verify.md`](./verify.md) -- is everything working? (the
   endpoint checklist)
 - [`debugging.md`](./debugging.md) -- something is broken; where to

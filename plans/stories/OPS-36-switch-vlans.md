@@ -7,10 +7,10 @@ segment with the fleet (ADR-0019's ladder, rung 20 first).
 
 **Status**: doing -- the install shipped 2026-12-04 (bench
 flash, base config, key-only ssh, validation gates, rack-in,
-port survey; the shipped detail is in
-[history.md](../history.md) and
-[configs/gs1900/rack-in-survey.md](../../configs/gs1900/rack-in-survey.md));
-the VLAN session is next
+port survey; the as-run record is in
+[docs/network.md](../../docs/network.md), the archive in
+[configs/gs1900/](../../configs/gs1900/)
+(README + rack-in survey)); the VLAN session is next
 **Arc**: the network rung (parallel to v3; operator-directed
 when the ordered switch arrived)
 
