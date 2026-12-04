@@ -1,9 +1,14 @@
 # History
 
-The shipped record. For the homelab a "version" is an era, not a package
-release: what ran, as built, and when it ended. The full archive of the
-old fleet lands in `docs/legacy/` (OPS-1); this file is the summary and
-the timeline.
+The shipped record: what ran, as built, and when it ended -- newest at
+the bottom, append-only.
+This file is a record, not documentation; live state lives in
+[docs/](../docs/).
+Entries before 2026-12-04 follow the old house style
+([design/repo-text-structure.md](./design/repo-text-structure.md)); quote
+them as written.
+The full archive of the old fleet lands in `docs/legacy/` (OPS-1); this
+file is the summary and the timeline.
 
 ## The pre-greenfield homelab (wound down 2026-09 through 2026-10)
 
