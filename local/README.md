@@ -42,7 +42,7 @@ the vault item; templates are references, not values.
 
 ## WireGuard (OPS-28)
 
-- `proton-wg.conf` -- the ACTIVE Proton tunnel config for the
+- `proton-wg.conf` -- the active Proton tunnel config for the
   router's `proton-services` WG instance (block-malware-ads-and-
   trackers / NetShield 2). The two sibling confs are the same
   server + keypair at other filtering levels: `proton-wg-
@@ -62,5 +62,5 @@ the vault item; templates are references, not values.
 - `staging/` -- the one-shot PGDATA stage for the postgres restore.
 - `fizzy-api.env` -- the ONCE fizzy personal access token (USER-15),
   verified against the live front; created in the fizzy UI.
-  NOTE: this directory is root-owned (staged as root); harmless,
+  Note: this directory is root-owned (staged as root); harmless,
   but a chown one-liner would tidy it.

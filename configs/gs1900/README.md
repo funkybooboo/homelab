@@ -30,7 +30,7 @@
 - Validated on the bench 2026-12-04: clean AC-power-cycle
   reboot, config persistence, key login, bootpartition
   hold. Tagged-port (trunk) validation deferred to the
-  rack-in survey.
+  VLAN session.
 - Files here (refresh after any on-switch config change):
   - etc-config/ -- live /etc/config exports
   - backup-20261204.tar.gz -- sysupgrade -b full backup

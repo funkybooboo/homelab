@@ -2,9 +2,9 @@
 
 The household's general-purpose Windows machine lives on the PVE
 cluster (VM, not CT -- the `guests/*.yaml` skeleton covers CTs
-only, so VMs are this deliberate, documented exception). Win11
+only, so VMs are this intentional, documented exception). Win11
 because it is long-run (never the EOL Win10 for a networked box;
-the stored Win10 ISO may only ever boot an AIRGAPPED VM per the
+the stored Win10 ISO may only ever boot an airgapped VM per the
 operator's rule -- no network in or out).
 
 ## One-time node staging
@@ -16,7 +16,7 @@ ISOs into `local:iso` on the target node
   microsoft.com/en-us/software-download/windows11 (browser;
   the disc-image section), scp to the node.
 - virtio-win.iso: fedorapeople direct download on the node
-  (the old `virtio-win-direct-downloads` path is DEAD; this one
+  (the old `virtio-win-direct-downloads` path is dead; this one
   is correct):
   `https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso`
 
@@ -34,7 +34,7 @@ Saturday vzdump `mode: all` job covers it automatically.
 ## Windows install (interactive, via the PVE console)
 
 1. Product key: "I don't have a product key" -> Pro.
-2. Disk list is EMPTY by design (virtio): "Load driver" ->
+2. Disk list is empty by design (virtio): "Load driver" ->
    the virtio CD -> `vioscsi\w11\amd64` -> the 100G appears.
 3. OOBE network screen (driver missing): Shift+F10 ->
    `pnputil /add-driver E:\NetKVM\w11\amd64\netkvm.inf /install`
@@ -43,7 +43,7 @@ Saturday vzdump `mode: all` job covers it automatically.
    `start ms-cxh:localonly` (fallback: `oobe\bypassnro`)
    -> reboot -> "Domain join instead" -> local account.
 
-The noVNC console has NO clipboard; keep the typed commands
+The noVNC console has no clipboard; keep the typed commands
 short, or stage scripts (next section) and type one line.
 
 ## Post-install finishing (the ps1)
@@ -63,11 +63,11 @@ irm http://<node-lan-ip>:8000/winbox-setup.ps1 | iex
 
 `winbox-setup.ps1` does the whole finishing pass, idempotent:
 virtio driver sweep (pnputil, every w11/amd64 inf), qemu guest
-agent (x86_64 msi ONLY), network profile -> Private, sshd +
+agent (x86_64 msi only), network profile -> Private, sshd +
 firewall (any-profile rule), and the controller's admin ssh key.
 
 Success = `SETUP-DONE` and from the controller:
-`ssh nate@<vm-ip>` works (admin ssh sessions arrive ELEVATED on
+`ssh nate@<vm-ip>` works (admin ssh sessions arrive elevated on
 Windows -- installs can be driven over ssh from there).
 
 ## Tailscale (the access layer)
@@ -77,7 +77,7 @@ account. MagicDNS then resolves every service front by name
 (fronts bind 127.0.0.1 in their CTs and are tailnet-only --
 LAN IPs answer ping but nothing more, by design, ADR-0018).
 
-## Traps found live (all baked into the script fixes)
+## Traps (all baked into the script fixes)
 
 - Non-elevated terminal: every service op fails with confusing
   "requires elevation"/"Access denied". The script now refuses
@@ -95,9 +95,10 @@ LAN IPs answer ping but nothing more, by design, ADR-0018).
   reboot is expected before the network settles.
 - Windows build 26300 OOBE: `start ms-cxh:localonly` works.
 
-## This run (2026-11-30, winbox1 / VM 300)
+## The current VM (winbox1 / VM 300)
 
-Created per this runbook; sshd driven over ssh post-setup;
+Created per this runbook (2026-11-30); sshd driven over ssh
+post-setup;
 Tailscale joined (100.81.150.115); guest agent up (PVE sees
 the VM). School-mail export purpose: classic Outlook via
 office.com school sign-in -> .pst -> bichon import.
@@ -105,7 +106,7 @@ office.com school sign-in -> .pst -> bichon import.
 ## Exporting a .pst for the bichon import (Outlook Classic)
 
 The school-mail path (executed 2026-12-01): classic Outlook
-(the ODT-installed suite; the preinstalled New Outlook has NO
+(the ODT-installed suite; the preinstalled New Outlook has no
 export) signs into the locked-down M365 tenant, downloads the
 mailbox, exports a .pst, and the controller relays it into
 bichon via `scripts/bichon-import-pst.sh` (that script's
@@ -114,7 +115,7 @@ header documents the server-side path and its traps).
 Export: File -> Open & Export -> Import/Export -> "Export to
 a file" -> "Outlook Data File (.pst)" -> select the ACCOUNT
 ROOT (not just Inbox) -> tick "Include subfolders". The save
-dialog defaults to `Documents\Outlook Files\` -- NOT
+dialog defaults to `Documents\Outlook Files\` -- not
 Downloads; that is where the 2 GB backup.pst landed.
 
 ### Verify the mail actually downloaded first (operator notes)
