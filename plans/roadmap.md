@@ -27,6 +27,13 @@ demand). The live highlights:
   light tier (12 CTs, ~8.5G committed, headroom for immich);
   framework carries only the RAM-heavy services; converge
   clean; the legacy /etc/hosts blocks swept fleet-wide.
+- **The personal-content family is landed** (2026-12-04):
+  immich CLOSED done-done (the proton mirror chain: phone ->
+  Proton Photos -> cronmaster pull -> NAS mirror -> auto-scan ->
+  5,006 assets indexed, faces/places/things operator-verified)
+  and the offline docs library CLOSED done-done (DevDocs 748
+  docsets + the arch-wiki corpus home). v3's remainder:
+  paperless (scanner-gated) + the router 26.1 closer.
 
 Two tracks run in parallel from here:
 
@@ -125,11 +132,13 @@ container-guest mechanism (official images, digest-pinned).
 Remaining order:
 
 1. The personal-content family:
-   [USER-21 immich](./stories/USER-21-immich.md) -- the mirror
-   chain is live and indexing; closes on the operator's spot-check.
-   [USER-22 offline docs is CLOSED](./history.md) (DevDocs +
-   the arch-wiki corpus home; Gentoo/security/references/RFCs are
-   recorded future windows in the design record).
+   [USER-21 immich is CLOSED](./history.md) (the proton mirror
+   chain, phone -> Proton Photos -> cronmaster pull -> NAS mirror
+   -> auto-scan -> indexed; operator spot-checked
+   faces/places/things). [USER-22 offline docs is CLOSED]
+   (./history.md) (DevDocs + the arch-wiki corpus home;
+   Gentoo/security/references/RFCs are recorded future windows in
+   the design record). Remaining:
    [USER-23 paperless](./stories/USER-23-paperless.md)
    (hardware-gated: the operator's scanner).
 

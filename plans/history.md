@@ -1113,6 +1113,57 @@ USER-20/21/22/23/24/25 + the router 26.1 closer.
   Installation_guide.html serving 200 through the front.
   NFS small-file extraction is the slow leg (~1h; unattended).
 
+## 2026-12-04: USER-21 -- immich, the photo library (CLOSED DONE-DONE)
+
+- THE DESIGN (operator's reframe, and it changed everything): a
+  MIRROR, not a migration -- phone -> Proton Photos (the
+  existing habit) -> proton-drive CLI pull -> the mirror ->
+  immich. Proton stays a source copy like github -> forgejo;
+  the immich phone app is out of scope. The operator signed in
+  the CLI themselves (device flow) and confirmed the library
+  with a face/place/thing spot-check -- done-done.
+- FINAL SHAPE: immich CT 232 @ prodesk 192.168.1.22, 4c/6G/30G,
+  upstream v3.4.2 all-digest-pinned (server, ML, valkey,
+  vectorchord postgres; ghcr hand-rolled, valkey+postgres carry
+  upstream's release pins), one CT holds the whole compose
+  (container_guest sidecars grew volumes + optional ports +
+  shm_size + depends_on + named volumes). Front
+  https://immich.tail54538d.ts.net, admin account, API key in
+  local/immich-api.env + cronmaster's env. External library
+  proton-mirror reads /library/proton + /library/drive -- the
+  share mounted TWICE because immich v3 REFUSES external import
+  paths inside the media upload folder (/data): /data is
+  immich's, /library shows only the mirror.
+- THE PULL LEG (cronmaster): official proton-drive CLI v0.9.0,
+  url+sha256-pinned by the role. Earned discovery: the CLI's
+  session store is selectable via
+  PROTON_DRIVE_CREDENTIALS_STORE = keychain|unsafe_file|pass --
+  keychain needs a Secret Service daemon a headless CT cannot
+  host (the whole dbus+gnome-keyring rig was built, failed at
+  the never-auto-created login collection, and was RIPPED OUT);
+  unsafe_file is the built-for-headless store. CLI truths:
+  plain 'photo timeline -j' yields nodeUid+captureTime only;
+  '/photos/<nodeUid>' is the deterministic download path;
+  'takeout run -i photos' exists but timeline-download covers
+  one-time and continuous with one mechanism. Hourly job
+  pdph-pull (:50): timeline vs the append-only ledger (deleted
+  photos stay mirrored -- the mirror never loses data), chunked
+  downloads, then a library-scan trigger via the API; failures
+  ping the phone through the ntfy failure watch.
+- THE CORPUS: 377 timeline items (7.1G, 2023-12 to 2026-11) +
+  6,385 archive items from Proton Drive /my-files/Media/Photos
+  (39.3G, year folders 2003-2023 -- HEIC/MOV/PNG/JPG) mirrored
+  into volume1/media/photos (mapall-root export id 13, B2 leaf
+  task 10 Sunday 23:35). Indexed: 5,006 unique assets (dups
+  deduped; the 1,584 .gz archive files immich correctly skips).
+- EARNED TRAPS: (1) .79 IP conflict -- the router's DHCP pool
+  (.41-.245) swallows every static CT row; a household device
+  held .79 and the CT fought it silently (issues.md item 2
+  files the router-side fix; CTs now take IPs below the pool).
+  (2) Converge never reconciles net0 on manifest IP drift
+  (issues.md item 3). (3) The full nginx boot-race... not this
+  story. (3) The immich /data import-path rule above.
+
 ## Greenfield arcs (to be written as they ship)
 
 v4 automation polish, v5 platform refresh -- each appended above
