@@ -8,8 +8,8 @@
 - Installed: OpenWrt SNAPSHOT r38705-901ea3e6fc, kernel
   6.18.64, official snapshot build 2026-12-03, flashed
   2026-12-04 via the stock web UI on the isolated bench
-  (full procedure, verification receipts, and recovery
-  paths: docs/network.md)
+  (full procedure: [recovery.md](./recovery.md); the as-run
+  install record: [install-record.md](./install-record.md))
 - Image pin (the sysupgrade image that was flashed, sha256
   verified locally, against the official listing, and again
   on the switch before flashing):

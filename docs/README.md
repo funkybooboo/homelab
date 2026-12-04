@@ -9,7 +9,7 @@ Each doc answers one question and appears here exactly once, grouped by what the
 ## Operating the fleet
 
 - [`maintenance.md`](./maintenance.md) -- how updates, the fleet loop, and node reboots work.
-- [`network.md`](./network.md) -- the managed switch (gs1900): how it is run, kept healthy, and recovered; the VLAN project's runbook.
+- [`switch.md`](./switch.md) -- the managed switch (gs1900): how it is run, upgraded, and recovered; the VLAN project's runbook.
 - [`verify.md`](./verify.md) -- is everything working? The endpoint checklist.
 - [`debugging.md`](./debugging.md) -- something is broken: where to look and what to query.
 - [`quirks.md`](./quirks.md) -- the fleet's known gotchas and their fixes.

@@ -81,7 +81,7 @@ Closes with items 2 and 4.
 ### The network track (active, parallel)
 
 [OPS-36](./stories/OPS-36-switch-vlans.md) carries the switch work.
-[ADR-0019](../docs/adr/0019-vlan-split.md) decides; [design/household-vlans.md](./design/household-vlans.md) holds the depth; [docs/network.md](../docs/network.md) is the runbook; [configs/gs1900/](../configs/gs1900/) is the archive.
+[ADR-0019](../docs/adr/0019-vlan-split.md) decides; [design/household-vlans.md](./design/household-vlans.md) holds the depth; [docs/switch.md](../docs/switch.md) is the runbook; [configs/gs1900/](../configs/gs1900/) is the archive.
 Items 1-3 are the remainder.
 
 ### Storage + HA (parallel)
