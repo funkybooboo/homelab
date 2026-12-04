@@ -419,6 +419,7 @@
   register: _vw_ip
   delegate_to: localhost
   changed_when: false
+  check_mode: false      # read-only probe; the hosts-pin task reads its stdout
 
 - name: vaultwarden tailnet name pinned in /etc/hosts (the
         protonpass job's bw client needs the https NAME to match
