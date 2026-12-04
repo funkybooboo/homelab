@@ -20,9 +20,9 @@ take the documented container-exception path.
 | searxng | USER-3 (daily tools) |
 | audiobookshelf | USER-2 (media fleet) |
 | firefox-syncserver | USER-5 -- note: prefer syncstorage-rs (modern server) over the script's legacy syncserver 1.5 |
-| opnsense-vm | v5 router re-platform (OPS-3) |
-| forgejo-runner | v4 push-to-apply (OPS-12) -- a runner on the hub is the natural CI arm |
-| prometheus-alertmanager | v4 alerting tier -- now superseded by the off-site alerting design (see design/offsite-alerting.md) |
+| opnsense-vm | router re-platform (OPS-3) |
+| forgejo-runner | push-to-apply (OPS-12) -- a runner on the hub is the natural CI arm |
+| prometheus-alertmanager | the alerting tier -- superseded by the off-site alerting design (see design/offsite-alerting.md) |
 | sonarr / seerr / bazarr / configarr | USER-2 extension notes -- the *arr automation layer on top of the media fleet, when curation demands it |
 | gpu-passthrough | prerequisite machinery for the frigate / LLM eras below |
 
@@ -46,7 +46,7 @@ vzdump taken AFTER the migration. Full policy + evidence:
 | Service | One-liner | Suggested home |
 |---|---|---|
 | paperless-ngx (+gpt/+ai) | document management + OCR + AI tagging | own era; a heavyweight, high-value service -- deserves a USER story |
-| immich | photo library + apps (truenas holds the media) | v3 media-adjacent era |
+| immich | photo library + apps (truenas holds the media) | media-adjacent |
 | frigate | NVR / camera detection (wants GPU) | camera era; gpu-passthrough first |
 | ollama + openwebui | local LLM serving + web UI | LEARN-1 distributed llama -- same era |
 | rustfs | S3-compatible object storage | observability/storage backend option (e.g. loki's store, OPS-14 backups) |
@@ -77,8 +77,8 @@ story per service" precedent). Nothing here silently joins a converge.
 ## Dispositions (operator decisions)
 
 - paperless-ngx: STORY FILED (USER-23; scanner on order).
-- immich: STORY FILED (USER-21, v3 personal-content).
-- stalwart: STORY FILED (USER-24, v5; experiment scope).
+- immich: STORY FILED (USER-21).
+- stalwart: STORY FILED (USER-24; experiment scope).
 - frigate: BACKLOG (trigger: cameras purchased; GPU passthrough
   first).
 - ollama + openwebui: BACKLOG (trigger: AI-capable hardware).

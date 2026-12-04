@@ -3,11 +3,10 @@
 As the operator, I want the good-ssh state enforced on every node
 and the revival evening's temporary addresses and rules cleaned up,
 so that the platform's access surface is exactly the designed model
-and nothing stale from the renumbering survives into v2.
+and nothing stale from the renumbering survives the rebuild.
 
 **Status**: done (shipped 2026-11-22 -- every criterion closed;
       root@pam TOTP added by the operator same day)
-**Arc**: v1.5 (clean-out + access layer; issues item 9c, the
 identity convention's standing rule)
 
 ## Acceptance criteria

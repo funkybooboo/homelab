@@ -12,4 +12,4 @@ As the operator, I want a runner that applies guest-config changes on git push (
 
 ## Notes
 
-Cost acknowledged: another moving part that can fail or drift; it earns its place only after v2/v3 made converge boring.
+Cost acknowledged: another moving part that can fail or drift; it earns its place only after converge became boring.

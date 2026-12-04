@@ -8,7 +8,6 @@ permanent.
 **Status**: SHIPPED 2026-12-02 (CT 208 @ thermaltake .78, live
 and verified end-to-end; one operator UI step remains: the
 jellyfin "YouTube" library + first playlist/subscription use)
-**Arc**: v3 (the media fleet's acquisition leg -- pairs with
 USER-2)
 
 ## The operator's scope (2026-12-02, the seven answers)

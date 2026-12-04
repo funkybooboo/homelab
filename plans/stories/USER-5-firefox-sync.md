@@ -17,7 +17,6 @@ logins, tabs. Pairing scope recorded: the operator's laptop
 joins by the same tracked user.js line. The pairing arc's
 three server bugs are in quirks.md (placeholder FxA validation
 creds, run_migrations off, the unseeded services/nodes rows).
-**Arc**: v3 (next-build after the framework re-homing move)
 **Design context**: [../design/firefox-sync-server.md](../design/firefox-sync-server.md)
 (architecture research -- tokenserver, MySQL choice, client prefs)
 and [../design/browser-off-cloud.md](../design/browser-off-cloud.md)

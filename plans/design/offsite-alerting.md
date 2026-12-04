@@ -1,7 +1,7 @@
 # Off-site alerting architecture (operator design, 2026-11-25)
 
-**Status**: design recorded (v4 alerting tier) -- not queued for build
-**Supersedes**: the "alertmanager is the v4 upgrade" note in the lean
+**Status**: design recorded -- not queued for build
+**Supersedes**: the "alertmanager next" note in the lean
 alerting decision -- this design is bigger and better reasoned.
 
 ## The operator's executive summary (as supplied)
@@ -37,7 +37,7 @@ watchdog; without it, a dead box is silent.
   watcher. What MOVES is delivery (ntfy reachable from outside) and
   the dead-man's switch (Healthchecks/Gatus pinging the watcher's
   heartbeat from the VPS, alerting when the heartbeat stops).
-- Alertmanager enters here (v4 as planned) for routing/dedup on the
+- Alertmanager enters here (as planned) for routing/dedup on the
   lab side; ntfy stays the last mile.
 - Gatus/Healthchecks are alternatives for the switch role; pick ONE
   at build time. Gatus config-as-code fits the repo's declarative
@@ -48,6 +48,6 @@ watchdog; without it, a dead box is silent.
 
 ## Queued as
 
-v4 arc (with OPS-12 push-to-apply, OPS-13 auto-update port,
-OPS-14 PBS, OPS-15 drift) -- this becomes the v4 alerting story's
+the automation work (with OPS-12 push-to-apply, OPS-13 auto-update port,
+OPS-14 PBS, OPS-15 drift) -- this becomes the alerting story.s
 design home.

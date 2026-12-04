@@ -15,7 +15,6 @@ schedule was off, repos ignored; env + vault item + docs swept.
 Remaining note: the 3.54.0->3.56.1 pin bump rides the next
 make update; the last 12 codeberg targets are blocked by the
 account's 100-repo cap -- OPEN in issues.md item 16)
-**Arc**: v2
 
 ## Acceptance criteria
 
@@ -83,4 +82,4 @@ The full as-built record -- the scoping decision (the whole
 personal hub, 17 users + 349 repos), the restore model, the sync
 layer decision (forgejo serves, gitea-mirror syncs), and the traps
 this build surfaced -- is in [../history.md](../history.md) (the
-v2/v3 records). The live gotchas are in [../docs/quirks.md](../../docs/quirks.md).
+the shipped records). The live gotchas are in [../docs/quirks.md](../../docs/quirks.md).

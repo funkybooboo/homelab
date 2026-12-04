@@ -6,7 +6,6 @@ audiobooks work again.
 
 **Status**: SHIPPED 2026-11-26 (build + metadata restore complete;
 converge idempotent end-to-end; services live on their serve fronts)
-**Arc**: v3 (scope: [../issues.md](../issues.md) item 6)
 
 ## Acceptance criteria
 
@@ -35,6 +34,6 @@ restores from the dump archive
 
 The build design, the as-built deviations (the GPU driver
 situation, the installer-source finds, the restore saga), and the
-shipped record are in [../history.md](../history.md) (v3). The
+shipped record are in [../history.md](../history.md). The
 gotchas this build surfaced are in
 [../docs/quirks.md](../../docs/quirks.md).

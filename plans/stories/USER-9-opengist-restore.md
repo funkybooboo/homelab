@@ -6,7 +6,6 @@ snippet/gist tool for sharing code with the household.
 **Status**: DONE 2026-11-30 (operator verified: gists work;
 FRESH START, no restore; signups STAY OPEN per operator --
 household accounts welcome)
-**Arc**: v3
 
 ## As built (2026-11-30)
 

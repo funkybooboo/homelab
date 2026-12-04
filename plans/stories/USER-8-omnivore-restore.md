@@ -7,7 +7,6 @@ library survives the upstream shutdown.
 **Status**: CLOSED 2026-11-30 -- books verified rendering
             correctly by the operator; image fix deployed AND
             upstreamed as omnivore-app/omnivore#4768
-**Arc**: v3
 
 ## Acceptance criteria
 

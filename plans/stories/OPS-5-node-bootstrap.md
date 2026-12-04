@@ -6,7 +6,6 @@ tailscale, no-subscription repo, cluster join), so that a node is a
 replaceable part.
 
 **Status**: superseded 2026-11-21 by [OPS-18 node revival](./OPS-18-node-revival.md)
-**Arc**: n/a (tooling parked for future new/rebuilt nodes)
 
 ## Acceptance criteria
 

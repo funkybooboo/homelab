@@ -61,7 +61,7 @@ than rebuild-as-code. The plan:
 | `.50` - `.99` | Guest CTs/VMs: static, declared per-guest in the manifest |
 | `.100` - `.249` | DHCP pool (clients; matches the current router behavior) |
 
-- Flat single LAN, no VLANs in v1. The VLAN-aware-bridge upgrade path is
+- Flat single LAN, no VLANs initially. The VLAN-aware-bridge upgrade path is
   documented and deferrable.
 - The IP plan lives in ONE file (`infra/network/ips.yaml`), consumed by guest
   manifests, node bootstrap, and the oxlorg router playbooks.
@@ -97,7 +97,7 @@ than rebuild-as-code. The plan:
 | Engine | **Ansible only** | `community.proxmox` (~45 modules: cluster create/join, node network, storage, VM/CT lifecycle, disks, pools, HA rules, SDN, IPAM; inventory plugin; `pct`/guest-agent connection plugins run roles inside guests). No state files to corrupt |
 | Router | **oxlorg.opnsense** | aliases, firewall rules, routes, gateways, Unbound DNS, WireGuard, cron, `dhcp_reservation`. The "no router provisioner" gap in docs/legacy/network.md is closed |
 | Secrets | SOPS + age | carried over from `proxmox-iac.md`; no secrets in state, least-privilege PVE API token |
-| Terraform | **Not in v1** | If ever wanted: `bpg/proxmox` (PVE 9.x-tested) only; Telmate is dead on PVE 9 |
+| Terraform | **Not initially** | If ever wanted: `bpg/proxmox` (PVE 9.x-tested) only; Telmate is dead on PVE 9 |
 | Git flow | GitHub canonical (`funkybooboo/homelab`) + optional on-cluster forgejo mirror | Never self-hosted-only: the repo must survive the cluster it controls |
 | Apply | `make converge` from the workstation; optional self-hosted runner later, guest config only | Cluster/storage/destructive ops are human-gated forever |
 
@@ -211,7 +211,7 @@ Adding a service = one YAML in `guests/` + (usually) one role in `ansible/roles/
 - No Kubernetes (wrong tool for a personal 5-box fleet; LXC + a few VMs is
   the idiom).
 - No Ceph on this hardware ("gets complex fast" at 3 mixed nodes).
-- No VLANs in v1; no multi-env split; no Vault/cost-tagging/blue-green theater.
+- No VLANs initially; no multi-env split; no Vault/cost-tagging/blue-green theater.
 - No closed-loop push apply of cluster-level ops.
 - No gold-plating beyond what a re-run of `make converge` can prove.
 

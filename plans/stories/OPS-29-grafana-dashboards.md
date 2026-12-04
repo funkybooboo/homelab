@@ -20,6 +20,6 @@ As the operator, I want one high-level dashboard that answers "is my homelab hea
 
 ## Notes
 
-- Alert counts/types wait for the v4 alerting tier ([offsite-alerting.md](../design/offsite-alerting.md)); the panels land empty by design, labeled as such.
+- Alert counts/types wait for the alerting tier ([offsite-alerting.md](../design/offsite-alerting.md)); the panels land empty by design, labeled as such.
 - Power/cost: static watts table (one meter reading per host) + the UPS story's nut-exporter later; external utility-rate API only if a live rate is actually wanted.
-- v3 placement: pull-forwardable to run right after USER-2 if the operator wants to see the fleet before building more services.
+- Placement: pull-forwardable to run right after USER-2 if the operator wants to see the fleet before building more services.

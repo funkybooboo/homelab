@@ -8,7 +8,7 @@ As the operator, I want ntfy back early, so that everything built after it narra
 
 - [x] ntfy CT deployed from a guest manifest -- shipped 2026-11-22: guests/ntfy.yaml (vmid 103, .16, aspires), :8080 (the Debian unit binds unprivileged), https front live at https://ntfy.tail54538d.ts.net
 - [ ] Topic + phone subscription restored; the alert-helper role (publish wrapper) codified for later stories to reuse -- infra live, wiring pending: the phone subscribes (server https://ntfy.tail54538d.ts.net, topic `homelab`); the publish-wrapper role lands with the first story that alerts
-- [ ] Old credentials sourced from the phone + the v0 legacy extraction -- pending with the wiring above
+- [ ] Old credentials sourced from the phone + the legacy extraction -- pending with the wiring above
 
 ## Notes
 

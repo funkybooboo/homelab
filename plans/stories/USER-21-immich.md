@@ -6,7 +6,6 @@ mine.
 
 **Status**: building (Phase 0 done 2026-12-03; design settled
 with the operator)
-**Arc**: v3 (personal-content family)
 
 ## The settled design (operator, 2026-12-03)
 
@@ -70,7 +69,7 @@ operator ever wants a second direct backup leg.
 - [ ] Library growth visible on the storage dashboard (OPS-29c
       refine: photos dataset in the fleet-size panel)
 
-## Lenses
+## Quality review
 
 - Security: photos are private -- tailnet-only front; the CLI
   session + creds live on cronmaster's state dir (local/,

@@ -15,7 +15,6 @@ is done done, hang nothing on it.
 **Corpus**: the vault is RETIRED -- cold archive at
 /mnt/truenas/nate/knowlege_base-archive-2026-12-02.tar.gz
 (B2-backed); writebook's vzdump is the live tier-0
-**Arc**: v3 (personal-content family; depends on
 [USER-16](./USER-16-writebook.md) building the service)
 
 ## The plan (operator-led, deliberately)

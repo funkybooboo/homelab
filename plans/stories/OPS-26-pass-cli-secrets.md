@@ -9,7 +9,6 @@ disk.
 templates generated FROM the live files byte-identically, restore
 script proven live: 13/13 env files rebuilt from the vault and a
 full `make verify` green against them)
-**Arc**: v3 opening move (restores the repo's portability before
 new services pile on)
 
 ## The gap

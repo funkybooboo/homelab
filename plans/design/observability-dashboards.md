@@ -1,6 +1,6 @@
 # Observability design: Grafana dashboards + the BI layer
 
-Operator request 2026-11-26, filed before v3 continues. Companion
+Operator request 2026-11-26, filed 2026-11-26. Companion
 stories: OPS-29 (Grafana observability), USER-20 (Superset BI).
 
 ## The split rule (decide by data shape, not by tool preference)
@@ -39,9 +39,9 @@ a periodic puller also lands a row in postgres for superset.
 | GPU (temp, VRAM, transcode sessions) | DCGM exporter (NVIDIA's own) or dcgm-lite | host-level; devnodes already passthrough-adjacent |
 | UPS load / power draw | nut-exporter (pairs with OPS-25) | power panels wait for the UPS story's hardware step |
 | Packages + updates per host | node_exporter TEXTFILE collector scripts (updates-available, reboot-required, last-converge) | the canonical trick for "no exporter exists" cases |
-| Services up (ports/fronts) | blackbox exporter (ping/http probes) | pairs with the v4 offsite-alerting design (design/offsite-alerting.md) |
+| Services up (ports/fronts) | blackbox exporter (ping/http probes) | pairs with the offsite-alerting design (design/offsite-alerting.md) |
 | Tailscale (device count, key expiry, serve fronts) | textfile collector via the tailscale API (keys route works) | device routes are console-only (recorded trap) |
-| Alert counts/types | alertmanager metrics (when the v4 alerting tier lands) | the "alerts" dashboard is empty until then |
+| Alert counts/types | alertmanager metrics (when the alerting tier lands) | the "alerts" dashboard is empty until then |
 | sshd auth events (usage, failures) | already IN loki (journald) -- just needs dashboards | promtail already ships sshd units |
 | systemd restarts | node_exporter systemd collector flag + loki unit-restart events | one flag + queries |
 | Vaultwarden/media/DB row counts | textfile collectors querying each service's own DB nightly | e.g. items count, 715-movie count, navidrome tracks |
@@ -95,7 +95,7 @@ playbooks/roles/grafana/): datasources already land this way;
 dashboards + recording rules follow. A dashboard built by hand in
 the UI is unmanaged state (docs/data.md's rule: the repo is the
 backup for grafana). Recording rules land as a prometheus role rule
-file; alert rules wait for the v4 alerting tier.
+file; alert rules wait for the alerting tier.
 
 ## Superset BI -- the personal-data layer (USER-20)
 

@@ -18,7 +18,6 @@ restored AT 1.6.2 DIGEST-PINNED
 (sha256:1f15a8e3...), roll to 2.4.4 only after verification.
 BICHON_ENCRYPT_PASSWORD lives in local/bichon.env; the app's
 API key (operator-issued) in local/bichon-api.env.
-**Arc**: v3
 
 ## Acceptance criteria
 

@@ -15,7 +15,6 @@ supports QDevices for even counts), and 5 odd members already
 carry clean quorum. scripts/setup-qdevice.sh --join <node> is the
 one command when the node count is even again. The Pi never
 returns as a PVE node -- that half of the acceptance stands.
-**Arc**: v5 (folded into [OPS-17](./OPS-17-pve9-rolling-upgrade.md))
 
 ## Acceptance criteria
 
@@ -33,7 +32,7 @@ the QDevice role and PVE 9.2's HA arm/disarm exist to prevent. The old
 it (and only manages HA-managed guests -- decided, issues item 3).
 
 Under the revival path the Pi stays off (3 revived nodes carry
-quorum) and never returns as a PVE node. At v5 (OPS-17) it leaves
+quorum) and never returns as a PVE node. Later (OPS-17) it leaves
 the cluster config and returns as a QDevice. The fleet HA +
 arm/disarm decisions (issues item 3) stand; the native balancer
-arrives with the v5 platform refresh.
+arrives with the platform refresh.

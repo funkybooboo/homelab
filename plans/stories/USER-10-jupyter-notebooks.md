@@ -5,7 +5,6 @@ so analysis work continues from any device with a browser.
 
 **Status**: DONE 2026-11-30 (operator: the old CT 118 held
 nothing to save -- FRESH START, no restore)
-**Arc**: v3
 
 ## As built (2026-11-30)
 

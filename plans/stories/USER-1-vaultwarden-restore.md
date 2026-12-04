@@ -4,12 +4,11 @@ As a household member, I want vaultwarden back with the old data
 restored, so that the passwords are available again.
 
 **Status**: done -- operator unlock check pending
-**Arc**: v2
 
 ## Acceptance criteria
 
 - [x] vaultwarden deployed from a guest manifest
-- [x] Database restored from the v0 legacy extraction FIRST (it is the
+- [x] Database restored from the legacy extraction FIRST (it is the
       passwords) -- before the old rootfs is touched by anything
 - [x] HTTPS access per the issues item 4 decision; unlock + one known
       credential verified from a phone + a laptop (DONE 2026-11-23, operator)

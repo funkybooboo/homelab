@@ -3,13 +3,12 @@
 As the operator, I want the tailnet promoted to THE access layer of
 the revived platform -- one subnet router advertising the LAN,
 LE-cert serve fronts for the host UIs, and a Tailscale API token for
-the v2 automation -- so that every system is reachable from outside
+the automation -- so that every system is reachable from outside
 the house over HTTPS with no public exposure anywhere.
 
 **Status**: done (shipped 2026-11-22: the serve front pre-existed
 from the old era and verified live; the subnet router + token
 landed today; the operator verified off-LAN reachability)
-**Arc**: v1.5 (clean-out + access layer; issues item 10a, decided
 2026-11-21: secure, idiomatic, HTTPS everywhere)
 
 ## Acceptance criteria
@@ -47,4 +46,4 @@ identity. LE certs come from tailscale serve's own provisioning:
 no certbot plumbing, no HTTP exposure. The API token lands here so
 OPS-7 has device/ACL automation (auth keys for new nodes) on day
 one. The 28 dead device entries are purged with OPS-20's clean-out;
-the token then keeps the tailnet tidy from v2 on.
+the token then keeps the tailnet tidy from then on.

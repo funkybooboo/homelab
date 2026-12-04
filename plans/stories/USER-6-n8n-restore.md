@@ -5,7 +5,6 @@ credentials restored, not rebuilt by hand -- so that the old
 fleet's automations run again on the new cluster.
 
 **Status**: CLOSED 2026-11-28 (operator: "n8n is done")
-**Arc**: v3 (carved out of USER-3's build list per operator
 directive 2026-11-23: every old-fleet service gets its own story)
 
 ## Re-scope (operator directive, 2026-11-28)

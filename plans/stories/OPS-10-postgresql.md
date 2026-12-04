@@ -5,7 +5,6 @@ restored from the legacy dumps, so that the services that depend on it
 can return.
 
 **Status**: done (shipped 2026-11-22 -- the infra batch; see as-built notes)
-**Arc**: v2
 
 ## Acceptance criteria
 
@@ -13,7 +12,7 @@ can return.
       -- DONE 2026-11-22: guests/postgres.yaml (vmid 101, .14,
       thermaltake); adminer (vmid 102, .15, aspiree15) added to scope
       as the DB UI
-- [x] Databases + roles restored from the v0 legacy extraction
+- [x] Databases + roles restored from the legacy extraction
       -- DONE 2026-11-22: PGDATA from from-dump-108 restored into
       the fresh PG17 cluster (staged by scripts/stage-pgdata.sh;
       the role gates it with a marker + generates the en_US.UTF-8

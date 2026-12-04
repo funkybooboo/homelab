@@ -8,7 +8,6 @@ measurement series continues unbroken.
 ("it has no useful data in it") -- the series restarted from
 2026-12-01. CT 226 (framework, .73), container_guest,
 linuxserver image digest-pinned.
-**Arc**: v3
 
 ## Acceptance criteria (post-re-baseline)
 

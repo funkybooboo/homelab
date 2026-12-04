@@ -4,9 +4,8 @@ As the operator, I want the converge loop -- Debian CT template role,
 the guest manifest format, `make converge` -- so that a guest is one
 YAML + one role.
 
-**Status**: done (shipped 2026-11-22, same day as the v1.5 close
+**Status**: done (shipped 2026-11-22, same day as the clean-out close
 -- the era flip ran straight into the greenfield)
-**Arc**: v2
 
 ## Acceptance criteria
 
@@ -58,7 +57,7 @@ YAML + one role.
   community.general yaml callback is gone (default callback +
   result_format=yaml); mise's python3 shadows the system python
   (use /usr/bin/python3.14 for yaml checks).
-- The v1-era host_vars carried latent YAML bugs (colon+space in
+- The old host_vars carried latent YAML bugs (colon+space in
   plain scalars) that no bash parser ever tripped -- ansible's
   real parser found + fixed two in pve-framework.yml.
 

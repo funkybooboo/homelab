@@ -55,7 +55,7 @@ record of what was found and what will change.
   that no longer exist, and the live dump-archive reference.
 - debugging.md carries an incident archive and a practices section;
   both belong elsewhere.
-- network.md: the "Now" section describes a pre-v2 state with
+- network.md: the "Now" section describes an old-fleet state with
   removed guests drawn as current.
 
 ### History told in non-history files
@@ -164,4 +164,4 @@ Pass 4 touches comments only.
 ## Sequencing
 
 Passes run in order, one commit each. The work is era-independent
-and can run between v3 stories; OPS-30 carries it.
+and can run between stories; OPS-30 carries it.

@@ -5,7 +5,6 @@ topic, current, and plainly written, so the repo is easy to follow
 for a human.
 
 **Status**: SHIPPED (four passes, as-built below)
-**Arc**: era-independent hygiene
 
 ## Acceptance criteria
 

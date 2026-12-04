@@ -29,7 +29,7 @@ tmpfiles aging silently removed it on three nodes, and one scheduled run covered
 If a Saturday produces fewer archives than the fleet has guests, check the per-node task log for the tmpdir error first.
 
 Failure notifications go to PVE's notification system, whose only target is mail-to-root -- silent unless postfix relays.
-This is a known gap; the fix is a PVE notification target or the v4 alerting tier ([OPS-29](../plans/stories/OPS-29-grafana-dashboards.md) design).
+This is a known gap; the fix is a PVE notification target or the alerting design ([offsite-alerting.md](../plans/design/offsite-alerting.md)).
 
 ## TrueNAS snapshots
 
@@ -52,7 +52,7 @@ TrueNAS alerts at WARNING and above reach the phone via the ntfy alert service (
 The managed switch's config has no vzdump/B2 leg by design: it is archived into this repo ([configs/gs1900/](../configs/gs1900/)) and rides the repo's own backup story.
 Nothing else runs on the switch.
 
-- **Single pool holds live disks and backups.** If truenas dies, live state, vzdump artifacts, and snapshots go together. The B2 copy is the only off-box copy. PBS (OPS-14, v4) adds a second restore path with restore drills.
+- **Single pool holds live disks and backups.** If truenas dies, live state, vzdump artifacts, and snapshots go together. The B2 copy is the only off-box copy. PBS (OPS-14) adds a second restore path with restore drills.
 - **SYNC means mirror**: locally-deleted files leave B2 on the next run. Retention would need COPY mode or `--backup-dir`.
 - **The restore path is untested end-to-end.** A backup counts only after a quarterly restore drill (OPS-14 acceptance).
 

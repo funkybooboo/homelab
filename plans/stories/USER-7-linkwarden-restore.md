@@ -6,7 +6,6 @@ archive keeps growing where it left off.
 
 **Status**: CLOSED 2026-11-29 (operator signed in with old
             credentials; links + collections live)
-**Arc**: v3 (carved out of USER-3's build list per operator
 directive 2026-11-23)
 
 ## Acceptance criteria

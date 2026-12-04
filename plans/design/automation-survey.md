@@ -1,19 +1,19 @@
-# v4 era survey -- Phase 0 (research + Q&A, no building)
+# The automation survey (research + Q&A before the build)
 
-Date: 2026-12-04. The era-opening protocol's Phase 0 for the
-automation-polish arc. Companion stories: OPS-12/13/14/15/16/25/27
+Date: 2026-12-04. The research pass over the automation stories
+before they build. Companion stories: OPS-12/13/14/15/16/25/27
 + OPS-29 (pulled forward by operator request: "all things
-grafana" first) + USER-20 (ruled into v4) + the alerting story
+grafana" first) + USER-20 + the alerting story
 (needs a number; the offsite-alerting design is its home).
 
 Inputs re-read: observability-dashboards.md, homelab-auto-repair.md
 (mechanism superseded by OPS-16; diagnosis halves stand),
-quality-lenses.md (the lens audit below), offsite-alerting.md,
+review-checklist.md (the quality review below), offsite-alerting.md,
 auto-update.md (OPS-13's shipped-decision record),
 cronmaster-scheduled-jobs.md, OPS-11/12/13/14/15/16/25/27/29,
 USER-20.
 
-## Live scout (fleet drift since the 2026-11-26 lens audit)
+## Live scout (fleet drift since the 2026-11-26 quality review)
 
 - **prometheus: 48 targets, ALL UP.** The audit's snapshot said 14
   targets / 12 guests; the manifest-derived scrape config scaled
@@ -40,7 +40,7 @@ USER-20.
   it. Filed: codify into defaults (issues item).
 - **the debbie watcher: ACTIVE** (homelab-watch.timer) -- the
   heartbeat the off-site dead-man's switch will watch.
-- **alertmanager: NOT deployed** (v4 item, per design).
+- **alertmanager: NOT deployed** (per design).
 - **PBS: not deployed**; vzdump Saturdays are the baseline.
 - **mise 2026.12.2 live on debbie** (OPS-27's front door ready).
 - **UPS: hardware state unconfirmed** (BE600M1 in hand? gates
@@ -52,7 +52,7 @@ USER-20.
   watch rides it). n8n API key: local/n8n-api.env exists,
   unprobed.
 
-## Story walks (lenses -> answers landing in acceptance)
+## Story walks (the review: answers land in acceptance)
 
 **OPS-29 grafana (the operator's named first build).** 29a's
 collector gaps are all closeable: pve-exporter (token proven),
@@ -63,14 +63,14 @@ VOID: cronmaster is live, so collectors are cronmaster jobs from
 day one. 29b/29c provision from the grafana role: needs the creds
 mechanism (scout finding above) + recording rules in the
 prometheus role. Alert-count panels stay empty by design until
-the alerting story. Visibility lens: the whole story IS the
-lens; security lens: grafana front is tailnet-only, the API key
+the alerting story. Visibility check: the whole story IS the
+check; security check: grafana front is tailnet-only, the API key
 scopes to dashboards-provisioning.
 
 **OPS-15 drift detection.** `make verify` on a timer -> ntfy.
 Open: WHERE it runs -- debbie (the single ops workstation;
 scheduled jobs would die with it) vs a runner CT (the same
-question OPS-12's runner answers). Reliability lens: the drift
+question OPS-12's runner answers). Reliability check: the drift
 watcher must not share a power supply with... it's a fleet-internal
 job, but the VPS dead-man's switch should ALSO cover the verify
 heartbeat once the alerting tier lands.
@@ -79,7 +79,7 @@ heartbeat once the alerting tier lands.
 remote is github (forgejo mirrors) -- a runner reacts to pushes
 in either; needs the operator's still-wanted? call (the story
 acknowledges the cost; manual converge is boring-good now).
-Security lens: the runner may only invoke guest-config converge;
+Security check: the runner may only invoke guest-config converge;
 cluster/storage/destructive stay human-gated BY ITS ALLOWLIST.
 
 **OPS-13 auto-update port.** The shipped S-variant decisions
@@ -87,7 +87,7 @@ stand; the port drops GL-MT2500-era assumptions -- the router
 tier is now OPNsense (V1210): notify-only, polled via the
 firmware API (scripts/opnsense.sh proven). Truenas notify-only
 stays (midclt proven). The pending-updates textfile collector
-(OPS-29a) becomes the between-passes CVE view the lens audit
+(OPS-29a) becomes the between-passes CVE view the quality review
 asked for.
 
 **OPS-14 PBS.** Datastore on truenas (operator provisions
@@ -98,7 +98,7 @@ deliverable; vzdump dataset retires only after it.
 **OPS-16 auto-repair.** Engine (n8n) live; missing: flows-as-code
 (USER-6 restore first), the ntfy-topic -> n8n ingestion path, and
 the safe-heal allowlist. Depends on the alerting story + 29a
-probes. Stays LAST in the era (self-minding tier).
+probes. Stays last on purpose (the self-minding work).
 
 **OPS-25 UPS.** Design complete (NUT on the Pi, choreography,
 two-tier notification pairing with the off-site switch). Gated
@@ -107,8 +107,8 @@ battery). The nut-exporter feeds the 29c power dashboard.
 
 **OPS-27 mise.** Mechanical port + the doc sweep (grep is the
 acceptance test). Nothing depends on it. EARLY is better than
-late: every v4 story will write docs; do the make -> mise flip
-BEFORE the era's docs multiply, or keep `make` shims during the
+late: every story here writes docs; do the make -> mise flip
+before the docs multiply, or keep `make` shims during the
 transition. Operator call on timing.
 
 **The alerting story (needs a number -- OPS-36).** Design
@@ -119,16 +119,16 @@ First recurring paid dependency since B2. Alertmanager enters
 here. Pairs with OPS-25's two-tier outage notification and
 OPS-29's empty alert panels. NEEDS THE OPERATOR'S VPS GO.
 
-**OPS-11 (v2 leftover).** Its two unchecked items (dashboards,
+**OPS-11 (leftover).** Its two unchecked items (dashboards,
 alert routing) are now exactly OPS-29b/c + the alerting story.
 Proposal: close OPS-11 as superseded-by, fold its record into
 history -- bookkeeping, not a build.
 
-**USER-20 (superset BI).** In v4, after OPS-29's habits. Clean-
+**USER-20 (superset BI).** After OPS-29.s habits. Clean-
 API sources first (github, codeberg, privacy.com, cloaked,
 exercism, codecrafters, ollama, opencode); export-shaped sources
-get the drop-box. Operator-minted creds per source (identity
-rule). The split rule is recorded; no new questions beyond
+get the drop-box. Operator-minted creds per source (the operator
+mints them). The split rule is recorded; no new questions beyond
 credentials timing.
 
 ## Lens-gap rows the audit marked "to file" (filed today)
@@ -138,7 +138,7 @@ credentials timing.
   (the single-unrecoverable artifact)
 - truenas root ssh -> API-only over time
 
-## Access proofs (era needs)
+## Access proofs
 
 Proven: PVE API token, truenas midclt, opnsense RESTCONF
 (scripts/opnsense.sh), ntfy (live watcher traffic), n8n UI up,

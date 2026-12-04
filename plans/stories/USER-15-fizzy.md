@@ -8,7 +8,6 @@ boards (projects, chores, plans) live on our hardware.
 Deployed 2026-12-01; operator signup done (SMTP via the bridge
 delivered the code; the API token is in local/fizzy-api.env,
 verified); the first board rides household use.
-**Arc**: v3
 
 ## Acceptance criteria
 

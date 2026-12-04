@@ -11,8 +11,7 @@ into books deliberately).
 **Status**: CLOSED 2026-12-02 (operator-verified: joined,
 "good to go"). The story's real product was always USER-17:
 the knowledge-base organization conversation (ADR-0025) is
-the next item in v3's order
-**Arc**: v3
+the next item in the roadmap's order
 
 ## Acceptance criteria
 

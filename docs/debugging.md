@@ -51,6 +51,6 @@ pg_stat_activity_count                 # postgres connections
   service with `tailnet_serve` is under watch on the next cycle.
 - Retention: 14 days of logs (loki), about 15 days of metrics
   (prometheus).
-- Alerting is the lean tier: debbie-side checks to ntfy. The v4
+- Alerting is the lean tier: debbie-side checks to ntfy. The
   upgrade path (prometheus rules + alertmanager) is in the
   [offsite alerting design](../plans/design/offsite-alerting.md).

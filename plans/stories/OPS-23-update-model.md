@@ -1,12 +1,11 @@
-# OPS-23: The v2 update + maintenance model
+# OPS-23: The update + maintenance model
 
 As the operator, I want every node and guest to carry an update plan
 BEFORE more guests stand up, so that the fleet is born patchable.
 
 **Status**: done (2026-11-22 -- the model is live; see the ticks;
 `make update` first pass verified green + no reboot flags)
-**Arc**: v2 (pulled forward from OPS-13's v4 scope; the full port --
-ntfy digests, scheduled drift -- stays v4)
+ntfy digests, scheduled drift -- stays unscheduled)
 
 ## Acceptance criteria
 

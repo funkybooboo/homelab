@@ -2,7 +2,7 @@
 
 **Status**: current (research snapshot; supersedes nothing)
 **Why**: operator asked for a survey of comparable projects + best
-practices to refine the plan, repo structure, and docs before v2
+practices to refine the plan, repo structure, and docs before the rebuild
 builds on them. Gathered via curl against GitHub's API + raw docs
 (no web-browsing tool; sources below are verifiable).
 
@@ -54,7 +54,7 @@ builds on them. Gathered via curl against GitHub's API + raw docs
    provisioning.
 4. **Identity/RBAC.** lae.proxmox manages PVE RBAC as code --
    validating our nate@pam + scoped-token model as the
-   idiomatic target state for v2's converge loop.
+   idiomatic target state for the converge loop.
 5. **SSH.** Our harden-ssh.sh covers Mozilla's headline items
    (password auth off, root key-only for PVE inter-node ops).
    One gap taken (below).
@@ -71,7 +71,7 @@ builds on them. Gathered via curl against GitHub's API + raw docs
 
 - **11 -- Secrets in git (SOPS/age) vs gitignored local/.** The
   ecosystem standard encrypts secrets INTO the repo; our
-  local/ keeps them out entirely (identity rule: repo = the
+  local/ keeps them out entirely (the standing rule: repo = the
   reproducible backup of state -- secrets being outside means
   bare-metal rebuilds need manual secret re-entry).
 - **12 -- Guest lifecycle: ansible-only vs terraform.** bpg

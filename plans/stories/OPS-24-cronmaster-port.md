@@ -27,7 +27,6 @@ crontab with BOTH ported jobs (the real job list -- two jobs,
 not a db), the job repos with their live .env creds, and the
 proton pass-cli session -- all extracted to
 legacy-extraction/from-dump-127 and staged by the role.
-**Arc**: v3 (paired with USER-5 as the two from-scratch
 next-builds; runs after it)
 **Design context**:
 [../design/cronmaster-scheduled-jobs.md](../design/cronmaster-scheduled-jobs.md)
@@ -66,7 +65,7 @@ next-builds; runs after it)
       topic); job secrets in the pass vault via the OPS-26
       pattern (no secrets in job definitions or manifests)
 
-## Lenses
+## Quality review
 
 - Security: job secrets in the pass vault; jobs run under the
   operator identity; no secrets in job definitions.

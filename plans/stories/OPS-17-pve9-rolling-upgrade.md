@@ -14,8 +14,7 @@ EVAPORATED at the revival: the cluster already ran PVE 9.2
 needed). The surviving pieces -- the Pi QDevice re-role, pve-balance's
 replacement by the native Dynamic Load Balancer, the router
 re-platform (OPS-3/OPS-6), framework's stability check -- continue
-as the v5 arc per this file's criteria.
-**Arc**: v5 (after the running fleet is converged by v2-v4)
+, per this file.s criteria.
 
 ## Acceptance criteria
 
@@ -35,7 +34,7 @@ as the v5 arc per this file's criteria.
 ## Notes
 
 This is where every greenfield platform goal lands, in the order that
-keeps services running: services first (revival, v1), IaC second
-(v2-v4), platform last (v5). The oxlorg.opnsense release must be
+keeps services running: services first, IaC second
+platform last. The oxlorg.opnsense release must be
 pinned to the OPNsense version at re-platform time (never upgrade
 OPNsense ahead of the collection).

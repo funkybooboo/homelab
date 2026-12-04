@@ -9,7 +9,6 @@ household chat lives on our hardware instead of a vendor's.
 informally from here -- campfire IS the household chat now
 (and, per the 2026-12-02 directive, n8n's ops channel: see
 plans/design/n8n-workflow-ideas.md)
-**Arc**: v3
 
 ## Acceptance criteria
 

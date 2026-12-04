@@ -1,6 +1,6 @@
 # playbooks/
 
-The v2 IaC skeleton (OPS-7):
+The IaC skeleton (OPS-7):
 
 - `site.yml` -- the `make converge` entrypoint (template + guests).
 - `templates.yml` -- ensure the base Debian CT template on

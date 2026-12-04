@@ -31,11 +31,11 @@ a port-to-cronmaster note.
 - The observability design's "systemd timers" wording for
   collectors: read as "cronmaster jobs once cronmaster is live;
   timers only as a temporary measure."
-- The security lens (quality-lenses.md): every job's secrets
+- The security check (review-checklist.md): every job's secrets
   land in the pass vault (OPS-26 pattern); jobs run under the
   operator identity; job logs ship to loki like any service.
 
-## Reliability lens
+## Reliability check
 
 cronmaster becomes a dependency of the jobs it runs; its own
 recovery is `onboot: true` + converge, and a dead cronmaster is

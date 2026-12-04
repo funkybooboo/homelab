@@ -7,7 +7,6 @@ everyday workflows return.
 **Status**: done (shipped 2026-11-27, closed 2026-11-28 with the
 operator verifying freshrss -- 208 feeds, 32k entries, reading fine
 -- and excalidraw live in the browser)
-**Arc**: v3 (scope: [../issues.md](../issues.md) item 6)
 
 ## Acceptance criteria
 

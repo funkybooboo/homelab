@@ -5,7 +5,6 @@ that the docs I code and learn against are always reachable and
 mine.
 
 **Status**: planned (operator: important)
-**Arc**: v3 (personal-content family)
 
 ## Workflow
 
@@ -21,7 +20,7 @@ not.
       (docs/data.md media class)
 - [ ] Served via the tailnet front
 
-## Lenses
+## Quality review
 
 - Visibility: nothing to watch beyond the front being up.
 - Scalability: content size is bounded (tens of GB); growth is

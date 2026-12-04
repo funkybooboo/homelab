@@ -1,6 +1,6 @@
 # OPS-11: the monitoring pair
 
-As the operator, I want prometheus + grafana watching the rebuild from v2 onward, so that the fleet is observable while it is being rebuilt, not only after.
+As the operator, I want prometheus + grafana watching the rebuild from the start, so that the fleet is observable while it is being rebuilt, not only after.
 
 **Status**: in progress (the pair + loki live 2026-11-22; dashboards + alerts land as used)
 
@@ -13,5 +13,5 @@ As the operator, I want prometheus + grafana watching the rebuild from v2 onward
 ## Notes
 
 The old stack is described in `docs/observability.md` (as-built 2026-08-30) + the old build plan (in git history; treat as input).
-Loki/centralized logging is intentionally out of scope here; revisit after v4.
+Loki/centralized logging is intentionally out of scope here; revisit later.
 Build fresh: manifests + roles; scrape targets are the new fleet as it lands; dashboards rebuilt fresh (old grafana data sits in dump 123 if a restore is ever wanted); ntfy is the alert channel (OPS-8).

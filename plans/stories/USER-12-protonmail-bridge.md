@@ -24,7 +24,6 @@ stale; the current pair was read via the bridge CLI ('info 0',
 needs a pty via script(1), service stopped) and pushed into
 bichon through its REST API; saved in Proton Pass (personal
 vault, 'protonmail-bridge (homelab)').
-**Arc**: v3
 
 ## Acceptance criteria
 

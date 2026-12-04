@@ -2,13 +2,12 @@
 
 As the operator, I want the old fleet's remains -- the surviving CTs,
 the templates, the HA orphan resources, and the tailnet's dead device
-entries -- removed so that v2 builds on a bare, truthful platform
+entries -- removed so the rebuild starts on a bare, truthful platform
 with nothing stale left for the IaC to drift against.
 
 **Status**: done (shipped 2026-11-22 -- the bare-cluster era flip:
 guests, HA, images, fossil configs, and the tailnet graveyard all
 swept; verified via the PVE API)
-**Arc**: v1.5 (clean-out + access layer; the plan-shift story: old
 CTs are cleaned out, NOT revived -- operator directive, revival
 evening 2026-11-21; issues item 8's second revision)
 
@@ -38,7 +37,7 @@ evening 2026-11-21; issues item 8's second revision)
       debbie, kelsey-laptop, MacBook Air), serve front still 200.
       Keys already clean (exactly one API token); ACL stays
       default allow-all (considered accept). Bonus delivered:
-      jellyfin/navidrome hostnames freed for the fresh v2 CTs
+      jellyfin/navidrome hostnames freed for the fresh CTs
 - [x] pve-ha-lrm verified armed on the 4 real nodes (Pi = witness,
       no LRM by design); framework's LRM was found INACTIVE SINCE
       BOOT and started -- it is enabled, so it survives reboots

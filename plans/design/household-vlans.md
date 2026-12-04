@@ -15,18 +15,18 @@ The full design behind the VLAN-split decision.
 ## The ladder (operator directive: "level 2 now, eventually
 level 3")
 
-Every later rung is additive with zero re-addressing:
+Every later VLAN is additive with zero re-addressing:
 
-| Rung | VLAN | Subnet | Who | Trigger |
-|------|------|--------|-----|---------|
-| homelab | 10 | 192.168.1.0/24 | operator infra + operator devices (debbie, phones, laptops) | built (today's flat LAN, unchanged) |
-| household | 20 | 192.168.2.0/24 | wife's computer, TV, non-homelab gear | the switch (this design) |
-| IoT | 30 | 192.168.3.0/24 | internet-only smart devices | first smart-home device |
-| cameras | 40 | 192.168.4.0/24 | no internet at all, NVR access only | operator buys cameras (pairs with frigate) |
-| guest | 50 | 192.168.5.0/24 | internet + client isolation | visitors want Wi-Fi |
-| infra-mgmt | tbd | tbd | admin pages of infra devices | fleet grows devices with admin pages (the switch is the first) |
+| VLAN | Subnet | Who | Trigger |
+|------|--------|-----|---------|
+| 10 | 192.168.1.0/24 | operator infra + operator devices (debbie, phones, laptops) | built (today's flat LAN, unchanged) |
+| 20 | 192.168.2.0/24 | wife's computer, TV, non-homelab gear | the switch (this design) |
+| 30 | 192.168.3.0/24 | internet-only smart devices | first smart-home device |
+| 40 | 192.168.4.0/24 | no internet at all, NVR access only | operator buys cameras (pairs with frigate) |
+| 50 | 192.168.5.0/24 | internet + client isolation | visitors want Wi-Fi |
+| tbd | tbd | admin pages of infra devices | fleet grows devices with admin pages (the switch is the first) |
 
-## Day-one shape (rung 20)
+## Day-one shape (VLAN 20)
 
 - Household devices stay together on VLAN 20 so casting/mDNS keeps
   working between them; casting INTO the homelab stops.
@@ -41,7 +41,7 @@ Every later rung is additive with zero re-addressing:
 ## Hardware facts (verified, not recall)
 
 - The Protectli V1210 has exactly TWO physical ports: igc0 = lan,
-  igc1 = wan. Rung 20 is a router-on-a-stick build: igc0 becomes
+  igc1 = wan. VLAN 20 is a router-on-a-stick build: igc0 becomes
   an 802.1Q trunk (VLAN 10 native/untagged so the current flat
   LAN is byte-identical; VLAN 20 tagged); the switch uplink
   mirrors it. igc0 advertises hardware VLAN tagging (Atom does
@@ -68,11 +68,11 @@ Every later rung is additive with zero re-addressing:
 - Trunk saturation: at this fleet's scale the trunk carries only
   household internet + allow-listed media (tens of Mbps); the
   "certain under load" claim is true only for a future cameras
-  rung. The -24E may lack SFP -- the SFP mitigation is
+  VLAN. The -24E may lack SFP -- the SFP mitigation is
   unverified.
 - mDNS reflector becomes necessary the first time a casting
   device lands on a different VLAN than the phone casting to it.
 - The Atom router carries all inter-VLAN routing, so the media
-  path never crosses a rung (same-subnet stays switch fabric).
+  path never crosses a VLAN (same-subnet stays switch fabric).
 - Day-one behavior note: household devices are DHCP .100-.249 on
   the flat LAN today; the move is a VLAN 20 re-address.
