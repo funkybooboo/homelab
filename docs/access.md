@@ -7,10 +7,9 @@ LAN-direct also works (`http://<ip>:<port>`) for appliances without tailscale.
 
 | Guest | URL | Sign-in | First-use notes |
 | --- | --- | --- | --- |
-| postgres | (no UI; `psql -h postgres.tail54538d.ts.net` or .14) | user `nate` + password in `local/pg-operator.env` | the shared cluster; every application tenant is gone (the isolation arc, 2026-12-04) -- its fate is an operator call |
 | opnsense (the router) | tailnet `opnsense.tail54538d.ts.net`; UI at `https://192.168.1.1` | router admin; API key in `local/opnsense-api.env` | the tailnet exit node + subnet router (192.168.1.0/24); every away device selecting it gets home LAN + the Proton exit; the house rides Proton with automatic WAN failover (gateway switching) |
 | gs1900 (the switch) | no web UI (the image has no LuCI); `ssh root@192.168.1.2` | the fleet key only (password auth off) | the managed switch running the LAN flat; runs no DHCP/DNS (OPNsense owns both); the runbook is [switch.md](./switch.md); configs archived in [configs/gs1900/](../configs/gs1900/) |
-| adminer | https://adminer.tail54538d.ts.net | server `192.168.1.14:5432`, user `nate`, same password | the DB admin UI; pick a database from the dropdown |
+| adminer | https://adminer.tail54538d.ts.net | the per-app servers: `192.168.1.52:5432` (forgejo), `192.168.1.65:5432` (freshrss), `192.168.1.66:5432` (linkwarden), `192.168.1.58:3306` (sync); user = the per-service role, password in `local/*.env` | the DB admin UI -- the databases are per-CT sidecars now, each LAN-published for it (the old shared-cluster posture) |
 | ntfy | https://ntfy.tail54538d.ts.net | open (topics are the access control) | subscribe from the phone app: add server, topic `homelab`; alert wiring lands with the service stories |
 | prometheus | https://prometheus.tail54538d.ts.net | open (read-only) | Status > Targets should show the whole fleet up (incl. the forgejo-app job) |
 | grafana | https://grafana.tail54538d.ts.net | `admin` + the operator's grafana password (changed from the default at first login) | datasources (prometheus + loki) are pre-provisioned; build dashboards in the UI (old dashboards sit in the dump archive, see archive.md) |

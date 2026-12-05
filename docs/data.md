@@ -29,7 +29,7 @@ Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exe
 | freshrss | own postgres sidecar (in-CT, phase 2 shipped 2026-12-04) | the restored config's MagicDNS db host never resolved in-guest (quirks) -- the app ran db-broken until the fold moved the database in; dump restored, per-service app role |
 | linkwarden | own postgres sidecar (in-CT, phase 2 shipped 2026-12-04) | 3,091 links + 62 collections restored exact-count; the same per-service password the shared tenant ran; meili + database + app in one CT -- the isolation arc's showcase |
 | forgejo | own postgres sidecar, app on the container mechanism (phase 3 shipped 2026-12-04) | the hub converted from native binary to the digest-pinned container with its database as the compose sidecar; data + app.ini never moved (identical-path binds); the native install stays on disk as the one-command rollback |
-| syncstorage | shared mysql CT 107 (grandfathered) | upstream is mysql-only; retirement phase 3: mysql into the sync CT |
+| syncstorage | own mysql sidecar, in the sync CT (phase 3 shipped 2026-12-05) | the arc's last fold: the same 8.0.46 digest CT 107 ran, dump-restored, both databases (syncstorage + tokenserver); CT 107 then retired |
 | bichon CT 224 | sqlite + blobs + tantivy index, in-CT under /data | self-contained mail archive; tier-0 vzdump of record; the proton source lives in bridge CT 225 |
 | protonmail-bridge CT 225 | gpg keyring + bridge config, in-CT home | stateful only for the pairing; a re-pair regenerates creds (quirks) |
 | speedtest CT 226 | sqlite, in-CT under /config | self-contained; the series is the product; API token local/speedtest-api.env |

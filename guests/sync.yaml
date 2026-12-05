@@ -21,7 +21,8 @@ node: pve-prodesk
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm
 cores: 2
-memory: 1024
+memory: 2048     # 1024 was app-only; the bundled mysql sidecar rides
+                  # the same cgroup now (the isolation arc's last leg)
 swap: 512
 disk: 8
 ip: 192.168.1.58
@@ -52,6 +53,32 @@ container:
     SYNC_STORAGE__DATABASE_URL: "env:SYNC_STORAGE__DATABASE_URL"
     SYNC_SYNCSTORAGE__DATABASE_URL: "env:SYNC_SYNCSTORAGE__DATABASE_URL"
     SYNC_TOKENSERVER__DATABASE_URL: "env:SYNC_TOKENSERVER__DATABASE_URL"
+  depends_on:         # start-order: the database answers before the
+    - database        # app asks (no healthcheck either; --wait treats
+                      # running as ready)
+  sidecars:
+    - name: database
+      # the bundled mysql (OPS-46, ADR-0023 phase 3 -- the arc's last
+      # leg): syncstorage leaves shared CT 107. The SAME 8.0.46
+      # digest CT 107 ran, so the dump restored clean; the SAME env
+      # tokens (root + sync passwords) -- the rotation queue owns
+      # them, no new values minted. LAN-published like the old
+      # shared instance: adminer + operator tooling reach it.
+      image: mysql
+      digest: "sha256:62fb722c78b24245ddff1796a0fcee4a49cc5b87e0aaaf20c92d1da9e0a2497b"   # 8.0.46
+      port: 3306        # LAN-published (0.0.0.0): adminer + operator
+      target: 3306
+      listen_ip: "0.0.0.0"
+      volumes:
+        - "/opt/app/mysql:/var/lib/mysql"   # the image entrypoint
+          # chowns this as root before dropping to the mysql uid,
+          # so a root-owned bind is fine
+      env:
+        MYSQL_ROOT_PASSWORD: "env:MYSQL_ROOT_PASSWORD"   # local/, the
+                                  # same token CT 107 consumed
+        MYSQL_DATABASE: syncstorage
+        MYSQL_USER: sync
+        MYSQL_PASSWORD: "env:SYNC_DB_PASSWORD"
 tailnet: true
 tailnet_serve: 8000      # https://sync.tail54538d.ts.net
 mounts: []

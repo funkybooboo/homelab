@@ -35,6 +35,9 @@ container:
       # died every run from 2026-12-03 until this fold).
       image: docker.io/library/postgres
       digest: "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"   # 17.12
+      port: 5432        # LAN-published (0.0.0.0): adminer + operator
+      target: 5432      # psql reach the bundled db (the old shared-
+      listen_ip: "0.0.0.0"   # cluster posture) -- password still gates
       shm_size: 128mb
       volumes:
         - "/opt/app/postgres:/var/lib/postgresql/data"   # the image

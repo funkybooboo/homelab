@@ -66,7 +66,7 @@ services:
     restart: unless-stopped
 {% if sc.port is defined %}
     ports:
-      - "127.0.0.1:{{ sc.port }}:{{ sc.target | default(80) }}"
+      - "{{ sc.listen_ip | default('127.0.0.1') }}:{{ sc.port }}:{{ sc.target | default(80) }}"
 {% endif %}
 {% if sc.env is defined %}
     environment:

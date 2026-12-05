@@ -35,7 +35,8 @@ each gated on a verified post-migration vzdump)
    (out of shared CT 101) -- shipped 2026-12-04
 3. crown jewels: forgejo's database (shipped 2026-12-04 with the
    app's conversion to the container mechanism), then syncstorage's
-   mysql (open, OPS-46)
+   mysql (shipped 2026-12-05) -- the schedule is COMPLETE; both
+   shared database guests retired with zero application tenants
 
 ## What ADR-0024 supersedes here
 

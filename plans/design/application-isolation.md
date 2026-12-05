@@ -69,7 +69,7 @@ k3s is a hosting platform, not an isolation mechanism.
 | freshrss (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
 | linkwarden (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
 | forgejo (db in shared postgres CT 101) | VIOLATION (phase 3) -- RETIRED 2026-12-04 | own bundled postgres, shipped WITH the app's conversion to the container mechanism (OPS-46); CT 101 holds no application tenants |
-| syncstorage (mysql CT 107, the operator's live browser data) | VIOLATION (phase 3 -- crown jewel) | own bundled mysql; one maintenance window, backup-first |
+| syncstorage (mysql CT 107, the operator's live browser data) | VIOLATION (phase 3) -- RETIRED 2026-12-05 | own bundled mysql, same drill; CT 107 retired with it -- the audit's last violation closed |
 | ntfy, prometheus/loki, grafana, cronmaster | EXEMPT | fleet control-plane (rule 3) |
 
 Phase 1 shipped 2026-12-04 ([OPS-33](../stories/OPS-33-meili-into-linkwarden.md)).

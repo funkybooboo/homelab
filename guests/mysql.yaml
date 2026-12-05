@@ -1,16 +1,12 @@
-# mysql.yaml -- the shared MySQL layer (USER-5 decision #20:
-# postgres is impossible for firefox sync upstream -- syncstorage-rs
-# speaks mysql/spanner/sqlite -- so the operator's mysql-own-guest
-# proposal became the fleet's second shared DB, sibling to postgres
-# CT 101. Other mysql-native services land here as they arrive.
-#
-# LAN-reachable like postgres (the flat-LAN posture until the VLAN
-# rungs close it); rootfs NODE-LOCAL (databases abhor NFS blips --
-# the loki/vaultwarden reasoning); mysql:8.0.46 digest-pinned per
-# the container doctrine, never a vendor apt repo.
+# mysql.yaml -- RETIRED 2026-12-05 (the isolation arc's last leg,
+# OPS-46): syncstorage's database moved into the sync CT as the
+# mysql compose sidecar (same 8.0.46 digest); this shared guest
+# held nothing else. The file stays as the destroy declaration;
+# the pre-retirement vzdump (2026-12-05) + sync-premove dump on
+# pve-backups keep every byte recoverable.
 name: mysql
 vmid: 107
-state: present
+state: absent
 node: pve-thermaltake
 template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm         # DB rootfs: node-local, survives truenas outages
