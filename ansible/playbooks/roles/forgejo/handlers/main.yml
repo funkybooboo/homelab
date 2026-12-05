@@ -1,5 +1,9 @@
-- name: restart forgejo
+- name: reload systemd
   ansible.builtin.systemd:
-    name: forgejo
+    daemon_reload: true
+
+- name: restart app compose
+  ansible.builtin.systemd:
+    name: app-compose
     state: restarted
     daemon_reload: true

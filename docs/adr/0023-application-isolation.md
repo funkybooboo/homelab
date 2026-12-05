@@ -30,10 +30,12 @@ storage, however many containers its upstream compose ships.
 ## Retirement schedule (grandfathered violations, one per window,
 each gated on a verified post-migration vzdump)
 
-1. meilisearch CT 220 folds into linkwarden's CT (OPS-33)
+1. meilisearch CT 220 folds into linkwarden's CT (OPS-33) -- shipped 2026-12-04
 2. freshrss, then linkwarden, get their own bundled postgres
-   (out of shared CT 101)
-3. crown jewels: forgejo's database, then syncstorage's mysql
+   (out of shared CT 101) -- shipped 2026-12-04
+3. crown jewels: forgejo's database (shipped 2026-12-04 with the
+   app's conversion to the container mechanism), then syncstorage's
+   mysql (open, OPS-46)
 
 ## What ADR-0024 supersedes here
 

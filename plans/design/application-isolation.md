@@ -68,7 +68,7 @@ k3s is a hosting platform, not an isolation mechanism.
 | meilisearch CT 220 | VIOLATION (phase 1) -- RETIRED 2026-12-04 | folded into linkwarden's CT (OPS-33 shipped: the `meili` compose sidecar, index copied in); the guest is state: absent, its vzdump retained |
 | freshrss (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
 | linkwarden (db in shared postgres CT 101) | VIOLATION (phase 2) | gets its own bundled postgres |
-| forgejo (db in shared postgres CT 101) | VIOLATION (phase 3 -- crown jewel) | own bundled postgres; one maintenance window, backup-first |
+| forgejo (db in shared postgres CT 101) | VIOLATION (phase 3) -- RETIRED 2026-12-04 | own bundled postgres, shipped WITH the app's conversion to the container mechanism (OPS-46); CT 101 holds no application tenants |
 | syncstorage (mysql CT 107, the operator's live browser data) | VIOLATION (phase 3 -- crown jewel) | own bundled mysql; one maintenance window, backup-first |
 | ntfy, prometheus/loki, grafana, cronmaster | EXEMPT | fleet control-plane (rule 3) |
 

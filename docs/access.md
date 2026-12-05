@@ -7,7 +7,7 @@ LAN-direct also works (`http://<ip>:<port>`) for appliances without tailscale.
 
 | Guest | URL | Sign-in | First-use notes |
 | --- | --- | --- | --- |
-| postgres | (no UI; `psql -h postgres.tail54538d.ts.net` or .14) | user `nate` + password in `local/pg-operator.env` | the hub's `forgejo` database is live here |
+| postgres | (no UI; `psql -h postgres.tail54538d.ts.net` or .14) | user `nate` + password in `local/pg-operator.env` | the shared cluster; every application tenant is gone (the isolation arc, 2026-12-04) -- its fate is an operator call |
 | opnsense (the router) | tailnet `opnsense.tail54538d.ts.net`; UI at `https://192.168.1.1` | router admin; API key in `local/opnsense-api.env` | the tailnet exit node + subnet router (192.168.1.0/24); every away device selecting it gets home LAN + the Proton exit; the house rides Proton with automatic WAN failover (gateway switching) |
 | gs1900 (the switch) | no web UI (the image has no LuCI); `ssh root@192.168.1.2` | the fleet key only (password auth off) | the managed switch running the LAN flat; runs no DHCP/DNS (OPNsense owns both); the runbook is [switch.md](./switch.md); configs archived in [configs/gs1900/](../configs/gs1900/) |
 | adminer | https://adminer.tail54538d.ts.net | server `192.168.1.14:5432`, user `nate`, same password | the DB admin UI; pick a database from the dropdown |
@@ -19,7 +19,7 @@ LAN-direct also works (`http://<ip>:<port>`) for appliances without tailscale.
 | campfire | https://campfire.tail54538d.ts.net | accounts created at first run (open the front and follow the wizard) | household chat (USER-14); the wizard's admin email is shown on the login page |
 | fizzy | https://fizzy.tail54538d.ts.net | signup with any email; the code is emailed to that address (fizzy's SMTP rides the protonmail bridge .72:587) | household kanban boards (USER-15) |
 | writebook | https://writebook.tail54538d.ts.net | accounts created at first run | long-form writing + the knowledge base (USER-16/17, ADR-0025) |
-| forgejo | https://forgejo.tail54538d.ts.net | `nate` + the web password in the operator's Proton Pass vault (item `forgejo-web`) | the git hub (349 repos); API tokens in `local/forgejo-*.env`; sync legs: gitea-mirror nightly -> hub, push mirrors -> codeberg |
+| forgejo | https://forgejo.tail54538d.ts.net | `nate` + the web password in the operator's Proton Pass vault (item `forgejo-web`) | the git hub (350 repos); the app runs as the digest-pinned container with its database as the in-CT sidecar (OPS-46, 2026-12-04); API tokens in `local/forgejo-*.env`; sync legs: gitea-mirror nightly -> hub, push mirrors -> codeberg |
 | gitea-mirror | https://gitea-mirror.tail54538d.ts.net | UI open; API key in `local/gitea-mirror-api.env` | github -> hub sync app; nightly 22:00 |
 | jellyfin | https://jellyfin.tail54538d.ts.net | first-run wizard (operator account) | GPU transcode via the host's NVIDIA 580.142; libraries at the legacy in-CT paths ([quirks](./quirks.md)); playback needs a codec-capable browser (Brave/Firefox; see [quirks](./quirks.md)) |
 | metube | https://metube.tail54538d.ts.net | open (tailnet-gated, operator-only by tailnet membership) | the YouTube acquisition queue (USER-19): paste a video/playlist/channel link, h264/mp4 lands on the youtube share, jellyfin's YouTube library picks it up; subscriptions scan for new uploads (state at youtube/.metube on the share) |

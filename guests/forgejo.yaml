@@ -3,6 +3,15 @@
 # homelab read-mirror). Rootfs on NODE-LOCAL storage like vaultwarden:
 # the class repos are the ONLY copy (mirrors re-pull, students' work
 # does not) -- they must not depend on truenas.
+#
+# OPS-46 (2026-12-04): the app moved onto the container mechanism
+# (the operator directive: one mechanism with every other app) and
+# owns its database as the compose sidecar -- ADR-0023 phase 3, the
+# last tenant leaves shared CT 101. The data tree + app.ini stay at
+# their restored paths (identical-path binds, the image's binary
+# sits at the same /usr/local/bin/forgejo the repo hooks reference);
+# the native binary + systemd unit stay on disk as the one-command
+# rollback. SSH clone stays off (reads over https).
 name: forgejo
 vmid: 202
 state: present
@@ -11,12 +20,60 @@ template: debian-13-standard_13.6-1_amd64.tar.zst
 storage: local-lvm      # node-local; lvmthin can't host vztmpl so the
 ostemplate: pve-shared:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst
 cores: 2
-memory: 2048
+memory: 3072     # app container + the postgres sidecar (OPS-46);
+                  # aspiree15 holds 8+ GB available
 swap: 2048
-disk: 30                # 8.3G repos + forgejo + headroom
+disk: 30                # 8.3G repos + forgejo + the db; fits with headroom
 ip: 192.168.1.52
 role: forgejo
+container:
+  image: codeberg.org/forgejo/forgejo
+  digest: "sha256:879f4f10a98e3e167b32cde5f7ae3af0163d50bfacf567559a27a0e95a95670c"   # 17.0.2 (the version the hub ran natively)
+  port: 3000
+  target: 3000
+  listen_ip: "0.0.0.0"   # prometheus scrapes 192.168.1.52:3000/metrics
+                         # (internal-service posture like mysql; the
+                         # tailnet serve front still carries the UI)
+  volumes:
+    - "/var/lib/forgejo:/var/lib/forgejo"   # repos + data + LFS + log,
+                                            # at the restored paths the
+                                            # app.ini owns -- never moved
+    - "/etc/forgejo:/etc/forgejo"           # the verbatim app.ini + its
+                                            # tree
+    - "/etc/forgejo/app.ini:/etc/forgejo/conf/app.ini"   # the image
+                                            # ALWAYS joins conf/app.ini
+                                            # onto GITEA_CUSTOM -- bind the
+                                            # SAME file at both paths so
+                                            # the native rollback unit
+                                            # (--config /etc/forgejo/app.ini)
+                                            # keeps working
+    - "/etc/localtime:/etc/localtime:ro"
+  depends_on:         # start-order: the database answers before the
+    - database        # app asks (no healthcheck either side; --wait
+                      # treats running as ready)
+  env:
+    USER_UID: "999"      # the CT's git user -- the binds' owner
+    USER_GID: "991"
+    GITEA_WORK_DIR: "/var/lib/forgejo"   # = the app.ini WORK_PATH
+    GITEA_CUSTOM: "/etc/forgejo"         # = the app.ini location
+  sidecars:
+    - name: database
+      # the bundled postgres (ADR-0023 phase 3): forgejo leaves the
+      # shared CT 101. Version-matched to CT 101 (17.12) for a clean
+      # dump restore; the per-service password is the SAME
+      # local/forgejo-db.env the shared tenant ran.
+      image: docker.io/library/postgres
+      digest: "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"   # 17.12
+      shm_size: 128mb
+      volumes:
+        - "/opt/app/postgres:/var/lib/postgresql/data"   # the image
+          # entrypoint chowns this as root before dropping to the
+          # postgres uid, so a root-owned bind is fine
+      env:
+        POSTGRES_USER: "forgejo"
+        POSTGRES_PASSWORD: "env:FORGEJO_DB_PASSWORD"   # local/forgejo-db.env
+        POSTGRES_DB: "forgejo"
 tailnet: true
 tailnet_serve: 3000     # https://forgejo.tail54538d.ts.net
 mounts: []
-features: [nesting]
+features: [nesting]   # docker-in-LXC (the container mechanism, OPS-46)
