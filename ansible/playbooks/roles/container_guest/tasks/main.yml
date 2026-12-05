@@ -203,9 +203,12 @@
     daemon_reload: true
 
 # ---- optional nightly mysqldump (manifest container.mysql_backup:
-# true -- the shared mysql guest CT 107). Sync data is tier-1
-# (passwords/bookmarks); dumps live in-guest on the node-local
-# rootfs, vzdump carries them off-box Saturdays. 14-day rotation.
+# true; the exec target defaults to the app service, or
+# mysql_backup_service when the database is a compose sidecar --
+# the sync CT's shape since the isolation arc, whose tier-1 browser
+# data rode CT 107's timer until that guest retired).
+# Dumps live in-guest on the node-local rootfs, vzdump carries them
+# off-box Saturdays. 14-day rotation.
 - name: backup env file (root password from the controller env;
         0600, never in the repo)
   when: app_container.mysql_backup | default(false)
@@ -233,7 +236,7 @@
       . /opt/app/backup.env
       mkdir -p /var/backups/mysql
       OUT="/var/backups/mysql/all-$(date +%F).sql.gz"
-      docker compose -f /opt/app/docker-compose.yml exec -T app \
+      docker compose -f /opt/app/docker-compose.yml exec -T {{ app_container.mysql_backup_service | default('app') }} \
         mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" \
         --all-databases --single-transaction | gzip > "$OUT"
       find /var/backups/mysql -name 'all-*.sql.gz' -mtime +14 -delete

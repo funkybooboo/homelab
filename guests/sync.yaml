@@ -32,6 +32,11 @@ container:
   digest: "sha256:d96c6cd5a7179f04bed7ef0901c65e39105e0d950dc0efe876ed52b87355c3f0"
   port: 8000
   target: 8000
+  mysql_backup: true          # tier-1 data: nightly in-guest dumps,
+  mysql_backup_service: database   # 14-day rotation; the DATABASE sidecar
+                              # carries mysqldump (the app image does not)
+                              # -- CT 107's timer covered this until the
+                              # isolation arc retired that guest
   env:
     SYNC_HOST: "0.0.0.0"     # compiled default binds container-loopback,
                              # which docker-proxy cannot reach (kernel RST)

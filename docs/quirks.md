@@ -38,6 +38,8 @@ Code comments link here instead of retelling.
 - **Postgres: REASSIGN OWNED BY is impossible for the bootstrap owner.** A pgdata-restored database is postgres-owned; user objects need a per-relkind DO-block to reassign before migrations run.
 - **gitea-mirror secrets are generated only-if-absent**: a regenerated ENCRYPTION_SECRET makes stored tokens unreadable.
 - **Postgres DDL modules always report changed.** Ownership fixes are gated behind count queries so converge stays idempotent. (postgres role.)
+- **syncstorage-rs panics at boot if its first db connection loses the startup race** (the 2026-12-05 fold): a container recreate can have the app's first mysql connect land before the compose DNS attach settles -- main.rs panics, the restart policy recovers within seconds, and the heartbeat then reports Ok. Recreate-only, never steady state; do not chase the one-off panic line in the logs after a converge.
+- **A CT's /tmp is not a staging area** (found during the forgejo fold, 2026-12-04): a dump file staged in a CT's /tmp vanished within hours -- the cleaning mechanism unverified, the observation repeatable. Stage migrations in the CT's /root or re-push from the controller when the window runs long.
 
 ## Ansible
 
