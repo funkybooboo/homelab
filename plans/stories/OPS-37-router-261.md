@@ -2,7 +2,7 @@
 
 As the operator, I want OPNsense upgraded to 26.1 and the DHCP pool moved off the static rows, so router configuration is written once on 26.1's API surface and no household device can ever steal a static address again.
 
-**Status**: planned (the matched oxlorg release 26.1.11 exists; runs any quiet evening)
+**Status**: doing (prep shipped; the operator drives the console window)
 
 ## Plan
 
