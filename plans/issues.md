@@ -3,7 +3,7 @@
 Open questions.
 A question that becomes a decision is promoted to an ADR (same number); everything else lands in the story that answers it.
 
-Two open.
+Three open.
 
 - The tailnet path to LAN hosts briefly fails at converge time (two occurrences: 2026-12-04 22:50 adminer at .15 ssh "Connection refused"; 2026-12-05 09:33 the campfire item's delegation to pve-framework .4 unreachable mid-run, "Data could not be sent" -- both self-healed, the next run clean).
   Debbie reaches the whole LAN through the tailnet subnet route (table 52 beats main), so the suspect is the router's forwarding state -- unverified.
@@ -15,7 +15,19 @@ Two open.
 
 (The router blanket is restored, 2026-12-07: the 26.x WireGuard receive-path breakage proved instance-specific -- the instance carried from the 25.7-era config through the double upgrade stayed broken while a freshly created instance (new keys, new server) works clean at 0 percent loss. The workaround is delete-and-recreate, reported upstream on [#10421](https://github.com/opnsense/core/issues/10421) with the correction; the upstream issue stays open for the June reporter's case. The DNS ladder shipped alongside: Quad9 DoT through the tunnel -> Quad9 DoT direct over the WAN -> unbound root recursion, no ISP resolver in the chain.)
 
-(Closed 2026-12-07, resolved: the house reads ~900 Mbps both directions.)
+(Reopened 2026-12-07 evening: line rate verified in windows -- 860-896
+Mbps stable across three tests, uploads never degrade -- but a moving
+bottleneck degrades downloads intermittently: the tunnel at 22 Mbps
+while raw WAN ran 355, then raw at 48 while the tunnel ran 243, in the
+same evening. Both paths transit exactly one common element below the
+router: the ISP modem/line. The ~900-up consistency says fiber, so the
+suspects are evening PON-segment congestion or a wedged modem/ONT after
+the 17-hour push. Owner next moves: reboot the modem and read its line
+diagnostics; the app's hourly runs (now pinned to the proven Denver
+servers) build the curve -- if degradations cluster in evening hours
+across days, that is the ISP-congestion case and the data goes to the
+ISP call.)
+(What closed earlier the same day, for the record:)
 The collapse had two causes, one real and one a measurement artifact.
 Real: the Sunday B2 push (247 GiB post-vzdump) saturated the uplink
 ~17 hours; fixed permanently with the rclone bwlimit timetables on all
