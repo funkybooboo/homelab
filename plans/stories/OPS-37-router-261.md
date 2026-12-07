@@ -1,4 +1,4 @@
-# OPS-37: the router on current, the blanket in a self-healing wait
+# OPS-37: the router on current, the blanket restored by the rebuild
 
 As the operator, I want the router upgraded to a current OPNsense with the DHCP pool off the static rows, and every access surface locked to the LAN, so the boundary box is maintained and no internet host can reach anything on it.
 

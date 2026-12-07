@@ -8,7 +8,7 @@ Companion docs: [backups.md](./backups.md) (what is protected), [debugging.md](.
 | --- | --- | --- | --- |
 | A | every CT guest | unattended-upgrades, security-only, daily; needrestart live-restarts upgraded services | never needed: CTs share the host kernel |
 | B | 4 PVE nodes + Pi | unattended-upgrades, security-only; PVE packages wait for the weekly pass (pve-no-subscription mixes everything) | never self-reboot; cluster services restart only with the node |
-| C | truenas, router | nothing; applied via UI with a console nearby | manual |
+| C | truenas, router | nothing; applied via UI with a console nearby | manual -- the router's console is the JetKVM (network-attached) |
 
 Unattended upgrades stay limited to the security repo -- anything applied blind must be the safe class.
 Full upgrades happen in the weekly pass, where the operator sees the list.

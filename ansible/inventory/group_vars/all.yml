@@ -10,8 +10,12 @@
 
 lan:
   subnet: 192.168.1.0/24
-  gateway: 192.168.1.1              # the OPNsense VM on pve-router (OPS-3)
-  dns: [192.168.1.1, 1.1.1.1]
+  gateway: 192.168.1.1              # the OPNsense router (bare-metal V1210 today;
+                                    # OPS-3 re-platforms it as a VM on pve-router)
+  dns: [192.168.1.1, 1.1.1.1]       # router first; 1.1.1.1 is the client fallback
+                                    # when the router itself is down (plain, by
+                                    # design -- the router's own degradation
+                                    # ladder lives in OPS-37's records)
   dhcp_pool: [192.168.1.150, 192.168.1.249]   # clients only, never infra (all statics sit below .150; OPS-37)
 
 guest_range: [192.168.1.50, 192.168.1.99]     # static guests (v2 manifests)

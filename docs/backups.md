@@ -47,6 +47,13 @@ The documents leaf (task 11) backs the paperless originals + intake share (USER-
 
 TrueNAS alerts at WARNING and above reach the phone via the ntfy alert service (verified live).
 
+## Router config
+
+The router backs itself up: the `os-sftp-backup` plugin pushes `config.xml` on every change plus a nightly run to truenas (`volume1/home/nate/router-backups`, 30-copy rotation; the SFTP URL path is relative to the login directory -- an absolute path doubles and fails).
+Because the target sits under `home/nate`, the config copies ride that leaf's B2 cloud-sync task -- router config is offsite-covered with zero extra machinery.
+Manual point-in-time parks (pre/post upgrade, OPS-37's window) live in `pve-backups/router/` alongside the vzdump archive.
+System-state rollback is a separate axis: the ZFS boot environment (`known-good-267-20261206`) snapshots the whole system, and a new one is created before any firmware major (the revert door the upgrade window proved missing).
+
 ## Gaps
 
 The managed switch's config has no vzdump/B2 leg by design: it is archived into this repo ([configs/gs1900/](../configs/gs1900/)) and rides the repo's own backup story.
