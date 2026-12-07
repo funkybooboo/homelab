@@ -3,7 +3,7 @@
 Open questions.
 A question that becomes a decision is promoted to an ADR (same number); everything else lands in the story that answers it.
 
-Three open.
+Two open.
 
 - The tailnet path to LAN hosts briefly fails at converge time (two occurrences: 2026-12-04 22:50 adminer at .15 ssh "Connection refused"; 2026-12-05 09:33 the campfire item's delegation to pve-framework .4 unreachable mid-run, "Data could not be sent" -- both self-healed, the next run clean).
   Debbie reaches the whole LAN through the tailnet subnet route (table 52 beats main), so the suspect is the router's forwarding state -- unverified.
@@ -15,20 +15,24 @@ Three open.
 
 (The router blanket is restored, 2026-12-07: the 26.x WireGuard receive-path breakage proved instance-specific -- the instance carried from the 25.7-era config through the double upgrade stayed broken while a freshly created instance (new keys, new server) works clean at 0 percent loss. The workaround is delete-and-recreate, reported upstream on [#10421](https://github.com/opnsense/core/issues/10421) with the correction; the upstream issue stays open for the June reporter's case. The DNS ladder shipped alongside: Quad9 DoT through the tunnel -> Quad9 DoT direct over the WAN -> unbound root recursion, no ISP resolver in the chain.)
 
-- The house download path degraded to ~22-25 Mbps on 2026-12-07 (from ~1G).
-  Chain: Saturday's vzdump built fresh archives; Sunday's B2 push uploaded
-  ~247 GiB through the blanket for ~17 hours, saturating the uplink and
-  starving downloads. The push now carries a bwlimit timetable (2 MiB/s
-  daytime, unlimited 23:00-07:00 MST), so the recurrence cause is closed.
-  But bulk throughput stayed degraded after the push ended AND through a
-  fresh tunnel (the US-CO-305 swap, healthy at 15ms/0% loss) -- small
-  probes pass, bulk crawls, occasional 280 Mbps bursts. The remaining
-  suspects: the ISP modem/line (everything transits it; 17h of saturation
-  may have wedged its state table or drawn ISP traffic management) versus
-  the #10421 RX degradation recurring on fresh instances within hours.
-  Discriminator, owner-side: the modem UI's diagnostics, or a laptop
-  direct into the modem running a speed test (bypasses the router).
-  If raw = fast, the router-chain datum goes upstream on #10421.
+(Closed 2026-12-07, resolved: the house reads ~900 Mbps both directions.)
+The collapse had two causes, one real and one a measurement artifact.
+Real: the Sunday B2 push (247 GiB post-vzdump) saturated the uplink
+~17 hours; fixed permanently with the rclone bwlimit timetables on all
+eight cloudsync tasks. Artifact: the speedtest app's Ookla servers were
+PINNED to three Utah servers (chosen when the exit was Utah) -- after the
+blanket moved to the Colorado exit, the app kept measuring the Utah
+servers' degraded cross-mountain paths and reading them as the house's
+line speed. The same shape appeared on a Denver server too (SUMOFIBER:
+22 down / 900 up -- a bad server path reads exactly like a line fault).
+The resolution: the blanket on US-CO-305 (15ms, 0% loss, Denver exit),
+the manifest's server pin moved to the Denver set with the proven
+RippleFiber first (860/896 Mbps stable, twice), and the operator's own
+app run read 893 down / 898 up at 16ms. The old tunnel's post-push
+degradation stays ambiguous (the Utah-server confound means it can no
+longer be cleanly attributed to the #10421 RX bug or to server-path
+congestion); the fresh CO instance is stable at line rate, so no new
+upstream claim is supportable either way.
 
 - prodesk's nightly vzdump errors on a missing hook:
   `The hook script '/usr/local/sbin/vzdump-ntfy-hook.sh' does not exist`

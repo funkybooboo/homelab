@@ -45,11 +45,14 @@ container:
     SPEEDTEST_SCHEDULE: "0 * * * *"   # hourly; the container's cron
                              # runs artisan schedule:run every minute
                              # and fires on this expression
-    SPEEDTEST_SERVERS: "2185,8863,23639"
-                             # pinned local Ookla servers (SLC, by WAN
-                             # geolocation): SUMOFIBER, CenturyLink,
-                             # UTOPIA -- bounded + comparable beats auto;
-                             # one dead server can't stall the record
+    SPEEDTEST_SERVERS: "69052,8862,24079"
+                             # pinned local Ookla servers (Denver, by the
+                             # US-CO-305 exit's geolocation; the 2026-12-07
+                             # blanket swap): RippleFiber (measured 896
+                             # Mbps through this exit), CenturyLink Denver
+                             # (the ISP's own), ALLO -- bounded +
+                             # comparable beats auto; one dead server
+                             # can't stall the record
     DB_CONNECTION: "sqlite"
     DB_DATABASE: "/config/database.sqlite"
                              # direct volume path: the lscr default
