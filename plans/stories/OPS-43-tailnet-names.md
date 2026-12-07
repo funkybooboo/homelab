@@ -2,7 +2,7 @@
 
 As the operator, I want every fleet-internal reference to use the tailnet DNS name instead of the LAN IP, so that addressing rides the tailnet and the IP plan stops being load-bearing inside configurations.
 
-**Status**: done 2026-12-07 (the B decision: tun on every guest, names everywhere the tailnet reaches; two UI-class references remain, named below)
+**Status**: done 2026-12-07 (the B decision: tun on every guest, names everywhere the tailnet reaches; every reference closed, including the two app-state ones)
 
 ## Scope
 
@@ -18,7 +18,7 @@ As the operator, I want every fleet-internal reference to use the tailnet DNS na
 ## Acceptance criteria
 
 - [x] The resolver pick is decided and converged on every guest; MagicDNS resolves inside each CT
-- [x] Every inter-guest reference uses the tailnet name; a sweep audit finds zero LAN IPs in CT-side configs outside the exceptions list (two UI-class references below remain, both owner-side)
+- [x] Every inter-guest reference uses the tailnet name; a sweep audit finds zero LAN IPs in CT-side configs outside the exceptions list (the two app-state references, speedtest's gate and n8n's alert nodes, closed agent-side)
 - [x] Every service chain verified end to end after the sweep (forgejo -> postgres, the fronts, n8n, cron)
 - [x] quirks.md gains any trap the sweep surfaces (six entries -- the incident's whole register)
 
@@ -98,15 +98,27 @@ router-first.
 - The deploy-node-glue.sh fstab + bootstrap hosts pins: ops tooling,
   kernel-path adjacent.
 
-## Still open (owner-side, UI-class)
+## The last two references (closed, agent-side)
 
-- speedtest's `prometheus_allowed_ips` gate (its app settings DB) still
-  carries `192.168.1.17`; the scrape now arrives from prometheus's
-  tailnet address `100.86.230.26` (the 403 in the target list until
-  the gate is updated). One UI edit: Settings -> Data Integration.
-- Two n8n workflows ("Weekly backup verification", "Daily workflow
-  error sweep") push to `http://192.168.1.16:8080/homelab`; the n8n
-  MCP cannot edit them (availableInMCP: false). Either flip MCP
-  access on the workflow cards and the edit is one call, or change
-  the "Send ntfy alert" node URL to
-  `http://ntfy.tail54538d.ts.net:8080/homelab` by hand.
+The operator's challenge was right: both app-state references were
+fixable without the UI. The n8n public API key did not exist (the MCP
+token is endpoint-scoped), so both went through the apps' own databases
+via the same become mechanism every converge uses:
+
+- speedtest's `prometheus_allowed_ips` gate: the settings row +
+  `artisan cache:clear` (the first cache clear silently missed --
+  artisan lives at /app/www in the lscr image). The gate needed a
+  second value nobody could have guessed: connections arriving on the
+  CT's tailscale0 take the docker userland-proxy path, so the app sees
+  `172.18.0.1` (the bridge gateway) as the client -- never the real
+  `100.86.230.26` (the LAN path preserves real source IPs via DNAT,
+  which is why the old gate worked). The gate is now
+  `["100.86.230.26", "172.18.0.1"]`; the scrape answers 200. The
+  source-rewrite trap is in quirks.md -- it applies to ANY source-IP
+  gating on a docker-published port reached over the tailnet.
+- n8n: both live workflows' "Send ntfy alert" nodes swapped from
+  `http://192.168.1.16:8080/homelab` to
+  `http://ntfy.tail54538d.ts.net:8080/homelab` in workflow_entity +
+  workflow_history, app restarted, read-back verified. (The n8n MCP
+  server gates edits behind a per-workflow availableInMCP flag that
+  lives deeper than a DB field; the direct route was cleaner.)
