@@ -36,7 +36,7 @@ The operator directive made real: everything in or out of the house rides Proton
 flowchart LR
     LAN["the house<br/>(6 machines: 5 PVE nodes + the pi arbiter,<br/>34 CTs + VM 300, every client)"]
     RT["OPNsense router .1"]
-    WG["Proton WireGuard<br/>US-UT#103, NetShield"]
+    WG["Proton WireGuard<br/>US-CO#305, NetShield"]
     WWW((the internet))
     QUAD["Quad9 9.9.9.9<br/>DNS over TLS"]
 
