@@ -77,6 +77,12 @@ Linkwarden followed the same evening: its database joined the meili sidecar in-C
 Then the crown jewel (OPS-46's forgejo leg, the operator's directive): the hub itself converted from its native binary to the container mechanism with its database as the sidecar -- the data tree never moved (identical-path binds), the native install stays on disk as the one-command rollback.
 The arc closed the next morning: syncstorage's mysql folded into the sync CT the same way, both shared database guests (CT 101 postgres, CT 107 mysql) retired to nothing, and adminer now walks the per-CT databases the shared clusters used to front. The audit's last violation retired -- every application on the fleet is self-contained per [ADR-0023](../docs/adr/0023-application-isolation.md).
 
+## The router window (2026-12-06)
+
+OPS-37 took the router from its EOL 25.7 through the update chain to **26.7.10p2** (the current stable series), made the ansible collection pins real for the first time, fixed the DHCP pool (the live range `.100-.249` moved to `.150-.249`, so no lease can ever collide with a static row), restored **Quad9 DNS-over-TLS** (the config restore had silently lost every forward entry -- DNS was riding the ISP in plaintext), and stood up **automatic config backups** (the SFTP plugin pushes every change to truenas, closing the manual-download era).
+
+The window's hard lesson is in [quirks.md](../docs/quirks.md): hand-editing config.xml never reaches the runtime (UI/API only), a boot environment must exist before any firmware major, and the upgrade broke the WireGuard receive path -- an upstream kernel bug ([#10421](https://github.com/opnsense/core/issues/10421)'s class), config-independent. The house never lost internet at any point: the gateway monitor gates the default route and the WAN failover carried every event. The rebuilt tunnel now waits in a self-healing posture -- dpinger flips the blanket back the day an upstream patch makes the replies survivable ([issues.md](issues.md) carries the watch).
+
 ## What came back from the old fleet
 
 The extraction ledger (dates = the dump used, not the restore day):

@@ -12,10 +12,12 @@ collections:
     version: "2.2.2"
   - name: oxlorg.opnsense
     version: "26.1.11"
-    # each oxlorg release is pinned to one OPNsense version; this
-    # pin is the collection side of OPS-37's 25.7 -> 26.1 window
-    # (the router upgrades to the matching firmware before any
-    # router-as-code playbook runs; the collection's 26.1.11 notes
-    # flag nat_source / routes / haproxy_action as not backward
-    # compatible -- consumers must re-verify SNAT when written).
+    # each oxlorg release is pinned to one OPNsense version; the
+    # router runs 26.7.10p2 (OPS-37, 2026-12-06) -- AHEAD of the
+    # collection's stable 26.1.11, so no router-as-code playbook
+    # runs until the 26.7-matched release ships upstream (the
+    # gate runs the other way too: never upgrade the router ahead
+    # of the collection on purpose). The 26.1.11 notes flag
+    # nat_source / routes / haproxy_action as not backward
+    # compatible -- consumers must re-verify SNAT when written.
     # docs/quirks.md

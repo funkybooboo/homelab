@@ -12,7 +12,7 @@ lan:
   subnet: 192.168.1.0/24
   gateway: 192.168.1.1              # the OPNsense VM on pve-router (OPS-3)
   dns: [192.168.1.1, 1.1.1.1]
-  dhcp_pool: [192.168.1.100, 192.168.1.249]   # clients only, never infra
+  dhcp_pool: [192.168.1.150, 192.168.1.249]   # clients only, never infra (all statics sit below .150; OPS-37)
 
 guest_range: [192.168.1.50, 192.168.1.99]     # static guests (v2 manifests)
 spare_range: [192.168.1.250, 192.168.1.254]   # printers, bench gear, debug
