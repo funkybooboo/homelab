@@ -32,6 +32,7 @@ container:       # docker-in-LXC posture (apparmor overlay task keys on this)
   digest: "sha256:1b8ae797905f52ed49820ee01a1652b1763184c385fc753812b7e7ddf450b0b9"   # :latest, resolved 2026-11-29
   port: 3000
 tailnet: true
+tun: true
 tailnet_serve: 3000      # https://omnivore.tail54538d.ts.net
 # one public domain, upstream nginx.conf layout: /api -> backend
 # (:4000) with two web-owned overrides; everything else -> web

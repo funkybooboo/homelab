@@ -75,5 +75,5 @@ cronmaster_jobs:
     script: arch-wiki-refresh.sh
     command: bash /opt/cronmaster/scripts/arch-wiki-refresh.sh
 
-cronmaster_ntfy_url: "http://192.168.1.16:8080"
+cronmaster_ntfy_url: "http://ntfy.tail54538d.ts.net:8080"
 cronmaster_ntfy_topic: "homelab"

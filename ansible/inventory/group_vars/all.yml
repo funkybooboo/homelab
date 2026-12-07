@@ -18,6 +18,13 @@ lan:
                                     # ladder lives in OPS-37's records)
   dhcp_pool: [192.168.1.150, 192.168.1.249]   # clients only, never infra (all statics sit below .150; OPS-37)
 
+guest:
+  dns: ["100.100.100.100", "192.168.1.1"]   # per-CT resolver plan (OPS-43): the CT's own
+                                            # tailscaled first (MagicDNS at 100.100.100.100),
+                                            # the router fallback (LAN + internet names still
+                                            # resolve when tailscaled is down; tailnet names
+                                            # are down with it, by design)
+
 guest_range: [192.168.1.50, 192.168.1.99]     # static guests (v2 manifests)
 spare_range: [192.168.1.250, 192.168.1.254]   # printers, bench gear, debug
 

@@ -18,6 +18,7 @@ container:
   port: 8080
   target: 8080
 tailnet: true
+tun: true
 tailnet_serve: 8080      # https://drawio.tail54538d.ts.net
 mounts: []
 features: [nesting]

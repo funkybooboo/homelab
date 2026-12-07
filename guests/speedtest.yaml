@@ -60,6 +60,7 @@ container:
                              # failures). The volume dir is abc-owned
     DISPLAY_TIMEZONE: "America/Edmonton"
 tailnet: true
+tun: true
 tailnet_serve: 80         # https://speedtest.tail54538d.ts.net
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)

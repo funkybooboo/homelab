@@ -20,6 +20,7 @@ disk: 15          # app + sqlite + one repo's tmp clone at a time
 ip: 192.168.1.53
 role: gitea_mirror
 tailnet: true
+tun: true
 tailnet_serve: 4321     # https://gitea-mirror.tail54538d.ts.net
 mounts: []
 features: [nesting]

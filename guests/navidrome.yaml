@@ -15,6 +15,7 @@ disk: 6
 ip: 192.168.1.56
 role: navidrome
 tailnet: true
+tun: true
 tailnet_serve: 4533   # https://navidrome.tail54538d.ts.net
 mounts:
   - { mp: /media/music, src: /mnt/media/music }

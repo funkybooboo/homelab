@@ -42,6 +42,7 @@ container:
     VAPID_PUBLIC_KEY: "env:CAMPIRE_VAPID_PUBLIC_KEY"
     DISABLE_SSL: "true"
 tailnet: true
+tun: true
 tailnet_serve: 8080    # https://campfire.tail54538d.ts.net
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)

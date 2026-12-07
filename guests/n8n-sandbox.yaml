@@ -33,5 +33,6 @@ disk: 16          # inner docker images + workspace layers
 ip: 192.168.1.21  # extends the infra row (.11-.20)
 role: n8n_sandbox
 tailnet: true     # enrolled (fleet posture) but NEVER served
+tun: true
 mounts: []
 features: [nesting]   # docker-in-LXC + the DinD runner

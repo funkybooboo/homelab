@@ -77,6 +77,7 @@ container:
         POSTGRES_PASSWORD: "env:FORGEJO_DB_PASSWORD"   # local/forgejo-db.env
         POSTGRES_DB: "forgejo"
 tailnet: true
+tun: true
 tailnet_serve: 3000     # https://forgejo.tail54538d.ts.net
 mounts: []
 features: [nesting]   # docker-in-LXC (the container mechanism, OPS-46)

@@ -13,6 +13,7 @@ disk: 4
 ip: 192.168.1.16
 role: ntfy
 tailnet: true
+tun: true
 tailnet_serve: 8080      # https://ntfy.tail54538d.ts.net
 mounts: []
 # nesting: Debian 13 CTs on systemd 257 without it warn on every

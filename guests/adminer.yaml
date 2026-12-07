@@ -12,6 +12,7 @@ disk: 2
 ip: 192.168.1.15
 role: adminer
 tailnet: true
+tun: true
 tailnet_serve: 80        # https://adminer.tail54538d.ts.net
 mounts: []
 # nesting: Debian 13 CTs on systemd 257 without it warn on every

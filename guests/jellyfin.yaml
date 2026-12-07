@@ -17,6 +17,7 @@ disk: 10              # app + transcode cache + library metadata
 ip: 192.168.1.55
 role: jellyfin
 tailnet: true
+tun: true
 tailnet_serve: 8096   # https://jellyfin.tail54538d.ts.net
 gpu: true             # -> node_glue driver; guests.yml devnode lines
 mounts:               # binds land at the legacy in-CT paths

@@ -88,6 +88,7 @@ container:
     - -c
     - "sed -i 's|//documents.devdocs.io|/docs|' /devdocs/public/assets/app/config-*.js && exec rackup -o 0.0.0.0 -E production"
 tailnet: true
+tun: true
 tailnet_serve: 9292    # https://devdocs.tail54538d.ts.net/ (the
                        # DevDocs web UI, all ~500 docsets, offline)
 tailnet_serve_paths:  # layer 2+ (USER-22): the static corpus

@@ -29,6 +29,7 @@ container:
   env:
     JUPYTER_TOKEN: "env:JUPYTER_TOKEN"   # local/jupyter.env
 tailnet: true
+tun: true
 tailnet_serve: 8888      # https://jupyter.tail54538d.ts.net
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)

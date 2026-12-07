@@ -85,6 +85,7 @@ container:
         MYSQL_USER: sync
         MYSQL_PASSWORD: "env:SYNC_DB_PASSWORD"
 tailnet: true
+tun: true
 tailnet_serve: 8000      # https://sync.tail54538d.ts.net
 mounts: []
 features: [nesting]

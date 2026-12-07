@@ -50,6 +50,7 @@ container:
     N8N_MCP_MANAGED_BY_ENV: "true"
     N8N_MCP_ACCESS_ENABLED: "true"
 tailnet: true
+tun: true
 tailnet_serve: 5678      # https://n8n.tail54538d.ts.net
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)

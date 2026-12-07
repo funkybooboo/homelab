@@ -102,6 +102,7 @@ container:
       volumes:
         - "/opt/app/postgres:/var/lib/postgresql"
 tailnet: true
+tun: true
 tailnet_serve: 8000    # https://paperless.tail54538d.ts.net
                        # (private data: tailnet-only, no LAN front)
 mounts:

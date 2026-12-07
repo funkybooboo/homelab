@@ -13,6 +13,7 @@ disk: 20
 ip: 192.168.1.19
 role: loki
 tailnet: true
+tun: true
 mounts: []
 # nesting: Debian 13 CTs on systemd 257 without it warn on every
 # start (and PrivateUsers-style hardening breaks); the manifests'

@@ -84,6 +84,7 @@ container:
     MCP_SERVER_URL: "https://writebook.tail54538d.ts.net:8443/mcp"
     MCP_SERVER_SECRET: "env:WRITEBOOK_MCP_SECRET"
 tailnet: true
+tun: true
 tailnet_serve: 8080    # https://writebook.tail54538d.ts.net
 tailnet_serve_ports:   # the MCP authoring leg gets its OWN serve
                         # port: full-path proxy (a serve PATH mount

@@ -14,6 +14,7 @@ disk: 10
 ip: 192.168.1.17
 role: prometheus
 tailnet: true
+tun: true
 tailnet_serve: 9090      # https://prometheus.tail54538d.ts.net
 mounts: []
 # nesting: Debian 13 CTs on systemd 257 without it warn on every

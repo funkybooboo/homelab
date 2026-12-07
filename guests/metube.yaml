@@ -65,6 +65,7 @@ container:
     MAX_CONCURRENT_DOWNLOADS: "3"
     YTDL_NIGHTLY_UPDATE_TIME: "04:30"
 tailnet: true
+tun: true
 tailnet_serve: 8081    # https://metube.tail54538d.ts.net
 mounts:
   - { mp: /mnt/media/youtube, src: /mnt/media/youtube }

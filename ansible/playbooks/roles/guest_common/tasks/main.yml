@@ -149,7 +149,7 @@
       positions:
         filename: /var/lib/promtail/positions.yaml
       clients:
-        - url: http://192.168.1.19:3100/loki/api/v1/push
+        - url: http://loki.tail54538d.ts.net:3100/loki/api/v1/push
       scrape_configs:
         - job_name: journal
           journal:
@@ -190,9 +190,11 @@
     update_cache: true
 
 - name: tailscaled networking mode (manifest tun-true guests get
-        the real TUN device -- they need OUTBOUND tailnet
-        connections; all others stay in userspace mode, where
-        inbound + serve fronts work and no /dev/net/tun is needed)
+        the real TUN device; OPS-43 made that EVERY present guest --
+        the tailnet-names decision means any guest may dial another
+        by name, so outbound is universal. The userspace fallback
+        below stays as the mechanism's shape for a hypothetical
+        inbound-only guest)
   ansible.builtin.copy:
     dest: /etc/default/tailscaled
     content: |
@@ -256,6 +258,29 @@
       - --hostname={{ inventory_hostname }}
   when: _ts_state.rc != 0
   no_log: true
+
+- name: tailscaled never manages resolv.conf (OPS-43 -- the repo owns
+        the file; without this, accept-dns can rewrite it back to the
+        pre-tailnet resolvers whenever the netmap delivers DNS config)
+  ansible.builtin.command:
+    argv: [/usr/bin/tailscale, set, --accept-dns=false]
+  changed_when: false
+
+- name: resolv.conf is tailnet-first (OPS-43) -- this guest's own
+        tailscaled answers MagicDNS at 100.100.100.100, the router
+        stays the fallback for LAN + internet names. PVE also pushes
+        this file at CT boot from the pct nameserver field, which the
+        guests.yml reconcile keeps pointed at the same plan
+  ansible.builtin.copy:
+    dest: /etc/resolv.conf
+    content: |
+      # managed by make converge (guest_common): OPS-43 -- tailnet
+      # names first via this guest's tailscaled, the router fallback.
+      search tail54538d.ts.net
+      {% for ns in guest.dns %}
+      nameserver {{ ns }}
+      {% endfor %}
+    mode: "0644"
 
 - name: https serve front (manifest tailnet_serve; re-apply is a no-op)
   when: tailnet_serve is defined

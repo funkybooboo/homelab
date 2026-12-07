@@ -43,13 +43,14 @@ container:
     OAUTH_TOKEN_PEPPER: "env:FIZZY_OAUTH_TOKEN_PEPPER"
     DISABLE_SSL: "true"
     MAILER_FROM_ADDRESS: "nate.stott@pm.me"
-    SMTP_ADDRESS: "192.168.1.72"
+    SMTP_ADDRESS: "protonmail-bridge.tail54538d.ts.net"   # the bridge's socket-proxied 587 (OPS-43)
     SMTP_PORT: "587"
     SMTP_USERNAME: "env:FIZZY_SMTP_USERNAME"
     SMTP_PASSWORD: "env:FIZZY_SMTP_PASSWORD"
     SMTP_SSL_VERIFY_MODE: "none"
     BASE_URL: "https://fizzy.tail54538d.ts.net"
 tailnet: true
+tun: true
 tailnet_serve: 8080    # https://fizzy.tail54538d.ts.net
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)

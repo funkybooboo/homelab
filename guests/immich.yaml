@@ -110,6 +110,7 @@ container:
   compose_volumes:
     - { name: model-cache }
 tailnet: true
+tun: true
 tailnet_serve: 2283    # https://immich.tail54538d.ts.net (private
                        # data: tailnet-only, no LAN front)
 mounts:

@@ -14,6 +14,7 @@ disk: 6
 ip: 192.168.1.57
 role: audiobookshelf
 tailnet: true
+tun: true
 tailnet_serve: 13378 # https://audiobookshelf.tail54538d.ts.net
 mounts:               # binds land at the legacy in-CT paths so the
                        # restored metadata database resolves files

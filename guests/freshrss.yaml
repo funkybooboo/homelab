@@ -53,6 +53,7 @@ restore:
   src: "from-dump-104/opt/freshrss/data"
   dest_parent: "/opt/app/"
 tailnet: true
+tun: true
 tailnet_serve: 8080      # https://freshrss.tail54538d.ts.net
 mounts: []
 features: [nesting]

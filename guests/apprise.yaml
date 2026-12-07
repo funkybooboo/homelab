@@ -37,5 +37,6 @@ container:
   env:
     TZ: "America/Edmonton"
 tailnet: false
+tun: true
 mounts: []
 features: [nesting]   # docker-in-LXC (the container_guest mechanism)

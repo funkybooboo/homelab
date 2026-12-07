@@ -14,15 +14,10 @@ scrape_configs:
       - targets: ['localhost:9090']
 
   - job_name: node
+    # OPS-43: every target by tailnet name (nodes + guests are all
+    # tailnet members; MagicDNS resolves fleet-wide now)
     static_configs:
-      - targets: [{% for t in (fleet_nodes + (present_guests | map(attribute='ip') | list)) %}'{{ t }}:9100', {% endfor %}]
-
-  - job_name: postgres-exporter
-    # the shared DB cluster's exporter (postgres guest, vmid 101,
-    # port 9187). Manifest-carried scrape ports are a later
-    # refinement if more service-level exporters appear.
-    static_configs:
-      - targets: ['192.168.1.14:9187']
+      - targets: [{% for h in (groups['pve'] + (present_guests | map(attribute='name') | list)) %}'{{ h }}.tail54538d.ts.net:9100', {% endfor %}]
 
   - job_name: forgejo-app
     # the hub's IN-APP exporter (app.ini [metrics], bearer token --
@@ -30,13 +25,15 @@ scrape_configs:
     # source that exists in this fleet tier)
     bearer_token: {{ lookup('ansible.builtin.file', playbook_dir ~ '/../../local/forgejo-metrics.env') | regex_findall('FORGEJO_METRICS_TOKEN=(\S+)') | first }}
     static_configs:
-      - targets: ['192.168.1.52:3000']
+      - targets: ['forgejo.tail54538d.ts.net:3000']
 
   - job_name: speedtest
-    # the tracker's in-app exporter: /prometheus, gated by its
-    # prometheus_allowed_ips setting to this scraper's IP
-    # (192.168.1.17). Emits the latest run's download/up/ping.
+    # the tracker's in-app exporter: /prometheus. OPS-43: the scrape
+    # rides the tailnet now -- if the app's prometheus_allowed_ips
+    # gate exists in its settings, it must carry prometheus's tailnet
+    # address (100.86.230.26); the target health after converge is
+    # the verification. Emits the latest run's download/up/ping.
     metrics_path: /prometheus
     scrape_interval: 5m
     static_configs:
-      - targets: ['192.168.1.73:80']
+      - targets: ['speedtest.tail54538d.ts.net:80']
