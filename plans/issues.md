@@ -21,12 +21,18 @@ bottleneck degrades downloads intermittently: the tunnel at 22 Mbps
 while raw WAN ran 355, then raw at 48 while the tunnel ran 243, in the
 same evening. Both paths transit exactly one common element below the
 router: the ISP modem/line. The ~900-up consistency says fiber, so the
-suspects are evening PON-segment congestion or a wedged modem/ONT after
-the 17-hour push. Owner next moves: reboot the modem and read its line
-diagnostics; the app's hourly runs (now pinned to the proven Denver
-servers) build the curve -- if degradations cluster in evening hours
-across days, that is the ISP-congestion case and the data goes to the
-ISP call.)
+suspects are evening PON-segment congestion or a wedged modem/ONT
+after the 17-hour push.)
+(Update, same evening: the modem's own speed test reads 1.24/1.27 Gbps
+at 2ms -- the LINE is perfect, congestion is dead as a theory. The
+modem's built-in test exercises only its WAN side, not the NAT/forwarding
+layer the house's traffic rides, so the prime suspect narrows to the
+modem's NAT table (wedged by the 17-hour connection storm), with the
+router as the fallback suspect only. The path flapped 22 -> 900 -> 243
+-> 601 through the evening, uploads never degrading. Next: reboot the
+modem; the app's hourly runs then either confirm clean (closed) or
+point the next window at the router, with the JetKVM console standing
+by.)
 (What closed earlier the same day, for the record:)
 The collapse had two causes, one real and one a measurement artifact.
 Real: the Sunday B2 push (247 GiB post-vzdump) saturated the uplink
