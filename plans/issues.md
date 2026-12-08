@@ -3,8 +3,22 @@
 Open questions.
 A question that becomes a decision is promoted to an ADR (same number); everything else lands in the story that answers it.
 
-Three open.
+Four open.
 
+- The router's gateway monitor (dpinger) never spawned on the 2026-12-07
+  cold boot, so the designed WAN failover is blind: if the WireGuard
+  tunnel dies, the house goes dark with no automatic switch to raw WAN
+  (exactly what the outage did while the tunnel was dead). Neither
+  `configctl filter reload` nor `configctl interface newip igc1 wan`
+  revived it, there is no configd action and no rc.d entry on 26.7, and
+  `pluginctl -s dpinger` answers Unknown command. The binary and the
+  plugin include exist (plugins.inc.d/dpinger.inc); the configure hook
+  simply never ran on this boot. Next: a clean reboot at a convenient
+  window should re-run the hook chain (watch for the endpoint host-route
+  race at the same time, quirks.md has it); if dpinger still does not
+  spawn after a clean boot, the plugin registration itself needs the
+  maintenance-window look. Interim watch: the speedtest app's hourly
+  runs alert on degradation.
 - The tailnet path to LAN hosts briefly fails at converge time (two occurrences: 2026-12-04 22:50 adminer at .15 ssh "Connection refused"; 2026-12-05 09:33 the campfire item's delegation to pve-framework .4 unreachable mid-run, "Data could not be sent" -- both self-healed, the next run clean).
   Debbie reaches the whole LAN through the tailnet subnet route (table 52 beats main), so the suspect is the router's forwarding state -- unverified.
   Watch for recurrence at future converges; if it repeats, the router's ARP/forwarding table is the first place to look (a router window, so it rides OPS-37's).
@@ -33,6 +47,19 @@ router as the fallback suspect only. The path flapped 22 -> 900 -> 243
 modem; the app's hourly runs then either confirm clean (closed) or
 point the next window at the router, with the JetKVM console standing
 by.)
+(Final update, same night: the modem NAT theory is dead. With the
+modem power-cycled (its state table wiped) and the router cold-booted,
+the download degradation returned within the hour: 23.5 down / 874 up
+on the pinned server, then a single-stream tunnel pull at 256 and a raw
+pull at 73 in the same minute -- one shared bottleneck that moves on a
+minutes scale, upstream of the modem's NAT and beyond the on-net path
+the modem's own test measures. The surviving suspect is ISP-side
+evening rate management or upstream congestion (the on-net test at
+1.24 Gbps cannot see it by construction; uploads never degrade). The
+evidence curve is already recording: the app's hourly runs, pinned to
+the proven Denver servers, will show whether mornings read ~900 and
+evenings flap 22-900. If the daily pattern holds across the coming
+week, that curve goes to the ISP call as the case file.)
 (What closed earlier the same day, for the record:)
 The collapse had two causes, one real and one a measurement artifact.
 Real: the Sunday B2 push (247 GiB post-vzdump) saturated the uplink
