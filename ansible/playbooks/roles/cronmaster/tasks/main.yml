@@ -461,3 +461,90 @@
     state: "{{ 'restarted' if (_env_file.changed or _unit_file.changed or _app_staged.changed) else 'started' }}"
     enabled: true
     daemon_reload: true
+
+# ---- OPS-62: the blanket sentinel (2026-12-08) ----
+# The house heals the blanket's one known boot failure by itself: the
+# WG endpoint host-route race (quirks.md, the 2026-12-07 outage) is
+# detected and re-added within one five-minute cycle. The fence grant
+# is ADR-0029: the key below is command-restricted on the router to
+# exactly one wrapper.
+
+- name: blanket-sentinel watcher script (silent while healthy)
+  ansible.builtin.copy:
+    dest: /opt/cronmaster/scripts/blanket-sentinel.sh
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/bash
+      # blanket-sentinel.sh -- OPS-62, the blanket sentinel (cronmaster
+      # half). Runs from /etc/cron.d/blanket-sentinel every five minutes;
+      # the fccview app's crontab is untouched. Silent while the blanket
+      # is healthy; heals and tells on the endpoint host-route failure;
+      # escalates on a dead tunnel. ntfy is addressed by LAN literal --
+      # the sentinel must be able to alert exactly when DNS is broken.
+      set -u
+      NTFY=http://192.168.1.16:8080/homelab
+      KEY=/root/.ssh/blanket-sentinel
+      STAMP=/opt/cronmaster/data/blanket-sentinel.alert
+      mkdir -p "$(dirname "$STAMP")"
+
+      notify() { curl -sf -d "blanket sentinel: $1" "$NTFY" >/dev/null 2>&1 || true; }
+      # bad-news-only, and never twice within the hour for the same news
+      gated() {
+          local now age
+          now=$(date +%s)
+          age=$(( now - $(stat -c %Y "$STAMP" 2>/dev/null || echo 0) ))
+          if [ "$age" -gt 3600 ]; then
+              touch "$STAMP"
+              notify "$1"
+          fi
+      }
+
+      OUT=$(ssh -i "$KEY" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 root@192.168.1.1 2>/dev/null) || {
+          gated "router unreachable over ssh (router down or sshd dead)"
+          exit 0
+      }
+      ROUTE=$(echo "$OUT" | head -1)
+      HS=$(echo "$OUT" | sed -n 2p)
+
+      if [ "$ROUTE" = "route fixed" ]; then
+          notify "healed the endpoint host-route (the 2026-12-07 outage class); handshake next cycle"
+          exit 0
+      fi
+      if [ "$ROUTE" != "route ok" ]; then
+          gated "endpoint route missing and unfixable this cycle (router booting or WAN down)"
+          exit 0
+      fi
+      rm -f "$STAMP"
+
+      # a healthy tunnel re-handshakes at least every ~2 minutes (25s
+      # keepalives + traffic); older than 300s with a good route is the
+      # RX-dead class (upstream #10421 family)
+      NOW=$(date +%s)
+      AGE=$(( NOW - ${HS:-0} ))
+      [ "${HS:-0}" = "0" ] && AGE=999999
+      if [ "$AGE" -gt 300 ]; then
+          gated "tunnel RX-dead (handshake ${AGE}s old, route good) -- new failure class, see quirks.md; the failover watcher is down too"
+      fi
+
+- name: blanket-sentinel ssh key (OPS-62; generated ON the CT -- the
+        secret never touches the repo; the public half lands on the
+        router's authorized_keys with a command= restriction, ADR-0029)
+  ansible.builtin.command:
+    argv: [ssh-keygen, -t, ed25519, -f, /root/.ssh/blanket-sentinel,
+           -N, "", -C, blanket-sentinel@cronmaster]
+  args:
+    creates: /root/.ssh/blanket-sentinel
+
+- name: blanket-sentinel schedule (every five minutes; the app's
+        crontab stays the app's -- this entry is ansible-owned)
+  ansible.builtin.copy:
+    dest: /etc/cron.d/blanket-sentinel
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # OPS-62: the blanket sentinel -- silent while the blanket is healthy.
+      */5 * * * * root /opt/cronmaster/scripts/blanket-sentinel.sh
+

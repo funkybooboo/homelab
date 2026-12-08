@@ -17,8 +17,10 @@ Four open.
   window should re-run the hook chain (watch for the endpoint host-route
   race at the same time, quirks.md has it); if dpinger still does not
   spawn after a clean boot, the plugin registration itself needs the
-  maintenance-window look. Interim watch: the speedtest app's hourly
-  runs alert on degradation.
+  maintenance-window look. Interim watch: the blanket sentinel
+  (OPS-62) detects a dead tunnel within five minutes and heals the
+  endpoint-route cause; the speedtest app's hourly runs alert on
+  throughput degradation.
 - The tailnet path to LAN hosts briefly fails at converge time (two occurrences: 2026-12-04 22:50 adminer at .15 ssh "Connection refused"; 2026-12-05 09:33 the campfire item's delegation to pve-framework .4 unreachable mid-run, "Data could not be sent" -- both self-healed, the next run clean).
   Debbie reaches the whole LAN through the tailnet subnet route (table 52 beats main), so the suspect is the router's forwarding state -- unverified.
   Watch for recurrence at future converges; if it repeats, the router's ARP/forwarding table is the first place to look (a router window, so it rides OPS-37's).

@@ -52,6 +52,7 @@ TrueNAS alerts at WARNING and above reach the phone via the ntfy alert service (
 The router backs itself up: the `os-sftp-backup` plugin pushes `config.xml` on every change plus a nightly run to truenas (`volume1/home/nate/router-backups`, 30-copy rotation; the SFTP URL path is relative to the login directory -- an absolute path doubles and fails).
 Because the target sits under `home/nate`, the config copies ride that leaf's B2 cloud-sync task -- router config is offsite-covered with zero extra machinery.
 Manual point-in-time parks (pre/post upgrade, OPS-37's window) live in `pve-backups/router/` alongside the vzdump archive.
+One router file lives outside `config.xml`: the blanket sentinel's wrapper (`/usr/local/sbin/blanket-sentinel-cmd`, OPS-62). The repo copy is the source of truth (`scripts/router-blanket-sentinel-cmd.sh`) -- after a reinstall or config restore, one re-scp restores it, and the authorized_keys line that pins it rides the config backup with everything else.
 System-state rollback is a separate axis: the ZFS boot environment (`known-good-267-20261206`) snapshots the whole system, and a new one is created before any firmware major (the revert door the upgrade window proved missing).
 
 ## Gaps
