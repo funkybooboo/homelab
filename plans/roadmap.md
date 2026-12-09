@@ -6,7 +6,7 @@ The order changes whenever it should; this list is the plan.
 1. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain)
 2. [OPS-38](stories/OPS-38-vlan20-cutover.md) -- the VLAN 20 cutover (the household onto their own network)
 3. [OPS-8](stories/OPS-8-ntfy-alerting.md) + [OPS-11](stories/OPS-11-monitoring-pair.md) -- close out the alert wiring (ntfy + the monitoring pair)
-4. [OPS-63](stories/OPS-63-network-ups.md) -- the network tier on battery (the 2026-12-08 power outage is the evidence; its alerts ride OPS-8's ntfy wiring)
+4. [OPS-63](stories/OPS-63-network-ups.md) -- the network tier on battery (the 2026-12-08 power outage is the evidence; the BE600M1 in hand, NUT on the router, its alerts ride OPS-8's ntfy wiring; the consolidated network review is [plans/design/network-hardening.md](design/network-hardening.md))
 5. [USER-23](stories/USER-23-paperless.md) -- the paperless scanner leg (waiting on the scanner)
 6. [OPS-39](stories/OPS-39-cmr-swap.md) -- the CMR disk swap (waiting on the disks; carries the truenas ssh-to-API fold)
 7. [OPS-65](stories/OPS-65-agent-sandboxes.md) -- agent sandboxes (untrusted agent work moves into a VM boundary; [ADR-0028](../docs/adr/0028-agent-isolation.md))

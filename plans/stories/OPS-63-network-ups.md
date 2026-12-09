@@ -13,10 +13,10 @@ The sentinel stays as the safety net for the cuts longer than the battery.
 
 ## The shape
 
-- One consumer-line UPS (the load is tiny: the router draws about 15 W, the modem about 10 W, the switch about 10 W -- most units run 60+ minutes at that draw) on the rack shelf, feeding exactly those three boxes.
-- The UPS's USB data line into the router, monitored through OPNsense's nut plugin, with an on-battery / battery-low alert wired to ntfy (the sentinel's topic -- one alert channel for the whole network tier).
-- A graceful rule for the long cuts: the alert fires on-battery, the phone knows immediately, and the house's own battery math is known in advance (documented in the story when the unit is picked).
-- The nodes and truenas stay off this story: their power draw is a different class, and their outage recovery is already scripted (the boot order in AGENTS.md). This story buys continuity for the household's internet, not the whole rack.
+- The UPS is the BE600M1 already in hand (600 VA / 330 W, USB data cable); it feeds the router, the modem, and the switch -- at the network tier's ~35 W draw, the battery rides a long time.
+- NUT (Network UPS Tools) is the standard, and OPNsense ships it as the os-nut plugin: the USB lands in the router (the primary, always-on, first box up), with on-battery and battery-low events alerted through the house's ntfy idiom (the NUT status is readable over the LAN, so cronmaster can probe it like it probes the blanket).
+- The same unit's shutdown signaling feeds [OPS-25](./OPS-25-ups-power-loss.md) (the nodes as upsmon netclients -- no per-node USB needed); the design review that splits the two stories is [plans/design/network-hardening.md](../design/network-hardening.md).
+- A graceful rule for the long cuts: the alert fires on-battery, the phone knows immediately, and the house's own battery math is known in advance (documented in the story when the unit is racked).
 
 ## Acceptance criteria
 
