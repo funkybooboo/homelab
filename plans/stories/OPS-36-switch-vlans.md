@@ -11,6 +11,8 @@ As the operator, I want the flat LAN split into two segments -- homelab on VLAN 
 3. The VLAN session: answer the open decisions, apply the port map + trunk, and pass the tagged-port and reboot validation gates.
 4. The cutover is [OPS-38](./OPS-38-vlan20-cutover.md).
 
+One router item rides the same window (from [the network review](../design/network-hardening.md)): the WGP gateway row's kill-states flag (`monitor_killstates`) -- a one-field flip on the gateway so the tunnel's death kills client states instead of letting them dangle; the failover then cuts clean. The gateway monitor itself is already fixed (2026-12-09: dpinger[WGP] live, WGP Online at ~15 ms / 0% loss).
+
 ## Open decisions
 
 - Cable moves or a re-mapped plan: the survey's move list is router P2 -> P1 and aspires P12 -> P3/4; moving nothing is a valid answer if the port plan re-maps instead.
