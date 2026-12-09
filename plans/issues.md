@@ -13,7 +13,16 @@ Four open.
   revived it, there is no configd action and no rc.d entry on 26.7, and
   `pluginctl -s dpinger` answers Unknown command. The binary and the
   plugin include exist (plugins.inc.d/dpinger.inc); the configure hook
-  simply never ran on this boot. Next: a clean reboot at a convenient
+  simply never ran on this boot. (Update 2026-12-08: the post-power-outage boot
+  ran ONE dpinger process but it is not probing WGP -- the gateway
+  status shows WGP down with no measurements while the tunnel itself
+  handshakes and carries traffic. The failover function is therefore
+  unproven either way; the maintenance-window look rides OPS-36 as
+  planned. The blanket sentinel (OPS-62) is VALIDATED live: the
+  power-outage boot re-triggered the endpoint-route race, the
+  sentinel healed it within one five-minute cycle -- route re-added,
+  handshake fresh, traffic flowing, the ntfy healing note posted.)
+  Next: a clean reboot at a convenient
   window should re-run the hook chain (watch for the endpoint host-route
   race at the same time, quirks.md has it); if dpinger still does not
   spawn after a clean boot, the plugin registration itself needs the

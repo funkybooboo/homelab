@@ -15,6 +15,10 @@ The WireGuard service can start before the WAN's DHCP lease lands (a slow modem 
 - The cronmaster CT runs the watcher half every five minutes from `/etc/cron.d/blanket-sentinel` -- outside the fccview app's crontab, which the role never touches. It ssh's the wrapper and posts to ntfy on a healing event or a dead tunnel. Silent while healthy.
 - ntfy is addressed by LAN literal, not name: the sentinel must be able to alert precisely when DNS itself is broken.
 
+## Validation (2026-12-08, live fire)
+
+The power outage the morning after the build re-triggered the exact failure: the router's cold boot won the race against the modem's DHCP, the endpoint route never landed, and the tunnel sat RX-dead while the fleet rode the raw-WAN failover. The sentinel -- armed minutes earlier by the operator's password re-set unlocking the root account -- healed it on its first live cycle: the endpoint route re-added, the handshake fresh, 319 MB of house traffic flowing through the blanket again, the healing note posted to ntfy. The outage class the 2026-12-07 night made expensive now costs minutes and no human.
+
 ## Acceptance criteria
 
 - [x] The sentinel runs every five minutes and is silent while the blanket is healthy
