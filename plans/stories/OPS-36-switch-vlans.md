@@ -8,16 +8,25 @@ As the operator, I want the flat LAN split into two segments -- homelab on VLAN 
 
 1. Shipped 2026-12-04: bench flash to OpenWrt (the official b1 snapshot image, pinned by sha256), base configuration (hostname, management address, key-only ssh), and the validation gates passed (AC power-cycle, bootpartition hold).
 2. Shipped 2026-12-04: rack-in and the port survey -- the unmanaged switch retired, every cable mapped in [rack-in-survey.md](../../configs/gs1900/rack-in-survey.md).
-3. The VLAN session: answer the open decisions, apply the port map + trunk, and pass the tagged-port and reboot validation gates.
+3. The VLAN session (the weekend window, 2026-12-12/13; the design below): prove the serial recovery path first, then the config work with the console attached.
 4. The cutover is [OPS-38](./OPS-38-vlan20-cutover.md).
 
-One router item rides the same window (from [the network review](../design/network-hardening.md)): the WGP gateway row's kill-states flag (`monitor_killstates`) -- a one-field flip on the gateway so the tunnel's death kills client states instead of letting them dangle; the failover then cuts clean. The gateway monitor itself is already fixed (2026-12-09: dpinger[WGP] live, WGP Online at ~15 ms / 0% loss).
+## The session design (decided 2026-12-09 with the operator)
 
-## Open decisions
+1. **Prove the serial console first** -- the operator's standing requirement: a verified recovery path before anything risky. The B1's JP2 pinout is unverified ([recovery.md](../../configs/gs1900/recovery.md) documents the A1 only): open the switch (three screws, cover slides back, AC out), trace/measure the JP2 pins, wire the FT232 (3.3 V, no VCC), power on, watch the u-boot prompt at 115200. That proves the universal recovery once; capture the baseline (printsys, printenv, flinfo, version).
+2. **Then the config with the console attached**: VLAN 10 + VLAN 20 defined; the router uplink (P2) becomes the trunk (VLAN 10 untagged/PVID -- byte-identical today, the router's igc0 is untagged -- plus VLAN 20 tagged, pre-wired for the cutover); every other port stays access VLAN 10; all uci changes staged (revertible) until verified.
+3. **The gates**: the tagged-port validation, the reboot gate watched AT the serial console (the #18620 class gets its best evidence), and the no-DHCP/DNS re-verification.
+4. **The router's kill-states flip** (the WGP gateway row's monitor_killstates -- one field, the failover then kills client states instead of dangling them) with before/after shown.
+5. **The tidy cable moves last**: router P2 -> P1 and aspires P12 -> P3/4 (the operator prefers the organization; each move = a brief self-healing flap, verified after each).
+6. Archive the switch config to configs/gs1900/, close it up, commit, flip the story to done.
 
-- Cable moves or a re-mapped plan: the survey's move list is router P2 -> P1 and aspires P12 -> P3/4; moving nothing is a valid answer if the port plan re-maps instead.
-- Where the wifi access point lands: it carries both operator and household clients. Household side + a second SSID for the operator, operator side + a firewall exception, or an SSID per segment if the AP supports it.
-- The mirror port (P24): now, or when first needed.
+LAN-down reality: steps 1 and the reboot gate mean ~20-30 minutes of household wifi dark; the window is the weekend per the operator.
+
+## Decisions (answered 2026-12-09)
+
+- Cable moves: YES, the operator prefers the tidy map (the moves land last, after the gates pass).
+- The AP: the multi-SSID plan rides [OPS-38](./OPS-38-vlan20-cutover.md) (meadow stays the household's -- see that story).
+- The mirror port (P24): deferred until first needed (a mirror with no consumer is dead config).
 
 ## Acceptance criteria
 
