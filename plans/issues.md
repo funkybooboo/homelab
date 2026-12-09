@@ -3,33 +3,29 @@
 Open questions.
 A question that becomes a decision is promoted to an ADR (same number); everything else lands in the story that answers it.
 
-Four open.
+Three open.
 
-- The router's gateway monitor (dpinger) never spawned on the 2026-12-07
-  cold boot, so the designed WAN failover is blind: if the WireGuard
-  tunnel dies, the house goes dark with no automatic switch to raw WAN
-  (exactly what the outage did while the tunnel was dead). Neither
-  `configctl filter reload` nor `configctl interface newip igc1 wan`
-  revived it, there is no configd action and no rc.d entry on 26.7, and
-  `pluginctl -s dpinger` answers Unknown command. The binary and the
-  plugin include exist (plugins.inc.d/dpinger.inc); the configure hook
-  simply never ran on this boot. (Update 2026-12-08: the post-power-outage boot
-  ran ONE dpinger process but it is not probing WGP -- the gateway
-  status shows WGP down with no measurements while the tunnel itself
-  handshakes and carries traffic. The failover function is therefore
-  unproven either way; the maintenance-window look rides OPS-36 as
-  planned. The blanket sentinel (OPS-62) is VALIDATED live: the
-  power-outage boot re-triggered the endpoint-route race, the
-  sentinel healed it within one five-minute cycle -- route re-added,
-  handshake fresh, traffic flowing, the ntfy healing note posted.)
-  Next: a clean reboot at a convenient
-  window should re-run the hook chain (watch for the endpoint host-route
-  race at the same time, quirks.md has it); if dpinger still does not
-  spawn after a clean boot, the plugin registration itself needs the
-  maintenance-window look. Interim watch: the blanket sentinel
-  (OPS-62) detects a dead tunnel within five minutes and heals the
-  endpoint-route cause; the speedtest app's hourly runs alert on
-  throughput degradation.
+(The router's gateway monitor is FIXED, 2026-12-09: dpinger never
+spawned for WGP because of two stacked defects, both found and repaired
+from the API. First, wg0's tunneladdress was 10.2.0.2/32 -- dpinger's
+bind logic needs an interface subnet containing the gateway
+(10.2.0.1), and a /32 never matches, while the fallback
+(interfaces_primary_address) returns null for WireGuard devices -- the
+hook then skips the gateway with a warning that lands in a log file the
+syslog-ng layout never writes, so the skip was invisible everywhere.
+Second, the opt3 assignment still pointed at phantom wg1 (stale from
+the OPS-37 instance rebuild): dpinger binds through the assignment
+(get_real_interface('opt3') = wg1), not through the plugin's own wg0
+mapping. Fix: tunneladdress -> 10.2.0.2/24 (wireguard/server/setServer),
+the assignment setItem/opt3 with if=wg0, then the reconfigure action
+(setItem stages a "relink" pending action; reconfigure commits it).
+Verified live: dpinger[WGP] runs, WGP reads Online at 15 ms / 0.0%
+loss, the watcher logged the alarm transition down -> none, and the
+house's exit stayed Proton throughout. The service control key, for
+the record: `pluginctl -s dpinger start` starts every dpinger instance
+plus the watcher; per-gateway ids are not addressable, and the earlier
+"Unknown command" was the missing start verb. Both traps are in
+quirks.md.)
 - The tailnet path to LAN hosts briefly fails at converge time (two occurrences: 2026-12-04 22:50 adminer at .15 ssh "Connection refused"; 2026-12-05 09:33 the campfire item's delegation to pve-framework .4 unreachable mid-run, "Data could not be sent" -- both self-healed, the next run clean).
   Debbie reaches the whole LAN through the tailnet subnet route (table 52 beats main), so the suspect is the router's forwarding state -- unverified.
   Watch for recurrence at future converges; if it repeats, the router's ARP/forwarding table is the first place to look (a router window, so it rides OPS-37's).

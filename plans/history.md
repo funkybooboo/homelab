@@ -96,6 +96,12 @@ The modem reboot that was supposed to test the NAT-wedge theory instead took the
 
 The prevention is [OPS-62](stories/OPS-62-blanket-sentinel.md): the blanket sentinel, built the morning after on the operator's explicit call (ADR-0029 -- the router fence's one standing exception). Cronmaster checks the blanket every five minutes through a command-restricted root key on the router; when the endpoint route is missing the sentinel re-adds it and posts the healing to ntfy, and a tunnel that stays RX-dead with a good route escalates the same way. A slow modem boot now costs the house minutes, and the next tunnel failure of any class gets noticed within five minutes instead of discovered from a dark house.
 
+## The power-outage sequel and the gateway monitor (2026-12-08/09)
+
+The morning power cut was the sentinel's live-fire validation: the cold boot re-triggered the endpoint-route race, but the raw-WAN failover kept the house online while the sentinel healed the tunnel within one five-minute cycle (route re-added, handshake fresh, the ntfy note posted). The outage's real cost was the recovery itself -- a GUI user-row save with an empty password field had silently locked root at the system level, which turned a five-minute fix into an evening of locked-out ssh and console forensics. That trap and its one-action recovery (re-set the password on the row + Save rebuilds the account and re-materializes authorized_keys) are in [quirks.md](../docs/quirks.md); sshd went back to keys-only afterward.
+
+The same night closed the oldest open question on the router: why the gateway monitor never probed the blanket. Two stacked defects, both invisible in the logs this box writes: the tunnel's /32 address could never satisfy dpinger's bind logic, and the opt3 assignment still pointed at the phantom wg1 left by the OPS-37 instance rebuild. Both were fixed from the API (tunneladdress to /24, the assignment relinked through the staged reconfigure path) and verified live -- dpinger[WGP] runs, WGP reads Online at ~15 ms and 0% loss, and the watcher's alarm chain (the designed failover) is measured rather than blind. The traps and the service-control key (`pluginctl -s dpinger start`) are in [quirks.md](../docs/quirks.md); the roadmap gained [OPS-63](stories/OPS-63-network-ups.md), the network tier on battery, born from the outage's evidence.
+
 ## What came back from the old fleet
 
 The extraction ledger (dates = the dump used, not the restore day):
