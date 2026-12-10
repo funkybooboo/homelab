@@ -79,8 +79,15 @@ container:
         # snmpd init emits a directive name net-snmp ignores), so
         # its device row stays layers-less and netdisco would
         # refuse macsuck -- force_macsuck is the documented ACL for
-        # exactly that; the router leg joins the list if it needs it
+        # exactly that
         force_macsuck:
+          - '192.168.1.2'
+        # net-snmp's GETBULK against a pass_persist script answers
+        # one varbind and ends the walk -- bulkwalk_no is netdisco's
+        # documented ACL for devices that must be walked with plain
+        # getnext (verified: getnext works, bulk stalls); the stock
+        # subtrees on the same box still ride bulk
+        bulkwalk_no:
           - '192.168.1.2'
   sidecars:
     - name: backend
