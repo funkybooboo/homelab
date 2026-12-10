@@ -34,8 +34,12 @@ cronmaster_env: "{{ (lookup('ansible.builtin.file', cronmaster_manifest) | from_
 # subscribe time is marked seen and never downloaded), so the
 # backfill watcher on this CT gives new subscriptions their
 # channel history. The API rides the tailnet front -- port 8081
-# is CT-loopback-only in the metube CT by design.
+# is CT-loopback-only in the metube CT by design. The retry
+# cadence spaces the auto-retry of failed downloads: metube
+# parks failures in the completed list and never retries them
+# itself, so the watcher owns that too.
 cronmaster_metube_url: "https://metube.tail54538d.ts.net"
+cronmaster_metube_retry_hours: 6
 
 # The ported jobs, exactly as the old CT's root crontab had them
 # (same ids so the app UI binds to them on first read; same

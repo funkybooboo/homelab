@@ -191,7 +191,14 @@
         force mode is the operator's dial for pre-watcher
         channels AND the recovery for bulk pulls that hit
         YouTube's bot-check wall -- yt-dlp skips files that
-        already exist, so re-forcing retries only what failed)
+        already exist, so re-forcing retries only what failed.
+        The second half auto-retries failed downloads on a
+        spaced cadence -- metube parks failed downloads in the
+        completed list and never retries them itself; the retry
+        pass re-queues them and clears the stale failed records
+        in the same breath, notifies only when the failure set
+        CHANGES so a lingering wall stays quiet, and self-flocks
+        so a slow pass can never overlap the next hourly run)
   ansible.builtin.copy:
     dest: /opt/cronmaster/scripts/metube-backfill.sh
     owner: root
@@ -200,15 +207,26 @@
     content: |
       #!/bin/bash
       # metube-backfill.sh -- USER-26, the history half of metube
-      # subscriptions. Success notifies via ntfy (a backfill means
-      # data is arriving); metube unreachable fails the job loudly
-      # so the failure watch pings the phone; a single failed
-      # enqueue is logged and retried next run, never marked.
+      # subscriptions plus the auto-retry of failed downloads.
+      # Backfills notify via ntfy; retries notify only when the
+      # failure set changes. Metube unreachable fails the job
+      # loudly so the failure watch pings the phone; single
+      # failed enqueues/retries are logged and retried next run.
       set -uo pipefail
 
       API="{{ cronmaster_metube_url }}"
       NTFY="{{ cronmaster_ntfy_url }}/{{ cronmaster_ntfy_topic }}"
-      STATE="{{ cronmaster_root }}/data/metube-backfill.ids"
+      STATE_DIR="{{ cronmaster_root }}/data"
+      STATE="$STATE_DIR/metube-backfill.ids"
+      RETRY_AT="$STATE_DIR/metube-backfill.retry-at"
+      RETRY_IDS="$STATE_DIR/metube-backfill.retry-ids"
+      RETRY_HOURS={{ cronmaster_metube_retry_hours }}
+
+      mkdir -p "$STATE_DIR"
+      # one pass at a time -- a slow retry pass must never overlap
+      # the next hourly run into double enqueues
+      exec 200>"$STATE_DIR/metube-backfill.lock"
+      flock -n 200 || { echo "previous run still active"; exit 0; }
 
       SUBS=$(curl -sf --max-time 30 "$API/subscriptions") || {
         echo "metube unreachable at $API"; exit 1; }
@@ -245,7 +263,69 @@
         fi
       }
 
-      mkdir -p "$(dirname "$STATE")"
+      retry_failed() {
+        local now age errors total knew ok_ids resp quiet requeued
+        now=$(date +%s)
+        age=$(( now - $(stat -c %Y "$RETRY_AT" 2>/dev/null || echo 0) ))
+        if [ "$age" -lt $(( RETRY_HOURS * 3600 )) ]; then
+          echo "retry pass not due yet (last ran ${age}s ago)"
+          return 0
+        fi
+        touch "$RETRY_AT"
+        # the failed list keys by URL (the store's key is
+        # info.url, NOT the video id) -- retry and delete want
+        # the URL, or metube answers "no longer exists"
+        errors=$(curl -sf --max-time 30 "$API/history" \
+          | jq -r '.done[] | select(.status == "error") | .url')
+        if [ -z "$errors" ]; then
+          [ -s "$RETRY_IDS" ] && echo "retry pass: 0 failed downloads (all recovered)"
+          : > "$RETRY_IDS"
+          return 0
+        fi
+        total=$(echo "$errors" | wc -l)
+        echo "$errors" | sort > "$RETRY_AT.new"
+        sort "$RETRY_IDS" 2>/dev/null > "$RETRY_AT.old" || : > "$RETRY_AT.old"
+        knew=$(comm -13 "$RETRY_AT.old" "$RETRY_AT.new" | wc -l)
+        quiet=1
+        cmp -s "$RETRY_AT.new" "$RETRY_AT.old" || quiet=0
+        rm -f "$RETRY_AT.old"
+        if [ "$quiet" = 0 ]; then
+          echo "retry pass: $total failed downloads, $knew new"
+        else
+          echo "retry pass: same $total failures as last pass (quiet re-retry)"
+        fi
+        ok_ids=""
+        while read -r id; do
+          if resp=$(curl -sf --max-time 900 -X POST \
+                -H 'Content-Type: application/json' \
+                -d "$(jq -n --arg id "$id" '{id: $id}')" "$API/retry") \
+             && echo "$resp" | jq -e '.status == "ok"' >/dev/null; then
+            ok_ids="$ok_ids $id"
+          else
+            echo "retry FAILED for $id (stays failed; next pass retries it)"
+          fi
+        done <<< "$errors"
+        ok_ids=$(echo $ok_ids | xargs)
+        requeued=0
+        if [ -n "$ok_ids" ]; then
+          requeued=$(echo $ok_ids | wc -w)
+          if curl -sf --max-time 30 -X POST \
+              -H 'Content-Type: application/json' \
+              -d "$(printf '%s\n' $ok_ids | jq -R . | jq -s \
+                 '{ids: ., where: "done", delete_files: false}')" \
+              "$API/delete" >/dev/null; then
+            echo "re-queued $requeued of $total; cleared their failed records"
+          else
+            echo "re-queued $requeued of $total (failed-record clear FAILED)"
+          fi
+        fi
+        mv "$RETRY_AT.new" "$RETRY_IDS"
+        if [ "$quiet" = 0 ] && [ "$requeued" -gt 0 ]; then
+          curl -sf -d "metube: auto-retrying $total failed downloads" \
+            "$NTFY" >/dev/null \
+            || echo "ntfy notice FAILED"
+        fi
+      }
 
       if [ "${1:-}" = "force" ]; then
         [ -n "${2:-}" ] || { echo "usage: $0 force <id-or-name-substring>"; exit 2; }
@@ -254,14 +334,19 @@
           '.[] | select(.id==$q or (.name|ascii_downcase|contains($q|ascii_downcase))) | .id')
         [ -n "$ids" ] || { echo "no subscription matches: $2"; exit 2; }
         for id in $ids; do backfill "$id" || true; done
+        retry_failed
         exit 0
       fi
 
-      seed_if_absent && exit 0
-
-      echo "$SUBS" | jq -r '.[] | select(.enabled) | .id' | while read -r id; do
-        grep -qxF "$id" "$STATE" || { backfill "$id" || true; }
-      done
+      if seed_if_absent; then
+        retry_failed
+      else
+        echo "$SUBS" | jq -r '.[] | select(.enabled) | .id' \
+          | while read -r id; do
+          grep -qxF "$id" "$STATE" || { backfill "$id" || true; }
+        done
+        retry_failed
+      fi
       echo "watch pass complete"
 
 - name: app directories present

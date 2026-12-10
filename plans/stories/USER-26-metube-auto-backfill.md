@@ -5,7 +5,9 @@ arrive with its existing videos, not just its future uploads, so
 that subscribing IS the act of adding a channel to my jellyfin
 library instead of the first step of a manual backfill chore.
 
-**Status**: DOING (2026-12-10, in build)
+**Status**: DONE 2026-12-10 (built, converged, every path
+live-fired; the crypto course's 23 bot-checked lectures were the
+retry pass's real test set and are back in the download pipe)
 
 ## Why
 
@@ -38,6 +40,15 @@ ansible role: the watcher stays repo-declarative end to end.
   the ntfy failure watch pings the phone.
 - A single failed enqueue is logged and retried on the next
   hourly run -- never marked in state, never fatal to the job.
+- The same job also auto-retries failed downloads on a spaced
+  cadence (every 6 hours, one dial in the role defaults).
+  Metube parks failures in the completed list and never retries
+  them itself, so the retry pass re-queues each failed download,
+  clears its stale failed record, and notifies only when the
+  failure set CHANGES -- a lingering YouTube wall retries
+  quietly every 6 hours instead of pinging the phone in a loop.
+  A download that can never succeed (deleted video) is trashed
+  in the metube UI to stop its retries.
 - force mode is the operator's dial for channels subscribed before
   the watcher existed, and the recovery when YouTube rate-limits
   a bulk pull (the cryptography backfill lost 23 of 27 lectures to
@@ -57,9 +68,9 @@ them pending by design. Each is one force command away:
 - Usagi Electric -- 384 videos
 - Mental Outlaw -- 1135 videos
 
-(The cryptography course is not on this list: its backfill is
-already driven, waiting only on a force retry for the 23 lectures
-the bot-check ate.)
+(The cryptography course is not on this list: its backfill was
+already driven, and its 23 bot-checked lectures were the retry
+pass's live test set -- all re-queued and downloading again.)
 
 ## The accepted tradeoff
 
@@ -72,12 +83,39 @@ stings.
 
 ## Acceptance criteria
 
-- [ ] The first run seeds the state file with the existing
-      subscriptions and enqueues nothing
-- [ ] A subscription created after the watcher is live gets its
-      full current feed enqueued within the hour, with the ntfy
-      notice arriving on the phone
-- [ ] force mode re-enqueues a held-back channel on demand and
-      yt-dlp skips the files that already exist
-- [ ] Metube unreachable fails the job loudly (failure watch ->
-      phone)
+- [x] The first run seeds the state file with the existing
+      subscriptions and enqueues nothing (live: 9 seeded, zero
+      backfills)
+- [x] A never-seen subscription gets its full current feed
+      enqueued with the ntfy notice (live: unmarked
+      CodeAesthetic re-fired -- 8 files already on disk, every
+      enqueue completed as an instant yt-dlp skip, no
+      duplicates; notice delivered)
+- [x] force mode re-enqueues a marked subscription on demand
+      (live: `force codeaesthetic` re-fired despite the state)
+- [x] The retry pass re-queues failed downloads on its cadence,
+      clears their stale failed records, and notifies only when
+      the failure set changes (live: 23/23 re-queued, records
+      cleared, one notice; the 6-hour gate holds between
+      passes)
+- [x] Metube unreachable fails the job loudly (rendered-script
+      test against a dead URL: exit 1 -> the wrapper writes
+      Status FAILED -> the ntfy failure watch pings the phone)
+
+The metube-side trap the live test caught and the script now
+records: the failed-download store is keyed by URL, not video
+id -- retry and delete want the URL or metube answers "no
+longer exists".
+
+## Standing items
+
+- The four pending channels each remain one force command away
+      (the operator's call, not the watcher's).
+- The cryptography course's first backfill pass left a
+      duplicate: the Dec-3 intro sits in `Christof Paar/` while
+      the re-downloaded intro lands in the correctly-named
+      `Introduction to Cryptography by Christof Paar/` -- remove
+      the old one-file folder once the queue drains.
+- If the cronmaster UI does not list metu-bkfl, the app needs
+      its restart to re-read the crontab; the job runs either
+      way (cron fires it, the wrapper logs it).
