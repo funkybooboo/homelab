@@ -58,5 +58,24 @@ config pass
 	option prog '/usr/share/snmp/bridge-mib.sh'
 	option persist '1'
 
+# the two system-group objects the init cannot serve (the OpenWrt
+# bug: the init emits a directive net-snmp ignores) -- they steer
+# netdisco's device class to the generic Layer2 (see the glue's
+# header for the whole story)
+config pass
+	option miboid '.1.3.6.1.2.1.1.2'
+	option prog '/usr/share/snmp/bridge-mib.sh'
+	option persist '1'
+	# priority 1 registers the pass AHEAD of the agent's built-in
+	# system group (without it the built-in subtree claims the
+	# OIDs and the pass never sees them)
+	option priority '1'
+
+config pass
+	option miboid '.1.3.6.1.2.1.1.7'
+	option prog '/usr/share/snmp/bridge-mib.sh'
+	option persist '1'
+	option priority '1'
+
 config snmpd general
 	option enabled '1'
