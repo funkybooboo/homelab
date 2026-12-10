@@ -1,0 +1,25 @@
+# grafana role defaults -- the network topology board's identity
+# map (OPS-29). The repo is the LAN's name source (no reverse zone
+# is served); the board template joins these tables at render time.
+#
+# The AP is identified by MAC (stable across re-DHCP) plus its
+# uplink port on the switch. Everything the switch sees on that
+# port that is not the AP itself rode the wifi -- the FDB is the
+# witness, and the board draws those nodes as children of the AP.
+topology_ap:
+  name: "AP"
+  mac: "78:20:51:57:2d:2a"
+  ip: "192.168.1.151"
+  port: "lan1"
+  model: "TL-WA1201"
+
+# Fleet machines that are not ansible inventory hosts -- the
+# switch still sees them, and the board names them here.
+topology_statics:
+  - { ip: "192.168.1.120", name: "debbie", icon: "keyboard" }
+  - { ip: "192.168.1.80", name: "jetkvm", icon: "plug" }
+
+# Household wifi devices, keyed by MAC (privacy MACs rotate only
+# on forget/rejoin). Add devices here as they are identified.
+topology_household:
+  - { mac: "86:63:3d:96:97:e2", name: "iPad" }

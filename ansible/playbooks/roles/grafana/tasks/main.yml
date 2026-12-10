@@ -109,10 +109,13 @@
     group: grafana
     mode: "0750"
 
-- name: dashboards (the network topology board first -- OPS-68's
-        live LAN view as a node graph over netdisco's own tables)
-  ansible.builtin.copy:
-    src: network-topology.json
+- name: the network topology board (RENDERED -- names come from
+        the guests manifests + the inventory + the role defaults at
+        converge time; the repo stays the LAN's name source; the
+        board draws the tree wifi client to AP to switch to router
+        with CT guests hanging under their PVE nodes)
+  ansible.builtin.template:
+    src: network-topology.json.j2
     dest: /etc/grafana/dashboards/network-topology.json
     owner: root
     group: grafana

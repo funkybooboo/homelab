@@ -91,6 +91,14 @@ upstream claim is supportable either way.
   (the task log; the other four nodes green). The hook deploy predates
   prodesk's 2026-12-02 enrollment. Fix rides OPS-8's alert wiring.
 
+- 192.168.1.84 is live on the fleet band with no manifest declaring
+  it (found by the topology board, 2026-12-10): a Proxmox bridge MAC
+  (bc:24:11:df:8a:9e) seen on framework's switch port carrying the
+  address. The address plan says the fleet band is declared gear
+  only. Is it a CT that lost its manifest, a renamed one, or gear
+  worth keeping? The board keeps drawing it until it is named or
+  removed (the guests loop renders only what manifests declare).
+
 (The last closed one -- the arch-wiki job -- closed 2026-12-04: the survey's "registered live in the app" read was wrong; the job existed nowhere, so the corpus had no scheduled refresh at all. It is now declared in the cronmaster defaults and seeded live: monthly, the 1st at 04:00.)
 
 ## CLOSED: the AP's radios -- fixed by splitting the SSIDs (2026-12-10)

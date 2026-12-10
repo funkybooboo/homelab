@@ -1,0 +1,202 @@
+{
+  "uid": "network-topology",
+  "title": "Network Topology",
+  "tags": ["homelab", "network", "ops-68", "ops-29"],
+  "timezone": "browser",
+  "editable": true,
+  "refresh": "5m",
+  "time": { "from": "now-6h", "to": "now" },
+  "schemaVersion": 41,
+  "version": 1,
+  "panels": [
+    {
+      "id": 100,
+      "type": "stat",
+      "title": "Devices",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS value FROM device"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "value" },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 101,
+      "type": "stat",
+      "title": "Switch ports",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS value FROM device_port"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "value" },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 102,
+      "type": "stat",
+      "title": "Endpoints",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(DISTINCT mac) AS value FROM node WHERE active"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "value" },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 103,
+      "type": "stat",
+      "title": "Wifi clients",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS value FROM node WHERE active AND port = '{{ topology_ap.port }}' AND mac::text <> '{{ topology_ap.mac }}'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "value" },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 1,
+      "type": "nodeGraph",
+      "title": "The LAN",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+      "gridPos": { "h": 18, "w": 24, "x": 0, "y": 5 },
+      "targets": [
+        {
+          "refId": "nodes",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH statics(ip, name, icon) AS (VALUES {% for h in groups['pve'] %}('{{ hostvars[h].ansible_host }}', '{{ h | replace('pve-', '') }}', {% if 'raspberry' in h %}'bolt'{% else %}'layer-group'{% endif %}), {% endfor %}{% for h in groups['storage'] %}('{{ hostvars[h].ansible_host }}', '{{ h }}', 'database'), {% endfor %}{% for s in topology_statics %}('{{ s.ip }}', '{{ s.name }}', '{{ s.icon }}'){% if not loop.last %}, {% endif %}{% endfor %}), guests(ip, name) AS (VALUES {% for g in fleet_guests if (g.state | default('present')) == 'present' %}('{{ g.ip }}', '{{ g.name }}'){% if not loop.last %}, {% endif %}{% endfor %}), household(mac, name) AS (VALUES {% for hh in topology_household %}('{{ hh.mac }}', '{{ hh.name }}'){% if not loop.last %}, {% endif %}{% endfor %}), ap(mac, ip, port) AS (VALUES ('{{ topology_ap.mac }}', '{{ topology_ap.ip }}', '{{ topology_ap.port }}')), v AS (SELECT n.mac::text AS mac, n.switch::text AS sw, n.port, (SELECT split_part(i.ip::text, '/', 1) FROM node_ip i WHERE i.mac = n.mac AND i.active AND family(i.ip) = 4 ORDER BY i.time_last DESC LIMIT 1) AS ip, o.abbrev AS vendor FROM node n LEFT JOIN oui o ON o.oui = substring(n.mac::text FROM 1 FOR 8) WHERE n.active AND n.mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)), named AS (SELECT v.*, s.name AS sname, s.icon AS sicon, g.name AS gname, h.name AS hname, (a.mac IS NOT NULL) AS is_ap FROM v LEFT JOIN statics s ON s.ip = v.ip LEFT JOIN guests g ON g.ip = v.ip LEFT JOIN household h ON h.mac = v.mac LEFT JOIN ap a ON a.mac = v.mac) SELECT d.ip::text AS id, coalesce(d.name, host(d.ip)) AS title, host(d.ip) AS subtitle, coalesce(d.model, d.snmp_class, 'infrastructure') AS mainstat, CASE WHEN host(d.ip) = '192.168.1.1' THEN 'gateway' ELSE 'switch' END AS secondarystat, 1 AS arc__core, 0 AS arc__hosts, 0 AS arc__wifi, 0 AS arc__guests, CASE WHEN host(d.ip) = '192.168.1.1' THEN 'shield' ELSE 'sitemap' END AS icon FROM device d UNION ALL SELECT ap.mac, '{{ topology_ap.name }}', ap.ip, 'wifi clients: ' || (SELECT count(*) FROM v WHERE v.port = ap.port AND v.mac <> ap.mac), '{{ topology_ap.model }}', 1, 0, 0, 0, 'signal' FROM ap UNION ALL SELECT mac, sname, coalesce(ip, mac), 'port ' || port, coalesce(vendor, ''), 0, 1, 0, 0, sicon FROM named WHERE sname IS NOT NULL AND NOT is_ap UNION ALL SELECT mac, coalesce(hname, ip, vendor, mac), coalesce(ip, 'no ipv4'), 'wifi', '', 0, 0, 1, 0, CASE WHEN hname IS NOT NULL THEN 'mobile-android' ELSE NULL END FROM named WHERE port = (SELECT port FROM ap) AND NOT is_ap UNION ALL SELECT mac, gname, coalesce(ip, mac), 'guest', coalesce((SELECT n2.sname FROM named n2 WHERE n2.sw = named.sw AND n2.port = named.port AND n2.sname IS NOT NULL AND NOT n2.is_ap LIMIT 1), 'switch'), 0, 0, 0, 1, 'cube' FROM named WHERE gname IS NOT NULL UNION ALL SELECT mac, coalesce(vendor, ip, mac), coalesce(ip, mac), 'port ' || port, '', 0, 0, 0, 0, NULL FROM named WHERE sname IS NULL AND gname IS NULL AND hname IS NULL AND NOT is_ap AND port <> (SELECT port FROM ap) ORDER BY 2"
+        },
+        {
+          "refId": "edges",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH statics(ip, name, icon) AS (VALUES {% for h in groups['pve'] %}('{{ hostvars[h].ansible_host }}', '{{ h | replace('pve-', '') }}', {% if 'raspberry' in h %}'bolt'{% else %}'layer-group'{% endif %}), {% endfor %}{% for h in groups['storage'] %}('{{ hostvars[h].ansible_host }}', '{{ h }}', 'database'), {% endfor %}{% for s in topology_statics %}('{{ s.ip }}', '{{ s.name }}', '{{ s.icon }}'){% if not loop.last %}, {% endif %}{% endfor %}), guests(ip, name) AS (VALUES {% for g in fleet_guests if (g.state | default('present')) == 'present' %}('{{ g.ip }}', '{{ g.name }}'){% if not loop.last %}, {% endif %}{% endfor %}), household(mac, name) AS (VALUES {% for hh in topology_household %}('{{ hh.mac }}', '{{ hh.name }}'){% if not loop.last %}, {% endif %}{% endfor %}), ap(mac, ip, port) AS (VALUES ('{{ topology_ap.mac }}', '{{ topology_ap.ip }}', '{{ topology_ap.port }}')), v AS (SELECT n.mac::text AS mac, n.switch::text AS sw, n.port, (SELECT split_part(i.ip::text, '/', 1) FROM node_ip i WHERE i.mac = n.mac AND i.active AND family(i.ip) = 4 ORDER BY i.time_last DESC LIMIT 1) AS ip, o.abbrev AS vendor FROM node n LEFT JOIN oui o ON o.oui = substring(n.mac::text FROM 1 FOR 8) WHERE n.active AND n.mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)), named AS (SELECT v.*, s.name AS sname, s.icon AS sicon, g.name AS gname, h.name AS hname, (a.mac IS NOT NULL) AS is_ap FROM v LEFT JOIN statics s ON s.ip = v.ip LEFT JOIN guests g ON g.ip = v.ip LEFT JOIN household h ON h.mac = v.mac LEFT JOIN ap a ON a.mac = v.mac) SELECT 'wifi-' || mac AS id, mac AS source, (SELECT mac FROM ap) AS target, 'wifi' AS mainstat, 1 AS thickness, '#56A64B' AS color, '4 4' AS strokeDasharray FROM named WHERE port = (SELECT port FROM ap) AND NOT is_ap UNION ALL SELECT 'ap-uplink', (SELECT mac FROM ap), (SELECT d2.ip::text FROM device d2 WHERE host(d2.ip) = '192.168.1.2'), (SELECT port FROM ap), 3, NULL, NULL UNION ALL SELECT 'host-' || mac, mac, (SELECT d2.ip::text FROM device d2 WHERE host(d2.ip) = '192.168.1.2'), 'port ' || port, 2, NULL, NULL FROM named WHERE sname IS NOT NULL AND NOT is_ap UNION ALL SELECT 'node-' || mac, mac, coalesce((SELECT n2.mac FROM named n2 WHERE n2.sw = named.sw AND n2.port = named.port AND n2.sname IS NOT NULL AND NOT n2.is_ap LIMIT 1), (SELECT d2.ip::text FROM device d2 WHERE host(d2.ip) = '192.168.1.2')), 'port ' || port, 1, NULL, NULL FROM named WHERE (gname IS NOT NULL OR (sname IS NULL AND gname IS NULL AND hname IS NULL)) AND NOT is_ap AND port <> (SELECT port FROM ap) UNION ALL SELECT 'uplink', (SELECT d2.ip::text FROM device d2 WHERE host(d2.ip) = '192.168.1.2'), (SELECT d2.ip::text FROM device d2 WHERE host(d2.ip) = '192.168.1.1'), 'uplink', 3, NULL, NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "arc__core" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "#E02F44" } },
+              { "id": "displayName", "value": "core" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "arc__hosts" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "#FF780A" } },
+              { "id": "displayName", "value": "hosts" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "arc__wifi" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "#56A64B" } },
+              { "id": "displayName", "value": "wifi" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "arc__guests" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "#5794F2" } },
+              { "id": "displayName", "value": "guests" }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "edges": { "mainStatUnit": "none", "secondaryStatUnit": "none" },
+        "nodes": { "mainStatUnit": "none", "secondaryStatUnit": "none" },
+        "showMenu": true,
+        "zoomMode": "cooperative"
+      }
+    }
+  ],
+  "templating": { "list": [] }
+}
