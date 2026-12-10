@@ -13,9 +13,23 @@ its offers match the plan's pool.
 Usage (needs root for the raw socket):
   sudo python3 scripts/dhcp-probe.py [interface]
 """
-import socket, struct, fcntl, random, sys, time
+import socket, struct, fcntl, random, sys, time, subprocess
 
-IFACE = sys.argv[1] if len(sys.argv) > 1 else "wlan0"
+# auto-detect the connected wifi interface (the module reload can rename
+# wlan0 -> wlan1; a hard-coded default silently probes a dead interface)
+if len(sys.argv) > 1:
+    IFACE = sys.argv[1]
+else:
+    out = subprocess.run(
+        ["nmcli", "-t", "-f", "DEVICE,TYPE,STATE", "dev", "status"],
+        capture_output=True, text=True).stdout
+    wifi = [l.split(":")[0] for l in out.splitlines()
+            if l.startswith(("wlan", "wl")) and ":connected" in l]
+    if not wifi:
+        print("no connected wifi interface found -- connect first or pass one: "
+              "sudo python3 scripts/dhcp-probe.py <iface>")
+        sys.exit(1)
+    IFACE = wifi[0]
 TIMEOUT = 10.0
 
 def mac_of(iface):
