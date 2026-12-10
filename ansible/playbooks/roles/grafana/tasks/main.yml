@@ -57,12 +57,22 @@
           url: http://loki.tail54538d.ts.net:3100
         - name: netdisco-db
           uid: netdisco-db
-          type: postgres
+          # grafana 13 renamed the postgres plugin id; the new one
+          # is what the frontend loads (the old id still imports
+          # via aliasing, but the repo records the truth)
+          type: grafana-postgresql-datasource
           access: proxy
           url: 192.168.1.82:5432
           user: netdisco
           database: netdisco
           jsonData:
+            # grafana 13's postgres plugin FRONTEND reads the
+            # database ONLY from jsonData.database -- the classic
+            # top-level `database` field reaches the backend (API
+            # queries work) but the browser-side query guard
+            # blocks every dispatch without this (panels read
+            # "No data", zero ds/query requests, no errors)
+            database: netdisco
             postgresVersion: 1700
             sslmode: disable
             timescaledb: false
