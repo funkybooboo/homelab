@@ -2,6 +2,8 @@
 
 As the operator, I want a web UI that shows what is where on the LAN -- every device, its address, and which switch port it sits behind -- so the network is a picture, not an archaeology dig.
 
+**SHIPPED 2026-12-10 (the switch leg, end-to-end):** the netdisco CT (vmid 236, aspiree15, .82, https://netdisco.tail54538d.ts.net) runs the full upstream stack; the gs1900 serves BRIDGE-MIB through the pass_persist glue and macsuck stores the live port map -- 28 ports + 54 nodes on named panel ports (lan1 = the AP with its wifi clients, matching the .79-era survey). REMAINING: the router leg (its os-net-snmp plugin is gated on the 26.7.11 patch -- an operator-chosen update window; the box's ARP walk then brings every device's IP + name into the picture) and the post-cutover VLAN distinction (rides OPS-38).
+
 **Status**: doing (started 2026-12-10; pulled AHEAD of the switch session + cutover by the operator's call -- a pre-cutover census of every device + panel port is exactly what the OPS-36 cable moves want, and the segments then appear as a diff against a real baseline)
 
 **Research verdict (2026-12-10, before anything landed):**
