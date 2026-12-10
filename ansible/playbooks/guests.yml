@@ -92,6 +92,10 @@
         unprivileged: true
         onboot: true
         state: present
+        # vzcreate's wait: the default 30s died on aspiree15's
+        # template unpack (~60s+ server-side; the module gives up
+        # while the task keeps running) -- 300s covers every node
+        timeout: 300
         # update defaults TRUE in community.proxmox 2.1.0 (every run
         # re-applies config + reports changed). We want create-if-
         # missing with real idempotence; drift is make verify's

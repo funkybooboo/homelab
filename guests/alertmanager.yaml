@@ -1,0 +1,22 @@
+# alertmanager.yaml -- the alert router (OPS-11): prometheus's
+# firing alerts land here, group, and post to ntfy's native
+# alertmanager template -- no bridge service in the chain.
+name: alertmanager
+vmid: 235
+state: present
+node: pve-aspiree15
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 1
+memory: 512
+swap: 512
+disk: 4
+ip: 192.168.1.81
+role: alertmanager
+tailnet: true
+tun: true
+mounts: []
+# nesting: Debian 13 CTs on systemd 257 without it warn on every
+# start (and PrivateUsers-style hardening breaks); the manifests'
+# features field exists for exactly this
+features: [nesting]

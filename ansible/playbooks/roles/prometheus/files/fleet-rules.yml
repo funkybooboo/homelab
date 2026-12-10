@@ -1,0 +1,28 @@
+# managed by make converge (prometheus role): the fleet's first
+# alert rules (OPS-11's routing leg). Idioms from the community
+# pattern: a for: window to ride blips, grouping by alertname +
+# instance, long repeat while broken.
+# The one deliberate omission: a speedtest-download rule. The
+# evening degradation is the open ISP case (issues.md) -- an alert
+# there would flap nightly until the curve is understood. Revisit
+# when the case file closes.
+groups:
+  - name: fleet
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} is down"
+          description: "{{ $labels.instance }} (job {{ $labels.job }}) has been unreachable for 3 minutes."
+
+      - alert: DiskFilling
+        expr: (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} root filesystem under 10% free"
+          description: "{{ $labels.instance }} has {{ $value | humanizePercentage }} free on / -- check what filled it."

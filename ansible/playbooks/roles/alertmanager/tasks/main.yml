@@ -1,0 +1,59 @@
+# alertmanager -- the alert router (OPS-11): prometheus fires rules,
+# this groups + routes them to ntfy's native alertmanager template.
+# The LAN literal (not the tailnet name) on purpose: alerts must
+# survive DNS breakage -- the same rationale as the sentinel.
+- name: alertmanager
+  ansible.builtin.apt:
+    name: prometheus-alertmanager
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: router config
+  ansible.builtin.copy:
+    dest: /etc/prometheus/alertmanager.yml
+    mode: "0644"
+    content: |
+      # managed by make converge (alertmanager role)
+      route:
+        receiver: ntfy
+        group_by: ['alertname', 'instance']
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 6h
+      receivers:
+        - name: ntfy
+          webhook_configs:
+            - url: 'http://192.168.1.16:8080/homelab?template=alertmanager'
+              send_resolved: true
+  notify: restart alertmanager
+
+- name: drop-in dir
+  ansible.builtin.file:
+    path: /etc/systemd/system/prometheus-alertmanager.service.d
+    state: directory
+    mode: "0755"
+
+- name: systemd drop-in (Debian's unit hardening uses PrivateUsers,
+        which needs user namespaces -- blocked in unprivileged LXC;
+        the same drop-in the prometheus role carries)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/prometheus-alertmanager.service.d/50-lxc.conf
+    mode: "0644"
+    content: |
+      # managed by make converge (alertmanager role)
+      [Service]
+      PrivateUsers=no
+  notify: restart alertmanager
+
+- name: alertmanager running + enabled
+  ansible.builtin.service:
+    name: prometheus-alertmanager
+    state: started
+    enabled: true
+
+- name: verify -- ready endpoint
+  ansible.builtin.uri:
+    url: http://localhost:9093/-/ready
+    status_code: 200
+  changed_when: false

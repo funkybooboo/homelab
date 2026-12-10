@@ -15,6 +15,19 @@
     mode: "0644"
   notify: restart prometheus
 
+- name: rules dir
+  ansible.builtin.file:
+    path: /etc/prometheus/rules
+    state: directory
+    mode: "0755"
+
+- name: fleet alert rules (OPS-11's routing leg)
+  ansible.builtin.copy:
+    src: fleet-rules.yml
+    dest: /etc/prometheus/rules/fleet.yml
+    mode: "0644"
+  notify: restart prometheus
+
 - name: drop-in dir
   ansible.builtin.file:
     path: /etc/systemd/system/prometheus.service.d

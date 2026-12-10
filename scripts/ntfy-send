@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# ntfy-send -- the fleet's publish wrapper (OPS-8, the alert-helper
+# every later story reuses). One command posts to the phone.
+#
+# Usage:
+#   ntfy-send "Title" "Body text" [priority]
+#   NTFY_TOPIC=other ntfy-send "Title" "Body"   # a non-default topic
+#
+# The LAN literal URL (not the tailnet name) on purpose: alerts must
+# survive DNS breakage -- the same rationale as the blanket sentinel
+# (ADR-0029's watcher uses this address shape too).
+# Priority: one of min|low|default|high|urgent (ntfy's ladder).
+set -euo pipefail
+
+TOPIC="${NTFY_TOPIC:-homelab}"
+BASE="${NTFY_URL:-http://192.168.1.16:8080}"
+TITLE="${1:?usage: ntfy-send TITLE BODY [priority]}"
+BODY="${2:?usage: ntfy-send TITLE BODY [priority]}"
+PRIORITY="${3:-default}"
+
+curl -fsS \
+  -H "Title: ${TITLE}" \
+  -H "Priority: ${PRIORITY}" \
+  -H "Tags: homelab" \
+  -d "${BODY}" \
+  "${BASE}/${TOPIC}" >/dev/null

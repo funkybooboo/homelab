@@ -1,16 +1,46 @@
 # ntfy -- the alerting backbone (OPS-8): open publish on the LAN +
 # tailnet; topics are the access control (per-service story codes
 # mint topic tokens later when ACLs are wanted).
-- name: ntfy
+# The upstream apt repo (archive.ntfy.sh, the official home since
+# Sept 2025 -- the old archive.heckel.de is retired): the alert
+# chain needs the message-templates feature (2.14+; the
+# ?template=alertmanager endpoint), and the backbone stays current
+# on security fixes. The pkgs.tailscale.com precedent.
+- name: upstream repo keyring
+  ansible.builtin.get_url:
+    url: https://archive.ntfy.sh/apt/keyring.gpg
+    dest: /usr/share/keyrings/ntfy-upstream.gpg
+    mode: "0644"
+
+- name: upstream repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/ntfy-upstream.sources
+    mode: "0644"
+    content: |
+      # managed by make converge (ntfy role)
+      Types: deb
+      URIs: https://archive.ntfy.sh/apt
+      Suites: stable
+      Components: main
+      Signed-By: /usr/share/keyrings/ntfy-upstream.gpg
+      Architectures: amd64
+  notify: restart ntfy
+
+- name: ntfy (current release from the upstream repo)
   ansible.builtin.apt:
     name: ntfy
-    state: present
+    state: latest
     update_cache: true
     cache_valid_time: 3600
+  notify: restart ntfy
+  # state: latest (not present) on purpose: the backbone rides the
+  # upstream repo's current line; converge is the update path. Apt
+  # picks the highest version across repos, so no pin is needed.
 
 - name: server config
   ansible.builtin.copy:
     dest: /etc/ntfy/server.yml
+    mode: "0644"
     content: |
       # managed by make converge (ntfy role)
       # :8080 because the Debian unit runs unprivileged (no
@@ -19,7 +49,8 @@
       base-url: "https://ntfy.tail54538d.ts.net"
       listen-http: ":8080"
       behind-proxy: false
-    mode: "0644"
+    # the config is unchanged; the task re-asserts it after the
+    # upgrade in case the package ships a new default file
   notify: restart ntfy
 
 - name: ntfy running + enabled

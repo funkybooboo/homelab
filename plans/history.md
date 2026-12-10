@@ -117,3 +117,9 @@ The extraction ledger (dates = the dump used, not the restore day):
 | 133 | audiobookshelf | 2026-11-21 | restored (USER-2) |
 
 Re-extraction stays possible for every row; the live archive inventory is [docs/archive.md](../docs/archive.md).
+
+## The alert wiring and the address bands (2026-12-09/10)
+
+The alert chain went from plan to live proof in one sitting: alertmanager (a new CT on the house skeleton) routes prometheus's firing rules straight into ntfy's native alertmanager template -- no bridge service in the chain -- and the first rules (a box dark for 3 minutes, a filesystem under 10 percent) ride it. The proof was a test alert injected with amtool arriving on the phone, template-formatted, twice. The backbone underneath moved to stay current: ntfy 2.11 to 2.38.4 through the upstream repo (the old archive.heckel.de is dead; the ?template feature the chain needs was the gap), and the publish wrapper every later story reuses is [scripts/ntfy-send](../scripts/ntfy-send).
+
+The new CT refused to come up all night first, and the refusal was the lesson: a wifi device somewhere in the house carries a static 192.168.1.79 -- inside the fleet's address space, invisible to every manifest -- and the two claimants whiplashed the router's ARP table between their MACs. The fix was two parts: the CT moved to a verified-free address, and the LAN's address plan grew real bands ([all.yml](../ansible/inventory/group_vars/all.yml)): infra .1-.11, the fleet .14-.99, operator devices .100-.129, deliberate household statics .130-.149, DHCP .150-.249 (kea verified to hand from the pool only), spare .250-.254 -- each class owning a disjoint range so no class can collide with another. `scripts/ip-audit.sh` is the pre-flight (ARP-silence is the gate) and the squatter hunt rides the AP's client list. The AP itself is pinned now: a Kea reservation holds .151 to its MAC forever.

@@ -25,8 +25,38 @@ guest:
                                             # resolve when tailscaled is down; tailnet names
                                             # are down with it, by design)
 
-guest_range: [192.168.1.50, 192.168.1.99]     # static guests (v2 manifests)
+guest_range: [192.168.1.50, 192.168.1.99]     # LEGACY KEY (unconsumed) -- see the bands below
 spare_range: [192.168.1.250, 192.168.1.254]   # printers, bench gear, debug
+
+# THE ADDRESS BANDS -- each device class owns a disjoint range, so
+# no class can collide with another (the 2026-12-09 .79 collision
+# proved the need: a wifi device carrying a static inside the fleet
+# band, invisible to the repo's manifests, raced the new alertmanager
+# CT all night). The rules:
+#   1. DHCP only ever hands from the pool (.150-.249) -- verified in
+#      kea's config; a pool client can never take a static's address.
+#   2. A device needing a static takes one from ITS class band, never
+#      another class's.
+#   3. A new fleet member's address is ARP-silence-checked against
+#      the LIVE LAN before the manifest lands (the manifests only
+#      know the manifests -- scripts/ip-audit.sh is the check).
+#   .1-.11    network + storage infra (router .1, switch .2, nodes
+#             .3-.7, truenas .10, the pi arbiter .11)
+#   .12-.13   reserved infra (pbs .12, the subnet router .13)
+#   .14-.99   THE FLEET BAND -- guests, VMs, and fleet gear only
+#             (today: CTs .14-.24 and .51-.81, the JetKVM .80, the
+#             winbox VM .84); no client device may ever hold a
+#             static here
+#   .100-.129 operator devices (debbie .103 wlan / .120 eth, work
+#             gear, bench machines)
+#   .130-.149 deliberate household statics (a household device
+#             that must not be DHCP; default for clients is the pool)
+#   .150-.249 the DHCP pool (reservations live inside it: the AP
+#             is pinned at .151)
+#   .250-.254 spare (printers, bench gear, debug)
+fleet_band: [192.168.1.14, 192.168.1.99]        # guests + VMs + fleet gear
+operator_band: [192.168.1.100, 192.168.1.129]   # operator devices
+household_band: [192.168.1.130, 192.168.1.149]  # deliberate household statics
 
 # reserved future infra guests (assigned in guest manifests when built)
 reserved:
