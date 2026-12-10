@@ -1,313 +1,557 @@
 {
+ "apiVersion": "dashboard.grafana.app/v2",
+ "kind": "Dashboard",
+ "metadata": {
+  "name": "network-topology",
+  "namespace": "default",
   "uid": "network-topology",
-  "title": "Network Topology",
-  "tags": [
-    "homelab",
-    "network",
-    "ops-68"
-  ],
-  "timezone": "browser",
-  "editable": true,
-  "refresh": "5m",
-  "time": {
-    "from": "now-6h",
-    "to": "now"
+  "resourceVersion": "1796926425226986",
+  "generation": 2,
+  "creationTimestamp": "2026-12-10T18:05:43Z",
+  "labels": {
+   "grafana.app/deprecatedInternalID": "885360258510848"
   },
-  "schemaVersion": 41,
-  "version": 1,
-  "panels": [
-    {
-      "id": 100,
-      "type": "stat",
-      "title": "Devices",
+  "annotations": {
+   "grafana.app/createdBy": "access-policy:service",
+   "grafana.app/managedBy": "classic-file-provisioning",
+   "grafana.app/managerId": "homelab",
+   "grafana.app/sourceChecksum": "404671b5aeb3090dc9eed3b200544a95",
+   "grafana.app/sourcePath": "/etc/grafana/dashboards/network-topology.json",
+   "grafana.app/sourceTimestamp": "1796926413000",
+   "grafana.app/updatedBy": "access-policy:service",
+   "grafana.app/updatedTimestamp": "2026-12-10T18:13:45Z"
+  }
+ },
+ "spec": {
+  "annotations": [
+   {
+    "kind": "AnnotationQuery",
+    "spec": {
+     "query": {
+      "kind": "DataQuery",
+      "group": "grafana",
+      "version": "v0",
       "datasource": {
-        "type": "postgres",
-        "uid": "netdisco-db"
+       "name": "-- Grafana --"
       },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 0,
-        "y": 0
-      },
-      "targets": [
+      "spec": {}
+     },
+     "enable": true,
+     "hide": true,
+     "iconColor": "rgba(0, 211, 255, 1)",
+     "name": "Annotations & Alerts",
+     "builtIn": true,
+     "legacyOptions": {
+      "type": "dashboard"
+     }
+    }
+   }
+  ],
+  "cursorSync": "Off",
+  "editable": true,
+  "elements": {
+   "panel-1": {
+    "kind": "Panel",
+    "spec": {
+     "id": 1,
+     "title": "The LAN",
+     "links": [],
+     "data": {
+      "kind": "QueryGroup",
+      "spec": {
+       "queries": [
         {
-          "datasource": {
-            "type": "postgres",
+         "kind": "PanelQuery",
+         "spec": {
+          "query": {
+           "kind": "DataQuery",
+           "group": "postgres",
+           "version": "v0",
+           "datasource": {
+            "name": "netdisco-db",
             "uid": "netdisco-db"
+           },
+           "spec": {
+            "editorMode": "code",
+            "format": "table",
+            "rawQuery": true,
+            "rawSql": "SELECT d.ip::text AS id,\n       coalesce(d.name, d.ip::text) AS title,\n       'infrastructure' AS arc,\n       coalesce(d.model, d.vendor, '') AS mainstat,\n       coalesce(d.snmp_class, '') AS secondarystat\nFROM device d\nUNION ALL\nSELECT DISTINCT ON (mac) mac::text AS id,\n       coalesce((SELECT split_part(ip::text, '/', 1)\n                 FROM node_ip i\n                 WHERE i.mac = node.mac AND family(i.ip) = 4\n                 ORDER BY time_last DESC LIMIT 1),\n                mac::text) AS title,\n       'endpoint' AS arc,\n       coalesce(switch::text, '') AS mainstat,\n       coalesce(port, '') AS secondarystat\nFROM node\nWHERE mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)\nORDER BY 3, 2"
+           }
           },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT count(*) AS value FROM device",
-          "refId": "A"
+          "refId": "nodes",
+          "hidden": false
+         }
+        },
+        {
+         "kind": "PanelQuery",
+         "spec": {
+          "query": {
+           "kind": "DataQuery",
+           "group": "postgres",
+           "version": "v0",
+           "datasource": {
+            "name": "netdisco-db",
+            "uid": "netdisco-db"
+           },
+           "spec": {
+            "editorMode": "code",
+            "format": "table",
+            "rawQuery": true,
+            "rawSql": "SELECT 'nd-' || n.mac::text AS id,\n       n.mac::text AS source,\n       n.switch::text AS target,\n       coalesce(n.port, '') AS mainstat\nFROM node n\nWHERE mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)\nUNION ALL\nSELECT 'll-' || dp.ip::text AS id,\n       dp.ip::text AS source,\n       di.ip::text AS target,\n       dp.port AS mainstat\nFROM device_port dp\nJOIN device_ip di ON di.alias::text = dp.remote_ip::text AND di.ip <> dp.ip\nWHERE dp.remote_ip IS NOT NULL"
+           }
+          },
+          "refId": "edges",
+          "hidden": false
+         }
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "value"
-        },
-        "textMode": "value_and_name"
+       ],
+       "transformations": [],
+       "queryOptions": {}
       }
-    },
-    {
-      "id": 101,
-      "type": "stat",
-      "title": "Endpoints",
-      "datasource": {
-        "type": "postgres",
-        "uid": "netdisco-db"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 6,
-        "y": 0
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "postgres",
-            "uid": "netdisco-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT count(DISTINCT mac) AS value FROM node",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "value"
-        },
-        "textMode": "value_and_name"
-      }
-    },
-    {
-      "id": 102,
-      "type": "stat",
-      "title": "Endpoints with IP",
-      "datasource": {
-        "type": "postgres",
-        "uid": "netdisco-db"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 12,
-        "y": 0
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "postgres",
-            "uid": "netdisco-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT count(DISTINCT n.mac) AS value FROM node n JOIN node_ip i ON i.mac = n.mac AND family(i.ip) = 4",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "value"
-        },
-        "textMode": "value_and_name"
-      }
-    },
-    {
-      "id": 103,
-      "type": "stat",
-      "title": "Ports",
-      "datasource": {
-        "type": "postgres",
-        "uid": "netdisco-db"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 18,
-        "y": 0
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "postgres",
-            "uid": "netdisco-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT count(*) AS value FROM device_port",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "value"
-        },
-        "textMode": "value_and_name"
-      }
-    },
-    {
-      "id": 1,
-      "type": "nodeGraph",
-      "title": "The LAN",
-      "datasource": {
-        "type": "postgres",
-        "uid": "netdisco-db"
-      },
-      "gridPos": {
-        "h": 16,
-        "w": 24,
-        "x": 0,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "postgres",
-            "uid": "netdisco-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT d.ip::text AS id,\n       coalesce(d.name, d.ip::text) AS title,\n       'infrastructure' AS arc,\n       coalesce(d.model, d.vendor, '') AS mainstat,\n       coalesce(d.snmp_class, '') AS secondarystat\nFROM device d\nUNION ALL\nSELECT DISTINCT ON (mac) mac::text AS id,\n       coalesce((SELECT split_part(ip::text, '/', 1)\n                 FROM node_ip i\n                 WHERE i.mac = node.mac AND family(i.ip) = 4\n                 ORDER BY time_last DESC LIMIT 1),\n                mac::text) AS title,\n       'endpoint' AS arc,\n       coalesce(switch::text, '') AS mainstat,\n       coalesce(port, '') AS secondarystat\nFROM node\nWHERE mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)\nORDER BY 3, 2",
-          "refId": "nodes"
-        },
-        {
-          "datasource": {
-            "type": "postgres",
-            "uid": "netdisco-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT 'nd-' || n.mac::text AS id,\n       n.mac::text AS source,\n       n.switch::text AS target,\n       coalesce(n.port, '') AS mainstat\nFROM node n\nWHERE mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)\nUNION ALL\nSELECT 'll-' || dp.ip::text AS id,\n       dp.ip::text AS source,\n       di.ip::text AS target,\n       dp.port AS mainstat\nFROM device_port dp\nJOIN device_ip di ON di.alias::text = dp.remote_ip::text AND di.ip <> dp.ip\nWHERE dp.remote_ip IS NOT NULL",
-          "refId": "edges"
-        }
-      ],
-      "options": {
-        "showMenu": true,
-        "zoomMode": "cooperative",
-        "nodes": {
-          "mainStatUnit": "none",
-          "secondaryStatUnit": "none",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "transparent"
-          }
-        },
+     },
+     "vizConfig": {
+      "kind": "VizConfig",
+      "group": "nodeGraph",
+      "version": "",
+      "spec": {
+       "options": {
         "edges": {
-          "mainStatUnit": "none",
-          "secondaryStatUnit": "none",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#6b7280"
-          }
-        }
-      },
-      "fieldConfig": {
+         "color": {
+          "fixedColor": "#6b7280",
+          "mode": "fixed"
+         },
+         "mainStatUnit": "none",
+         "secondaryStatUnit": "none"
+        },
+        "nodes": {
+         "color": {
+          "fixedColor": "transparent",
+          "mode": "fixed"
+         },
+         "mainStatUnit": "none",
+         "secondaryStatUnit": "none"
+        },
+        "showMenu": true,
+        "zoomMode": "cooperative"
+       },
+       "fieldConfig": {
         "defaults": {},
         "overrides": []
+       }
       }
+     }
     }
-  ],
-  "annotations": {
-    "list": []
+   },
+   "panel-100": {
+    "kind": "Panel",
+    "spec": {
+     "id": 100,
+     "title": "Devices",
+     "links": [],
+     "data": {
+      "kind": "QueryGroup",
+      "spec": {
+       "queries": [
+        {
+         "kind": "PanelQuery",
+         "spec": {
+          "query": {
+           "kind": "DataQuery",
+           "group": "postgres",
+           "version": "v0",
+           "datasource": {
+            "name": "netdisco-db",
+            "uid": "netdisco-db"
+           },
+           "spec": {
+            "editorMode": "code",
+            "format": "table",
+            "rawQuery": true,
+            "rawSql": "SELECT count(*) AS value FROM device"
+           }
+          },
+          "refId": "A",
+          "hidden": false
+         }
+        }
+       ],
+       "transformations": [],
+       "queryOptions": {}
+      }
+     },
+     "vizConfig": {
+      "kind": "VizConfig",
+      "group": "stat",
+      "version": "",
+      "spec": {
+       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "value"
+        },
+        "textMode": "value_and_name"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "thresholds": {
+          "mode": "",
+          "steps": [
+           {
+            "value": null,
+            "color": "green"
+           }
+          ]
+         },
+         "color": {
+          "mode": "thresholds"
+         }
+        },
+        "overrides": []
+       }
+      }
+     }
+    }
+   },
+   "panel-101": {
+    "kind": "Panel",
+    "spec": {
+     "id": 101,
+     "title": "Endpoints",
+     "links": [],
+     "data": {
+      "kind": "QueryGroup",
+      "spec": {
+       "queries": [
+        {
+         "kind": "PanelQuery",
+         "spec": {
+          "query": {
+           "kind": "DataQuery",
+           "group": "postgres",
+           "version": "v0",
+           "datasource": {
+            "name": "netdisco-db",
+            "uid": "netdisco-db"
+           },
+           "spec": {
+            "editorMode": "code",
+            "format": "table",
+            "rawQuery": true,
+            "rawSql": "SELECT count(DISTINCT mac) AS value FROM node"
+           }
+          },
+          "refId": "A",
+          "hidden": false
+         }
+        }
+       ],
+       "transformations": [],
+       "queryOptions": {}
+      }
+     },
+     "vizConfig": {
+      "kind": "VizConfig",
+      "group": "stat",
+      "version": "",
+      "spec": {
+       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "value"
+        },
+        "textMode": "value_and_name"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "thresholds": {
+          "mode": "",
+          "steps": [
+           {
+            "value": null,
+            "color": "green"
+           }
+          ]
+         },
+         "color": {
+          "mode": "thresholds"
+         }
+        },
+        "overrides": []
+       }
+      }
+     }
+    }
+   },
+   "panel-102": {
+    "kind": "Panel",
+    "spec": {
+     "id": 102,
+     "title": "Endpoints with IP",
+     "links": [],
+     "data": {
+      "kind": "QueryGroup",
+      "spec": {
+       "queries": [
+        {
+         "kind": "PanelQuery",
+         "spec": {
+          "query": {
+           "kind": "DataQuery",
+           "group": "postgres",
+           "version": "v0",
+           "datasource": {
+            "name": "netdisco-db",
+            "uid": "netdisco-db"
+           },
+           "spec": {
+            "editorMode": "code",
+            "format": "table",
+            "rawQuery": true,
+            "rawSql": "SELECT count(DISTINCT n.mac) AS value FROM node n JOIN node_ip i ON i.mac = n.mac AND family(i.ip) = 4"
+           }
+          },
+          "refId": "A",
+          "hidden": false
+         }
+        }
+       ],
+       "transformations": [],
+       "queryOptions": {}
+      }
+     },
+     "vizConfig": {
+      "kind": "VizConfig",
+      "group": "stat",
+      "version": "",
+      "spec": {
+       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "value"
+        },
+        "textMode": "value_and_name"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "thresholds": {
+          "mode": "",
+          "steps": [
+           {
+            "value": null,
+            "color": "green"
+           }
+          ]
+         },
+         "color": {
+          "mode": "thresholds"
+         }
+        },
+        "overrides": []
+       }
+      }
+     }
+    }
+   },
+   "panel-103": {
+    "kind": "Panel",
+    "spec": {
+     "id": 103,
+     "title": "Ports",
+     "links": [],
+     "data": {
+      "kind": "QueryGroup",
+      "spec": {
+       "queries": [
+        {
+         "kind": "PanelQuery",
+         "spec": {
+          "query": {
+           "kind": "DataQuery",
+           "group": "postgres",
+           "version": "v0",
+           "datasource": {
+            "name": "netdisco-db",
+            "uid": "netdisco-db"
+           },
+           "spec": {
+            "editorMode": "code",
+            "format": "table",
+            "rawQuery": true,
+            "rawSql": "SELECT count(*) AS value FROM device_port"
+           }
+          },
+          "refId": "A",
+          "hidden": false
+         }
+        }
+       ],
+       "transformations": [],
+       "queryOptions": {}
+      }
+     },
+     "vizConfig": {
+      "kind": "VizConfig",
+      "group": "stat",
+      "version": "",
+      "spec": {
+       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "value"
+        },
+        "textMode": "value_and_name"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "thresholds": {
+          "mode": "",
+          "steps": [
+           {
+            "value": null,
+            "color": "green"
+           }
+          ]
+         },
+         "color": {
+          "mode": "thresholds"
+         }
+        },
+        "overrides": []
+       }
+      }
+     }
+    }
+   }
   },
-  "templating": {
-    "list": []
+  "layout": {
+   "kind": "GridLayout",
+   "spec": {
+    "items": [
+     {
+      "kind": "GridLayoutItem",
+      "spec": {
+       "x": 0,
+       "y": 0,
+       "width": 6,
+       "height": 5,
+       "element": {
+        "kind": "ElementReference",
+        "name": "panel-100"
+       }
+      }
+     },
+     {
+      "kind": "GridLayoutItem",
+      "spec": {
+       "x": 6,
+       "y": 0,
+       "width": 6,
+       "height": 5,
+       "element": {
+        "kind": "ElementReference",
+        "name": "panel-101"
+       }
+      }
+     },
+     {
+      "kind": "GridLayoutItem",
+      "spec": {
+       "x": 12,
+       "y": 0,
+       "width": 6,
+       "height": 5,
+       "element": {
+        "kind": "ElementReference",
+        "name": "panel-102"
+       }
+      }
+     },
+     {
+      "kind": "GridLayoutItem",
+      "spec": {
+       "x": 18,
+       "y": 0,
+       "width": 6,
+       "height": 5,
+       "element": {
+        "kind": "ElementReference",
+        "name": "panel-103"
+       }
+      }
+     },
+     {
+      "kind": "GridLayoutItem",
+      "spec": {
+       "x": 0,
+       "y": 5,
+       "width": 24,
+       "height": 16,
+       "element": {
+        "kind": "ElementReference",
+        "name": "panel-1"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "links": [],
+  "liveNow": false,
+  "preload": false,
+  "tags": [
+   "homelab",
+   "network",
+   "ops-68"
+  ],
+  "timeSettings": {
+   "timezone": "browser",
+   "from": "now-6h",
+   "to": "now",
+   "autoRefresh": "5m",
+   "autoRefreshIntervals": [
+    "5s",
+    "10s",
+    "30s",
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "1d"
+   ],
+   "hideTimepicker": false,
+   "fiscalYearStartMonth": 0
+  },
+  "title": "Network Topology",
+  "variables": [],
+  "preferences": {
+   "layout": {
+    "kind": "GridLayout",
+    "spec": {
+     "items": []
+    }
+   }
   }
+ }
 }
