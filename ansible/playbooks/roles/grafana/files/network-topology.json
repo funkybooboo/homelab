@@ -263,7 +263,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT d.ip::text AS id,\n       coalesce(d.name, d.ip::text) AS title,\n       'infrastructure' AS arc,\n       coalesce(d.model, d.vendor, '') AS mainstat,\n       coalesce(d.snmp_class, '') AS secondarystat\nFROM device d\nUNION ALL\nSELECT DISTINCT ON (mac) mac::text AS id,\n       coalesce((SELECT split_part(ip::text, '/', 1)\n                 FROM node_ip i\n                 WHERE i.mac = node.mac AND family(i.ip) = 4\n                 ORDER BY time_last DESC LIMIT 1),\n                mac::text) AS title,\n       'endpoint' AS arc,\n       coalesce(switch::text, '') AS mainstat,\n       coalesce(port, '') AS secondarystat\nFROM node\nORDER BY 3, 2",
+          "rawSql": "SELECT d.ip::text AS id,\n       coalesce(d.name, d.ip::text) AS title,\n       'infrastructure' AS arc,\n       coalesce(d.model, d.vendor, '') AS mainstat,\n       coalesce(d.snmp_class, '') AS secondarystat\nFROM device d\nUNION ALL\nSELECT DISTINCT ON (mac) mac::text AS id,\n       coalesce((SELECT split_part(ip::text, '/', 1)\n                 FROM node_ip i\n                 WHERE i.mac = node.mac AND family(i.ip) = 4\n                 ORDER BY time_last DESC LIMIT 1),\n                mac::text) AS title,\n       'endpoint' AS arc,\n       coalesce(switch::text, '') AS mainstat,\n       coalesce(port, '') AS secondarystat\nFROM node\nWHERE mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)\nORDER BY 3, 2",
           "refId": "nodes"
         },
         {
@@ -274,7 +274,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT 'nd-' || n.mac::text AS id,\n       n.mac::text AS source,\n       n.switch::text AS target,\n       coalesce(n.port, '') AS mainstat\nFROM node n\nUNION ALL\nSELECT 'll-' || dp.ip::text AS id,\n       dp.ip::text AS source,\n       di.ip::text AS target,\n       dp.port AS mainstat\nFROM device_port dp\nJOIN device_ip di ON di.alias::text = dp.remote_ip::text AND di.ip <> dp.ip\nWHERE dp.remote_ip IS NOT NULL",
+          "rawSql": "SELECT 'nd-' || n.mac::text AS id,\n       n.mac::text AS source,\n       n.switch::text AS target,\n       coalesce(n.port, '') AS mainstat\nFROM node n\nWHERE mac NOT IN (SELECT mac FROM device_port WHERE mac IS NOT NULL)\nUNION ALL\nSELECT 'll-' || dp.ip::text AS id,\n       dp.ip::text AS source,\n       di.ip::text AS target,\n       dp.port AS mainstat\nFROM device_port dp\nJOIN device_ip di ON di.alias::text = dp.remote_ip::text AND di.ip <> dp.ip\nWHERE dp.remote_ip IS NOT NULL",
           "refId": "edges"
         }
       ],
