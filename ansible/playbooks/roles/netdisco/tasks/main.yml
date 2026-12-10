@@ -23,29 +23,41 @@
   loop_control:
     label: "{{ item.key }}"
 
-- name: sidecar env tokens present? (same gate, the sidecars)
+- name: sidecar env tokens present? (same gate, the sidecars;
+        flat pairs -- subelements wants lists, env is a mapping)
+  vars:
+    _sidecar_pairs: >-
+      {{ app_container.sidecars
+         | map(attribute='env') | select('mapping')
+         | map('dict2items') | flatten }}
   ansible.builtin.assert:
     that:
-      - (lookup('ansible.builtin.env', item.1.value[4:]) | default('')) | length > 0
+      - (lookup('ansible.builtin.env', item.value[4:]) | default('')) | length > 0
     fail_msg: >-
-      netdisco needs {{ item.1.value }} -- add it to
+      netdisco needs {{ item.value }} -- add it to
       local/netdisco.env (see local/netdisco.env.example)
-  loop: "{{ app_container.sidecars | subelements('env', skip_missing=True) }}"
-  when: item.1.value is string and item.1.value.startswith('env:')
+  loop: "{{ _sidecar_pairs }}"
+  when: item.value is string and item.value.startswith('env:')
   loop_control:
-    label: "{{ item.0.name }}: {{ item.1.key }}"
+    label: "{{ item.key }}"
 
-- name: one-shot env tokens present? (same gate, the init services)
+- name: one-shot env tokens present? (same gate, the init
+        services; the same flat-pairs idiom)
+  vars:
+    _oneshot_pairs: >-
+      {{ app_container.one_shots
+         | map(attribute='env') | select('mapping')
+         | map('dict2items') | flatten }}
   ansible.builtin.assert:
     that:
-      - (lookup('ansible.builtin.env', item.1.value[4:]) | default('')) | length > 0
+      - (lookup('ansible.builtin.env', item.value[4:]) | default('')) | length > 0
     fail_msg: >-
-      netdisco needs {{ item.1.value }} -- add it to
+      netdisco needs {{ item.value }} -- add it to
       local/netdisco.env (see local/netdisco.env.example)
-  loop: "{{ app_container.one_shots | subelements('env', skip_missing=True) }}"
-  when: item.1.value is string and item.1.value.startswith('env:')
+  loop: "{{ _oneshot_pairs }}"
+  when: item.value is string and item.value.startswith('env:')
   loop_control:
-    label: "{{ item.0.name }}: {{ item.1.key }}"
+    label: "{{ item.key }}"
 
 - name: app dir present (the compose project dir)
   ansible.builtin.file:
