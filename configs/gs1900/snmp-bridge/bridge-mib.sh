@@ -146,26 +146,33 @@ refresh() {
             print ".1.3.6.1.2.1.17.1.2.0|integer|24"
             print ".1.3.6.1.2.1.17.1.3.0|integer|4"
             # dot1dBasePortTable (column-major; bridge ports =
-            # panel numbers)
+            # panel numbers). THE REAL OIDs, confirmed via the
+            # SNMP::Info resolver (INFO_TRACE): entry .17.1.4.1,
+            # the columns DIRECTLY under it -- .1 the port number,
+            # .2 its ifIndex (one level shallower than a casual
+            # reading of the MIB suggests)
             for (n = 1; n <= 24; n++) {
-                print ".1.3.6.1.2.1.17.1.4.1.1.1." n "|integer|" n
+                print ".1.3.6.1.2.1.17.1.4.1.1." n "|integer|" n
             }
             for (n = 1; n <= 24; n++) {
-                print ".1.3.6.1.2.1.17.1.4.1.1.2." n "|integer|" ifidx[n]
+                print ".1.3.6.1.2.1.17.1.4.1.2." n "|integer|" ifidx[n]
             }
-            # dot1dTpFdbTable (column-major, MACs in byte order,
-            # the column component BELOW the entry .17.4.1.1)
+            # dot1dTpFdbTable (column-major, MACs in byte order).
+            # THE REAL OIDs, confirmed via the SNMP::Info resolver
+            # (INFO_TRACE): the table is .17.4.3, the entry .17.4.3.1, the columns below
+            # it (.1 address / .2 port / .3 status) -- .17.4.1 and
+            # .17.4.2 are the dot1dTp scalars
             for (i = 1; i < nf; i++) {
                 d = macdec(fmac[i])
-                print ".1.3.6.1.2.1.17.4.1.1.1." d "|octet|" machex(fmac[i])
+                print ".1.3.6.1.2.1.17.4.3.1.1." d "|octet|" machex(fmac[i])
             }
             for (i = 1; i < nf; i++) {
                 d = macdec(fmac[i])
-                print ".1.3.6.1.2.1.17.4.1.1.2." d "|integer|" (fport[i] + 1)
+                print ".1.3.6.1.2.1.17.4.3.1.2." d "|integer|" (fport[i] + 1)
             }
             for (i = 1; i < nf; i++) {
                 d = macdec(fmac[i])
-                print ".1.3.6.1.2.1.17.4.1.1.3." d "|integer|3"
+                print ".1.3.6.1.2.1.17.4.3.1.3." d "|integer|3"
             }
         }
     ' > "$STATE"
