@@ -19,6 +19,7 @@
       netdisco needs {{ item.value }} -- add it to
       local/netdisco.env (see local/netdisco.env.example)
   loop: "{{ app_container.env | dict2items }}"
+  when: item.value is string and item.value.startswith('env:')
   loop_control:
     label: "{{ item.key }}"
 
@@ -30,6 +31,7 @@
       netdisco needs {{ item.1.value }} -- add it to
       local/netdisco.env (see local/netdisco.env.example)
   loop: "{{ app_container.sidecars | subelements('env', skip_missing=True) }}"
+  when: item.1.value is string and item.1.value.startswith('env:')
   loop_control:
     label: "{{ item.0.name }}: {{ item.1.key }}"
 
@@ -41,6 +43,7 @@
       netdisco needs {{ item.1.value }} -- add it to
       local/netdisco.env (see local/netdisco.env.example)
   loop: "{{ app_container.one_shots | subelements('env', skip_missing=True) }}"
+  when: item.1.value is string and item.1.value.startswith('env:')
   loop_control:
     label: "{{ item.0.name }}: {{ item.1.key }}"
 
