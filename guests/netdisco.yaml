@@ -114,9 +114,13 @@ container:
       image: docker.io/netdisco/netdisco
       digest: "sha256:1e1b36bd0be80e81a6d292a311305390e69d85b6e97f6f865ef2875ce98dd1fb"   # latest-backend
       # their extpg mixin's pg_isready gate, made bounded: exit 1
-      # after ~3 minutes instead of hanging the compose unit
+      # after ~3 minutes instead of hanging the compose unit.
+      # pg_isready rides PATH (upstream's mixin hardcodes
+      # /usr/local/bin -- a stale image-era path, it lives in
+      # /usr/bin now); $$ escapes compose interpolation (the
+      # shell vars are the script's, not compose's)
       entrypoint: []
-      command: ["sh", "-c", "i=0; until /home/netdisco/bin/netdisco-env /usr/local/bin/pg_isready -q; do i=$((i+1)); [ \"$i\" -ge 90 ] && exit 1; sleep 2; done"]
+      command: ["sh", "-c", "i=0; until /home/netdisco/bin/netdisco-env pg_isready -q; do i=$$((i+1)); [ \"$$i\" -ge 90 ] && exit 1; sleep 2; done"]
       env:
         NETDISCO_DB_HOST: "database"
         NETDISCO_DB_PORT: "5432"
@@ -145,6 +149,9 @@ container:
         NETDISCO_DB_USER: "netdisco"
         NETDISCO_DB_PASS: "env:NETDISCO_DB_PASSWORD"
         NETDISCO_CURRENT_PG_VERSION: "17"
+        # upstream's compose default -- the script has no default
+        # of its own (set -u kills it at the admin-user step)
+        DEPLOY_ADMIN_USER: "YES"
       depends_on_conditions:
         db-wait:
           condition: service_completed_successfully
