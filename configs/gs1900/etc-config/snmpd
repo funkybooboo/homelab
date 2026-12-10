@@ -48,7 +48,10 @@ config access public_access
 config system
 	option sysLocation 'homelab'
 	option sysContact 'nate'
-	option sysServices '74'
+	option sysServices '74'  # NOTE: OpenWrt's init reads the singular option name but
+	emits the ALSO-singular directive, which net-snmp ignores --
+	the agent can never serve sysServices from uci (netdisco's
+	force_macsuck carries the layer-2 capability instead)
 
 config pass
 	option miboid '.1.3.6.1.2.1.17'

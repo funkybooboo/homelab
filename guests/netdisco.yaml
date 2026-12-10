@@ -75,6 +75,13 @@ container:
         # the SNMP agents are read-only -- no write path exists
         no_auth: true
         health_path: '/health'
+        # the gs1900's agent cannot serve sysServices (OpenWrt's
+        # snmpd init emits a directive name net-snmp ignores), so
+        # its device row stays layers-less and netdisco would
+        # refuse macsuck -- force_macsuck is the documented ACL for
+        # exactly that; the router leg joins the list if it needs it
+        force_macsuck:
+          - '192.168.1.2'
   sidecars:
     - name: backend
       image: docker.io/netdisco/netdisco

@@ -42,20 +42,15 @@
 
 FDB_DUMP=/sys/kernel/debug/realtek_otto_fdb/fdb
 STATE=/var/run/bridge-mib.oids
+STAMP=/var/run/bridge-mib.stamp
+CACHE=10   # seconds; a walk spans hundreds of getnexts and the
+           # agent is single-threaded -- rebuild at most this
+           # often, never per request
 
-# rebuild $STATE: pipe the port->ifIndex map + the bridge MAC + the
-# raw FDB dump through one awk that emits every OID|TYPE|VALUE
-# line already in OID-lexicographic order
 refresh() {
-    {
-        n=1
-        while [ "$n" -le 24 ]; do
-            echo "portmap $n $(cat /sys/class/net/lan$n/ifindex 2>/dev/null || echo 0)"
-            n=$((n + 1))
-        done
-        echo "bridgemac $(cat /sys/class/net/switch/address 2>/dev/null || echo 00:00:00:00:00:00)"
-        cat "$FDB_DUMP" 2>/dev/null
-    } | awk '
+    echo "$SECONDS" > "$STAMP"
+    # ONE awk process reads the bridge MAC, the
+    awk -v FDB="$FDB_DUMP" '
         function hex2dec(s,   i, c, v, lo) {
             v = 0
             lo = tolower(s)
@@ -77,35 +72,62 @@ refresh() {
             for (i = 2; i <= 6; i++) out = out " " toupper(p[i])
             return out
         }
-        /^portmap /  { ifidx[$2 + 0] = $3 + 0; next }
-        /^bridgemac / { bmac = $2; next }
-        /^  mac /    { mac = $2; next }
-        /^  port /   {
-            port = $2 + 0
-            # skip the CPU port (28) and anything off the panel
-            if (mac != "" && port >= 0 && port <= 23) {
-                fmac[nf] = mac; fport[nf] = port; nf++
-            }
-            mac = ""
-            next
+        function slurp(file,   line, out) {
+            out = ""
+            while ((getline line < file) > 0) out = out line "\n"
+            close(file)
+            return out
         }
-        END {
+        BEGIN {
+            # the port->ifIndex map (static per boot)
+            for (n = 1; n <= 24; n++) {
+                getline idx < ("/sys/class/net/lan" n "/ifindex")
+                ifidx[n] = idx + 0
+                close("/sys/class/net/lan" n "/ifindex")
+            }
+            getline bmac < "/sys/class/net/switch/address"
+            close("/sys/class/net/switch/address")
+            mac = ""
+            while ((getline line < FDB) > 0) {
+                if (line ~ /^  mac /) {
+                    split(line, f, " ")
+                    mac = f[2]
+                } else if (line ~ /^  port /) {
+                    split(line, f, " ")
+                    port = f[2] + 0
+                    # skip the CPU port (28) + anything off the panel
+                    if (mac != "" && port >= 0 && port <= 23) {
+                        fmac[nf] = mac
+                        fport[nf] = port
+                        nf++
+                    }
+                    mac = ""
+                }
+            }
+            close(FDB)
             # insertion sort by MAC (fixed-width hex sorts
             # lexically = numerically; busybox awk has no asort)
             for (i = 2; i < nf; i++) {
-                m = fmac[i]; p = fport[i]
+                m = fmac[i]
+                p = fport[i]
                 for (j = i - 1; j >= 1 && fmac[j] > m; j--) {
-                    fmac[j + 1] = fmac[j]; fport[j + 1] = fport[j]
+                    fmac[j + 1] = fmac[j]
+                    fport[j + 1] = fport[j]
                 }
-                fmac[j + 1] = m; fport[j + 1] = p
+                fmac[j + 1] = m
+                fport[j + 1] = p
             }
             # scalars
             print ".1.3.6.1.2.1.17.1.1.0|octet|" machex(bmac)
             print ".1.3.6.1.2.1.17.1.2.0|integer|24"
             print ".1.3.6.1.2.1.17.1.3.0|integer|4"
-            # dot1dBasePortTable (bridge ports = panel numbers)
+            # dot1dBasePortTable (bridge ports = panel numbers;
+            # column-major -- OID order needs every .1.1.N before
+            # any .1.2.N, not interleaved pairs)
             for (n = 1; n <= 24; n++) {
                 print ".1.3.6.1.2.1.17.1.4.1.1." n "|integer|" n
+            }
+            for (n = 1; n <= 24; n++) {
                 print ".1.3.6.1.2.1.17.1.4.1.2." n "|integer|" ifidx[n]
             }
             # dot1dTpFdbTable (column-major, MACs in byte order)
@@ -122,13 +144,27 @@ refresh() {
                 print ".1.3.6.1.2.1.17.4.1.3." d "|integer|3"
             }
         }
-    ' > "$STATE"
+    ' -v FDB="$FDB_DUMP" > "$STATE"
+}
+
+maybe_refresh() {
+    local last now
+    [ -s "$STATE" ] || { refresh; return; }
+    read -r last < "$STAMP" 2>/dev/null || last=0
+    now=$SECONDS
+    [ $((now - last)) -ge "$CACHE" ] && refresh
 }
 
 # respond <get|getnext> <oid>: exact lookup, or the first state OID
-# strictly greater (the state is pre-sorted, so a linear scan is
-# the whole job; per-component NUMERIC compare -- a string compare
-# would misorder 2-digit subids)
+# strictly greater -- CLAMPED TO THE REQUEST'S REGION (dot1dBase
+# .17.1 vs dot1dTp .17.4). Without the clamp a getnext from a
+# table we do NOT serve (dot1dStpPortState .17.2.15 -- netdisco's
+# i_stp_state) walks the whole FDB state through the script while
+# the single-threaded agent queues every other request behind
+# it, and the next phase's sysUpTime GET times out (the
+# "no uptime from device" discover skip). A getnext whose next
+# entry leaves the request's region answers NONE, which ends the
+# walk in one round trip
 respond() {
     awk -v cmd="$1" -v req="$2" -v state="$STATE" '
         function ocmp(a, b,   av, bv, an, bn, i, n) {
@@ -143,8 +179,19 @@ respond() {
             if (an > bn) return 1
             return 0
         }
+        function region_of(oid,   o, p) {
+            o = oid
+            sub(/^\.1\.3\.6\.1\.2\.1\.17/, "", o)
+            if (o == "") return 1
+            sub(/^\./, "", o)
+            split(o, p, ".")
+            if (p[1] == 1) return 1
+            if (p[1] == 4) return 4
+            return 0
+        }
         BEGIN {
             found = 0
+            req_region = region_of(req)
             while ((getline line < state) > 0) {
                 split(line, f, "|")
                 if (cmd == "get") {
@@ -155,8 +202,12 @@ respond() {
                     }
                 } else {
                     if (ocmp(f[1], req) > 0) {
-                        printf "%s\n%s\n%s\n", f[1], f[2], f[3]
-                        found = 1
+                        if (region_of(f[1]) == req_region) {
+                            printf "%s\n%s\n%s\n", f[1], f[2], f[3]
+                            found = 1
+                        }
+                        # regions are contiguous and sorted: the
+                        # first entry past the request settles it
                         break
                     }
                 }
@@ -171,11 +222,12 @@ refresh
 
 # the pass_persist protocol: one command per line on stdin; get and
 # getnext carry the requested OID on the next line. A blank line is
-# the shutdown protocol.
+# the shutdown protocol. PING arrives at the start of every
+# request -- the cache keeps it cheap
 while IFS= read -r line; do
     case "$line" in
         "")        exit 0 ;;
-        PING)      refresh; echo PONG ;;
+        PING)      maybe_refresh; echo PONG ;;
         get|getnext) IFS= read -r oid; respond "$line" "$oid" ;;
         set)       IFS= read -r oid
                    IFS= read -r t
