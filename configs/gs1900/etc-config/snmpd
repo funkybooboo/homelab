@@ -1,0 +1,59 @@
+# snmpd -- the read-only SNMP agent for the live LAN view (OPS-68).
+# Deployed from configs/gs1900/etc-config/snmpd (this file); the
+# community value is substituted from local/netdisco.env at deploy
+# time -- secrets never land in the archive (the placeholder below
+# is the deploy marker).
+#
+# The listener is pinned to the mgmt address (the stock agent
+# default is all-interfaces); the source restriction keeps it to
+# the LAN. The agent itself is stock net-snmp (interfaces, system,
+# host resources) -- OpenWrt's build carries no bridge MIB, which
+# is why the pass section hands the whole dot1d subtree to the
+# glue script (configs/gs1900/snmp-bridge/bridge-mib.sh, deployed
+# to /usr/share/snmp/bridge-mib.sh).
+
+config agent
+	option agentaddress 'UDP:192.168.1.2:161'
+
+config com2sec public
+	option secname ro
+	option source '192.168.1.0/24'
+	option community '__NETDISCO_SNMP_COMMUNITY__'
+
+config group public_v1
+	option group public
+	option version v1
+	option secname ro
+
+config group public_v2c
+	option group public
+	option version v2c
+	option secname ro
+
+config view all
+	option viewname all
+	option type included
+	option oid '.1'
+
+config access public_access
+	option group public
+	option context none
+	option version any
+	option level noauth
+	option prefix exact
+	option read all
+	option write none
+	option notify none
+
+config system
+	option sysLocation 'homelab'
+	option sysContact 'nate'
+	option sysServices '74'
+
+config pass
+	option miboid '.1.3.6.1.2.1.17'
+	option prog '/usr/share/snmp/bridge-mib.sh'
+	option persist '1'
+
+config snmpd general
+	option enabled '1'
