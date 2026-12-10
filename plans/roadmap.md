@@ -7,7 +7,7 @@ The network block leads (the operator's 2026-12-09 directive: all networking fir
 
 1. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain; carries the router's kill-states flip)
 2. [OPS-38](stories/OPS-38-vlan20-cutover.md) -- the VLAN 20 cutover (the household onto their own network; the management VLAN's first scheduled resident)
-3. [OPS-68](stories/OPS-68-live-lan-view.md) -- the live LAN view (Netdisco: what is where, on which port, which segment)
+3. [OPS-68](stories/OPS-68-live-lan-view.md) -- the live LAN view (Netdisco: what is where, on which port, which segment) -- SHIPPED 2026-12-10 (address+port+MAC for every node; the story carries the two someday-niceties)
 4. [OPS-8](stories/OPS-8-ntfy-alerting.md) + [OPS-11](stories/OPS-11-monitoring-pair.md) -- the alert wiring (ROUTING SHIPPED 2026-12-10: alertmanager -> ntfy's native template, phone-verified; the dashboards box remains and lives in [OPS-29](stories/OPS-29-grafana-dashboards.md))
 5. [OPS-63](stories/OPS-63-network-ups.md) -- the network tier on battery (the BE600M1 in hand, NUT on the router; its alerts ride the wiring just built)
 6. [OPS-25](stories/OPS-25-ups-power-loss.md) -- the fleet shutdown choreography (the same UPS, netclients against the router's upsd)
