@@ -71,7 +71,7 @@
   notify: restart grafana
 
 - name: dashboard provider (files in /etc/grafana/dashboards;
-        OPS-29: dashboards are git-tracked JSON deployed by the
+        OPS-29 -- dashboards are git-tracked JSON deployed by the
         role, never hand-built UI state)
   ansible.builtin.copy:
     dest: /etc/grafana/provisioning/dashboards/homelab.yml
