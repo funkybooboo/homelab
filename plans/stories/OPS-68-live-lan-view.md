@@ -2,18 +2,26 @@
 
 As the operator, I want a web UI that shows what is where on the LAN -- every device, its address, and which switch port it sits behind -- so the network is a picture, not an archaeology dig.
 
-**Status**: planned (born 2026-12-09 from the operator's ask during the VLAN planning; slots after the cutover so it shows the post-split segments from day one)
+**Status**: doing (started 2026-12-10; pulled AHEAD of the switch session + cutover by the operator's call -- a pre-cutover census of every device + panel port is exactly what the OPS-36 cable moves want, and the segments then appear as a diff against a real baseline)
+
+**Research verdict (2026-12-10, before anything landed):**
+- Netdisco itself: upstream's documented docker deployment (web + backend + postgres + a one-shot schema-deploy service, env-driven config); the house stack rides the container_guest mechanism with a purely additive template extension (compose `service_completed_successfully` init gates -- `make verify` proves every other guest renders byte-identical). CT 236 on aspiree15 at .82.
+- Router: `os-net-snmp` is THE supported OPNsense SNMP plugin (bsnmpd is legacy). Read-only v2c community (the netdisco idiom), `l3visibility` on (the plugin's own netdisco-detection flag), and the listener PINNED to the LAN address -- the plugin's default binds WAN too. Zero firewall changes (LAN already passes).
+- Switch: the box carries apk with its own baked-in feeds (apk-era OpenWrt standard; 10,601 packages); a default route + DNS are the only uci additions. A read-only `apk add --simulate` proved snmpd + lldpd install as 7 leaf packages with ZERO base upgrades (~3 MB into 7.9 MB free). NEVER `apk upgrade` this box (snapshot drift) -- the standing discipline line.
+- The one custom piece: OpenWrt's stock net-snmp build EXCLUDES the bridge MIB (verified from the package source), so the port map needs net-snmp's documented `pass_persist` mechanism serving the FDB tables from the kernel bridge -- the same data the .79 case read over ssh. Userspace-only (a bad script can never touch forwarding), walk-verified BEFORE netdisco consumes it, archived per the switch discipline. The fallback (a `switch-portmap.sh` FDB+ARP join, zero switch changes) stays on record.
+- LLDP garnish: `os-lldpd` on the router + `lldpd` on the switch draws the router-switch adjacency for the topology view. Added last, trivially reversible.
+- The AP cannot SNMP (GUI-only); it appears as a node with its clients, not a managed device
 
 ## The shape
 
 - **Netdisco** -- the canonical LAN discovery UI: SNMP/LLDP walking, a live MAC-to-switch-port map, IP and node history, search by name/MAC/address. One purpose, proven, self-hosted (docker + postgres, one CT on the container_guest pattern).
-- Discovery sources: the router (native SNMP: ARP, interfaces, FDB) and the gs1900 (install snmpd + lldpd over ssh; both fit the 16 MB flash -- verify, and mind the archive/quirks discipline for the switch's config).
+- Discovery sources: the ROUTER (os-net-snmp: the ARP walk yields every device on the LAN, wired and wifi) and the SWITCH (apk snmpd + the pass_persist bridge glue for the port map; lldpd for adjacency). The switch's additions (route + DNS, packages, snmpd config, glue) are repo-written first, then deployed, then archived to configs/gs1900/ per the switch discipline.
 - The AP cannot SNMP (the TL-WA1201 is GUI-only); it appears as a node with its clients, not a managed device. Its client list stays readable in its GUI.
 - The fleet's CTs already carry names in the manifests; Netdisco's names + the repo's manifests together form the full picture (the live view for what moves, the manifests for what is declared).
 
 ## Decision
 
-Netdisco first (the exact tool for the ask). If the switch's SNMP on DSA turns out too cramped or incomplete on the 16 MB flash, fall back to phpIPAM (address-level discovery, no port map) + keep the repo's static port map as the port truth. UpsSnap (ping aliveness) is not the shape: the ask is "where", not "up".
+Netdisco first (the exact tool for the ask). The phpIPAM fallback is retired: the switch leg proved installable (simulate-verified) and the bridge MIB rides net-snmp's documented pass_persist extension, so the full picture lands in ONE tool. If the glue fights netdisco's walk patterns beyond a session's worth of debugging, the fallback is `scripts/switch-portmap.sh` (an FDB+ARP join over ssh -- the .79 instrument productized; zero switch changes, but the port truth leaves the UI). UpsSnap (ping aliveness) is not the shape: the ask is "where", not "up".
 
 ## Acceptance criteria
 

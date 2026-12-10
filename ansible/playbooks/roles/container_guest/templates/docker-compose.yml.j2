@@ -50,7 +50,17 @@ services:
     # stdout -> the guest journal -> promtail -> loki
     logging:
       driver: journald
-{% if app_container.depends_on is defined %}
+{% if app_container.depends_on_conditions is defined %}
+    # long-form dependency conditions: the one-shot init gate
+    # (compose `--wait` respects service_completed_successfully
+    # only for one-shots inside some long-running service's
+    # dependency graph -- keep every one_shot referenced here)
+    depends_on:
+{% for name, dep in app_container.depends_on_conditions.items() %}
+      {{ name }}:
+        condition: {{ dep.condition }}
+{% endfor %}
+{% elif app_container.depends_on is defined %}
     # start-order only (restart: always rides out the races);
     # readiness is governed by image-builtin healthchecks under
     # the unit's `compose up --wait`
@@ -94,9 +104,64 @@ services:
     # postgres-sidecar shape (upstream immich): larger /dev/shm
     shm_size: {{ sc.shm_size }}
 {% endif %}
-{% if sc.depends_on is defined %}
+{% if sc.depends_on_conditions is defined %}
+    depends_on:
+{% for name, dep in sc.depends_on_conditions.items() %}
+      {{ name }}:
+        condition: {{ dep.condition }}
+{% endfor %}
+{% elif sc.depends_on is defined %}
     depends_on:
 {% for d in sc.depends_on %}
+      - {{ d }}
+{% endfor %}
+{% endif %}
+    # stdout -> the guest journal -> promtail -> loki
+    logging:
+      driver: journald
+{% endfor %}
+{% endif %}
+{% if app_container.one_shots is defined %}
+# one-shot init services: run to exit, gate long-running services
+# via depends_on_conditions (the compose init idiom; the netdisco
+# stack -- upstream's db-init shape -- is the first consumer)
+{% for os_ in app_container.one_shots %}
+  {{ os_.name }}:
+    image: {{ os_.image }}@{{ os_.digest }}
+    restart: "no"
+{% if os_.entrypoint is defined %}
+    # optional image-entrypoint override (list form; JSON-rendered)
+    entrypoint: {{ os_.entrypoint | to_json }}
+{% endif %}
+{% if os_.command is defined %}
+    # optional command (list form; JSON-rendered)
+    command: {{ os_.command | to_json }}
+{% endif %}
+{% if os_.env is defined %}
+    environment:
+{% for k, v in os_.env.items() %}
+{% if v.startswith('env:') %}
+      {{ k }}: "{{ lookup('ansible.builtin.env', v[4:]) }}"
+{% else %}
+      {{ k }}: "{{ v }}"
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if os_.volumes is defined %}
+    volumes:
+{% for v in os_.volumes %}
+      - "{{ v }}"
+{% endfor %}
+{% endif %}
+{% if os_.depends_on_conditions is defined %}
+    depends_on:
+{% for name, dep in os_.depends_on_conditions.items() %}
+      {{ name }}:
+        condition: {{ dep.condition }}
+{% endfor %}
+{% elif os_.depends_on is defined %}
+    depends_on:
+{% for d in os_.depends_on %}
       - {{ d }}
 {% endfor %}
 {% endif %}

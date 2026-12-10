@@ -1,0 +1,138 @@
+# netdisco -- the live LAN view (OPS-68): every device, its
+# address, and the panel port it sits behind. The app rides the
+# container mechanism (ADR-0023): netdisco-web + netdisco-backend
+# + the postgres sidecar + two one-shot init services (a bounded
+# pg_isready wait, then upstream's idempotent schema deploy), all
+# from the shared container_guest template -- the netdisco
+# manifest carries the full stack shape; this role only preps the
+# bind dirs and asserts the secrets before anything lands.
+#
+# The SNMP legs (the router's os-net-snmp, the gs1900's snmpd +
+# bridge glue) are box-side work -- the story and configs/gs1900/
+# are their home, not this role.
+- name: env tokens present in the controller env? (fail loud
+        before anything lands; names, never values)
+  ansible.builtin.assert:
+    that:
+      - (lookup('ansible.builtin.env', item.value[4:]) | default('')) | length > 0
+    fail_msg: >-
+      netdisco needs {{ item.value }} -- add it to
+      local/netdisco.env (see local/netdisco.env.example)
+  loop: "{{ app_container.env | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: sidecar env tokens present? (same gate, the sidecars)
+  ansible.builtin.assert:
+    that:
+      - (lookup('ansible.builtin.env', item.1.value[4:]) | default('')) | length > 0
+    fail_msg: >-
+      netdisco needs {{ item.1.value }} -- add it to
+      local/netdisco.env (see local/netdisco.env.example)
+  loop: "{{ app_container.sidecars | subelements('env', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.name }}: {{ item.1.key }}"
+
+- name: one-shot env tokens present? (same gate, the init services)
+  ansible.builtin.assert:
+    that:
+      - (lookup('ansible.builtin.env', item.1.value[4:]) | default('')) | length > 0
+    fail_msg: >-
+      netdisco needs {{ item.1.value }} -- add it to
+      local/netdisco.env (see local/netdisco.env.example)
+  loop: "{{ app_container.one_shots | subelements('env', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.name }}: {{ item.1.key }}"
+
+- name: app dir present (the compose project dir)
+  ansible.builtin.file:
+    path: /opt/app
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: config dir present (deployment.yml lands here, binds as
+        the image's environments/)
+  ansible.builtin.file:
+    path: /opt/app/config
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: config files deployed (manifest config_files; the
+        NETDISCO_DB_* env carry every secret, so these carry none)
+  ansible.builtin.copy:
+    content: "{{ item.content }}"
+    dest: "/opt/app/config/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ app_container.config_files }}"
+  loop_control:
+    label: "{{ item.dest }}"
+  notify: restart app compose
+
+- name: the image uid's dirs present (901 -- netdisco's logs and
+        plugin dir; the image writes both at runtime)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "901"
+    group: "901"
+    mode: "0755"
+  loop:
+    - /opt/app/netdisco/logs
+    - /opt/app/netdisco/nd-site-local
+
+- name: postgres data dir present (root-owned bind; the image
+        entrypoint chowns it before dropping to the postgres uid)
+  ansible.builtin.file:
+    path: /opt/app/postgres
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: docker install (the shared container_guest tasks file)
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/container_guest/tasks/docker.yml"
+
+- name: compose file deployed (the container_guest template,
+        app_container-driven -- incl. the one_shot init services)
+  ansible.builtin.template:
+    src: "{{ role_path }}/../container_guest/templates/docker-compose.yml.j2"
+    dest: /opt/app/docker-compose.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart app compose
+
+- name: compose unit deployed
+  ansible.builtin.template:
+    src: "{{ role_path }}/../container_guest/templates/app-compose.service.j2"
+    dest: /etc/systemd/system/app-compose.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload systemd
+    - restart app compose
+
+- name: compose unit enabled + started
+  ansible.builtin.systemd:
+    name: app-compose
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: verify -- web /health (the unit returns once containers
+        run; the app answers a beat later, so retry)
+  ansible.builtin.uri:
+    url: http://127.0.0.1:5000/health
+    status_code: 200
+  register: _netdisco_health
+  until: _netdisco_health.status == 200
+  retries: 30
+  delay: 5
+  changed_when: false

@@ -1,0 +1,150 @@
+# netdisco.yaml -- the live LAN view (OPS-68): every device, its
+# address, and (for switch-attached) the panel port it sits
+# behind. The app rides the container mechanism (ADR-0023):
+# netdisco-web + netdisco-backend + the postgres sidecar, all
+# digest-pinned. The stack is upstream's documented docker shape:
+# two one-shot init services (a bounded pg_isready wait, then the
+# schema deploy -- netdisco-updatedb.sh, idempotent by design)
+# gate both long-running services via the compose
+# service_completed_successfully conditions; the DB connection
+# rides NETDISCO_DB_* env (documented to override deployment.yml,
+# which must carry a stub database section for the env to apply).
+#
+# Discovery legs (box-side, documented in the story):
+#   - the ROUTER: os-net-snmp (the supported OPNsense plugin),
+#     read-only v2c community, listener LAN-pinned -- its ARP
+#     walk yields every device on the LAN (wired + wifi).
+#   - the SWITCH: apk snmpd (OpenWrt's stock net-snmp carries NO
+#     bridge MIB -- configs/gs1900/ holds the pass_persist glue
+#     that serves the FDB tables from the kernel bridge), plus
+#     lldpd for adjacency. Nothing here touches forwarding.
+#   - the AP: no SNMP exists (GUI-only) -- it appears as a node
+#     with its clients, not a managed device.
+name: netdisco
+vmid: 236
+state: present
+node: pve-aspiree15
+template: debian-13-standard_13.6-1_amd64.tar.zst
+storage: local-lvm
+cores: 2
+memory: 2048
+swap: 512
+disk: 10
+ip: 192.168.1.82
+role: netdisco
+tailnet: true
+tun: true
+tailnet_serve: 5000     # https://netdisco.tail54538d.ts.net
+mounts: []
+# nesting: Debian 13 CTs on systemd 257 without it warn on every
+# start (and PrivateUsers-style hardening breaks); the manifests'
+# features field exists for exactly this
+features: [nesting]
+container:
+  image: docker.io/netdisco/netdisco
+  digest: "sha256:c33ae4e4af4d8c48db18c79adb54b3da3c5b328b3f9d23132290060498b5d8c5"   # latest-web (2.122)
+  port: 5000
+  target: 5000
+  listen_ip: "127.0.0.1"
+  volumes:
+    - "/opt/app/config:/home/netdisco/environments"
+    - "/opt/app/netdisco/logs:/home/netdisco/logs"
+    - "/opt/app/netdisco/nd-site-local:/home/netdisco/nd-site-local"
+  env:
+    NETDISCO_DB_HOST: "database"       # the compose service name
+    NETDISCO_DB_PORT: "5432"
+    NETDISCO_DB_NAME: "netdisco"
+    NETDISCO_DB_USER: "netdisco"
+    NETDISCO_DB_PASS: "env:NETDISCO_DB_PASSWORD"     # local/netdisco.env
+    NETDISCO_CURRENT_PG_VERSION: "17"
+    # the default read-only SNMP community (both agents carry it)
+    NETDISCO_RO_COMMUNITY: "env:NETDISCO_SNMP_COMMUNITY"
+  depends_on_conditions:
+    db-init:
+      condition: service_completed_successfully
+  config_files:
+    - dest: deployment.yml
+      content: |
+        # managed by make converge (netdisco manifest config_files).
+        # The NETDISCO_DB_* env override the stub; a database
+        # section MUST exist for the env to apply (upstream wiki).
+        database: {}
+        # plugins + views live in nd-site-local (the image's dir)
+        site_local_files: true
+        # the tailnet is the auth boundary (model B front), and
+        # the SNMP agents are read-only -- no write path exists
+        no_auth: true
+        health_path: '/health'
+  sidecars:
+    - name: backend
+      image: docker.io/netdisco/netdisco
+      digest: "sha256:1e1b36bd0be80e81a6d292a311305390e69d85b6e97f6f865ef2875ce98dd1fb"   # latest-backend (2.122)
+      volumes:
+        - "/opt/app/config:/home/netdisco/environments"
+        - "/opt/app/netdisco/logs:/home/netdisco/logs"
+        - "/opt/app/netdisco/nd-site-local:/home/netdisco/nd-site-local"
+      env:
+        NETDISCO_DB_HOST: "database"
+        NETDISCO_DB_PORT: "5432"
+        NETDISCO_DB_NAME: "netdisco"
+        NETDISCO_DB_USER: "netdisco"
+        NETDISCO_DB_PASS: "env:NETDISCO_DB_PASSWORD"
+        NETDISCO_CURRENT_PG_VERSION: "17"
+        NETDISCO_RO_COMMUNITY: "env:NETDISCO_SNMP_COMMUNITY"
+      depends_on_conditions:
+        db-init:
+          condition: service_completed_successfully
+    - name: database
+      image: docker.io/library/postgres
+      digest: "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"   # 17.12 (the forgejo-proven pin)
+      port: 5432        # LAN-published: adminer + operator psql
+      target: 5432      # (the postgres-retirement posture); the
+      listen_ip: "0.0.0.0"   # password still gates
+      shm_size: 128mb
+      volumes:
+        - "/opt/app/postgres:/var/lib/postgresql/data"   # the
+          # image entrypoint chowns this as root before dropping
+          # to the postgres uid, so a root-owned bind is fine
+      env:
+        POSTGRES_USER: "netdisco"
+        POSTGRES_PASSWORD: "env:NETDISCO_DB_PASSWORD"
+        POSTGRES_DB: "netdisco"
+  one_shots:
+    - name: db-wait
+      image: docker.io/netdisco/netdisco
+      digest: "sha256:1e1b36bd0be80e81a6d292a311305390e69d85b6e97f6f865ef2875ce98dd1fb"   # latest-backend
+      # their extpg mixin's pg_isready gate, made bounded: exit 1
+      # after ~3 minutes instead of hanging the compose unit
+      entrypoint: []
+      command: ["sh", "-c", "i=0; until /home/netdisco/bin/netdisco-env /usr/local/bin/pg_isready -q; do i=$((i+1)); [ \"$i\" -ge 90 ] && exit 1; sleep 2; done"]
+      env:
+        NETDISCO_DB_HOST: "database"
+        NETDISCO_DB_PORT: "5432"
+        NETDISCO_DB_NAME: "netdisco"
+        NETDISCO_DB_USER: "netdisco"
+        NETDISCO_DB_PASS: "env:NETDISCO_DB_PASSWORD"
+      depends_on:
+        - database
+    - name: db-init
+      image: docker.io/netdisco/netdisco
+      digest: "sha256:1e1b36bd0be80e81a6d292a311305390e69d85b6e97f6f865ef2875ce98dd1fb"   # latest-backend
+      # the schema deploy: netdisco-db-deploy + OUI import + the
+      # no_auth guest user -- upstream's script, idempotent (the
+      # whole stack re-runs it on every compose up, by design).
+      # Runs as the image default uid (901): upstream sets
+      # user:postgres for their LOCAL-socket pg; ours is TCP +
+      # password, so the uid is moot
+      entrypoint: []
+      command: ["/home/netdisco/bin/netdisco-env", "/home/netdisco/bin/netdisco-updatedb.sh"]
+      volumes:
+        - "/opt/app/config:/home/netdisco/environments"
+      env:
+        NETDISCO_DB_HOST: "database"
+        NETDISCO_DB_PORT: "5432"
+        NETDISCO_DB_NAME: "netdisco"
+        NETDISCO_DB_USER: "netdisco"
+        NETDISCO_DB_PASS: "env:NETDISCO_DB_PASSWORD"
+        NETDISCO_CURRENT_PG_VERSION: "17"
+      depends_on_conditions:
+        db-wait:
+          condition: service_completed_successfully

@@ -1,0 +1,9 @@
+- name: reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: restart app compose
+  ansible.builtin.systemd:
+    name: app-compose
+    state: restarted
+    daemon_reload: true
