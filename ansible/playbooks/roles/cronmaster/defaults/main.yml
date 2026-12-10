@@ -30,6 +30,13 @@ cronmaster_image: "{{ (lookup('ansible.builtin.file', cronmaster_manifest) | fro
 cronmaster_digest: "{{ (lookup('ansible.builtin.file', cronmaster_manifest) | from_yaml).app_digest }}"
 cronmaster_env: "{{ (lookup('ansible.builtin.file', cronmaster_manifest) | from_yaml).app_env }}"
 
+# USER-26: metube's subscriptions are forward-only (the feed at
+# subscribe time is marked seen and never downloaded), so the
+# backfill watcher on this CT gives new subscriptions their
+# channel history. The API rides the tailnet front -- port 8081
+# is CT-loopback-only in the metube CT by design.
+cronmaster_metube_url: "https://metube.tail54538d.ts.net"
+
 # The ported jobs, exactly as the old CT's root crontab had them
 # (same ids so the app UI binds to them on first read; same
 # schedules: 23:00 codeberg migration, 00:00 protonpass sync).
@@ -74,6 +81,15 @@ cronmaster_jobs:
     comment: "# logsEnabled: true | id: arch-wiki"
     script: arch-wiki-refresh.sh
     command: bash /opt/cronmaster/scripts/arch-wiki-refresh.sh
+  # USER-26: metube subscription backfill watcher -- new
+  # subscriptions get their history enqueued (metube itself only
+  # ever queues uploads made after subscribe time). Success
+  # notifies via ntfy; failures ride the ntfy failure watch.
+  - id: metu-bkfl
+    schedule: "11 * * * *"
+    comment: "# logsEnabled: true | id: metu-bkfl"
+    script: metube-backfill.sh
+    command: bash /opt/cronmaster/scripts/metube-backfill.sh
 
 cronmaster_ntfy_url: "http://ntfy.tail54538d.ts.net:8080"
 cronmaster_ntfy_topic: "homelab"

@@ -179,6 +179,91 @@
       echo "arch-wiki generation $STAMP live"
       du -sh "$GEN"
 
+- name: metube subscription backfill watcher (USER-26 --
+        subscriptions are forward-only in metube by design -- the
+        feed at subscribe time is marked seen and never
+        downloaded, so this job gives every NEW subscription its
+        channel history by enqueueing the channel URL as a
+        one-off download, the same path as the Dec 3 backfills.
+        The state file is one subscription id per line; the first
+        run seeds it with everything that exists and backfills
+        nothing, so the watcher never fires retroactively.
+        force mode is the operator's dial for pre-watcher
+        channels AND the recovery for bulk pulls that hit
+        YouTube's bot-check wall -- yt-dlp skips files that
+        already exist, so re-forcing retries only what failed)
+  ansible.builtin.copy:
+    dest: /opt/cronmaster/scripts/metube-backfill.sh
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/bash
+      # metube-backfill.sh -- USER-26, the history half of metube
+      # subscriptions. Success notifies via ntfy (a backfill means
+      # data is arriving); metube unreachable fails the job loudly
+      # so the failure watch pings the phone; a single failed
+      # enqueue is logged and retried next run, never marked.
+      set -uo pipefail
+
+      API="{{ cronmaster_metube_url }}"
+      NTFY="{{ cronmaster_ntfy_url }}/{{ cronmaster_ntfy_topic }}"
+      STATE="{{ cronmaster_root }}/data/metube-backfill.ids"
+
+      SUBS=$(curl -sf --max-time 30 "$API/subscriptions") || {
+        echo "metube unreachable at $API"; exit 1; }
+      echo "$SUBS" | jq -e 'type == "array"' >/dev/null || {
+        echo "subscriptions payload is not a JSON list"; exit 1; }
+
+      seed_if_absent() {
+        [ -f "$STATE" ] && return 1
+        echo "$SUBS" | jq -r '.[].id' > "$STATE"
+        echo "first run: seeded $(wc -l < "$STATE") subscriptions," \
+             "nothing backfilled (the watcher only fires for new ones)"
+        return 0
+      }
+
+      backfill() {  # $1 = subscription id
+        local sub payload name resp
+        sub=$(echo "$SUBS" | jq -e --arg id "$1" '.[] | select(.id==$id)') \
+          || return 1
+        payload=$(echo "$sub" | jq '{url, download_type, codec, format, quality, folder}')
+        name=$(echo "$sub" | jq -r '.name')
+        if resp=$(curl -sf --max-time 300 -X POST \
+              -H 'Content-Type: application/json' \
+              -d "$payload" "$API/add") \
+           && echo "$resp" | jq -e '.status == "ok"' >/dev/null; then
+          echo "$1" >> "$STATE"
+          if curl -sf -d "metube: backfill queued - $name (full channel history)" \
+              "$NTFY" >/dev/null; then
+            echo "backfill queued: $name"
+          else
+            echo "backfill queued: $name (ntfy notice FAILED)"
+          fi
+        else
+          echo "enqueue FAILED for $name (not marked; retried next run)"
+        fi
+      }
+
+      mkdir -p "$(dirname "$STATE")"
+
+      if [ "${1:-}" = "force" ]; then
+        [ -n "${2:-}" ] || { echo "usage: $0 force <id-or-name-substring>"; exit 2; }
+        seed_if_absent || true
+        ids=$(echo "$SUBS" | jq -r --arg q "$2" \
+          '.[] | select(.id==$q or (.name|ascii_downcase|contains($q|ascii_downcase))) | .id')
+        [ -n "$ids" ] || { echo "no subscription matches: $2"; exit 2; }
+        for id in $ids; do backfill "$id" || true; done
+        exit 0
+      fi
+
+      seed_if_absent && exit 0
+
+      echo "$SUBS" | jq -r '.[] | select(.enabled) | .id' | while read -r id; do
+        grep -qxF "$id" "$STATE" || { backfill "$id" || true; }
+      done
+      echo "watch pass complete"
+
 - name: app directories present
   ansible.builtin.file:
     path: "{{ cronmaster_root }}/{{ item }}"

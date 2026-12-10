@@ -2,7 +2,9 @@
 
 As the operator, I want one high-level dashboard that answers "is my homelab healthy" at a glance, plus a set of low-level dashboards that dive into each domain, so I can understand the fleet at every altitude -- network, disks, CPUs, systemd, restarts, packages, alerts, power/cost, GPU, ssh, ports, tailnet, backups, services.
 
-**Status**: planned (design: [observability-dashboards.md](../design/observability-dashboards.md))
+**Status**: doing (opened 2026-12-10 with the network topology board -- OPS-68's live LAN view as a Grafana node graph over netdisco's own postgres: the two infrastructure devices, every endpoint with its IP and panel port, the LLDP edge, and stat counters, all provisioned from git-tracked JSON via the grafana role; the datasource is netdisco's LAN-published database with the password rendered from the controller env at converge time, never from the repo)
+
+(design: [observability-dashboards.md](../design/observability-dashboards.md))
 
 ## The plan, in phases (the design doc has the full detail)
 
