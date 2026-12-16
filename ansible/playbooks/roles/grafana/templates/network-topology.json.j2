@@ -12,9 +12,9 @@
     {
       "id": 100,
       "type": "stat",
-      "title": "Devices",
+      "title": "Wifi clients",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
-      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 0 },
       "targets": [
         {
           "refId": "A",
@@ -22,13 +22,13 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT count(*) AS value FROM device"
+          "rawSql": "SELECT count(*) AS value FROM node WHERE active AND port = '{{ topology_ap.port }}' AND mac::text <> '{{ topology_ap.mac }}'"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+          "thresholds": { "steps": [ { "color": "#56A64B", "value": null } ] }
         },
         "overrides": []
       },
@@ -43,9 +43,9 @@
     {
       "id": 101,
       "type": "stat",
-      "title": "Switch ports",
+      "title": "Guests",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
-      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "gridPos": { "h": 5, "w": 4, "x": 4, "y": 0 },
       "targets": [
         {
           "refId": "A",
@@ -53,13 +53,13 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT count(*) AS value FROM device_port"
+          "rawSql": "WITH guests(ip) AS (VALUES {% for g in fleet_guests if (g.state | default('present')) == 'present' %}('{{ g.ip }}'){% if not loop.last %}, {% endif %}{% endfor %}) SELECT count(*) AS value FROM guests g WHERE EXISTS (SELECT 1 FROM node_ip i WHERE i.active AND family(i.ip) = 4 AND split_part(i.ip::text, '/', 1) = g.ip)"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+          "thresholds": { "steps": [ { "color": "#5794F2", "value": null } ] }
         },
         "overrides": []
       },
@@ -74,9 +74,9 @@
     {
       "id": 102,
       "type": "stat",
-      "title": "Endpoints",
+      "title": "Hosts",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
-      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "gridPos": { "h": 5, "w": 4, "x": 8, "y": 0 },
       "targets": [
         {
           "refId": "A",
@@ -84,13 +84,13 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT count(DISTINCT mac) AS value FROM node WHERE active"
+          "rawSql": "WITH statics(ip) AS (VALUES {% for h in groups['pve'] %}('{{ hostvars[h].ansible_host }}'), {% endfor %}{% for h in groups['storage'] %}('{{ hostvars[h].ansible_host }}'), {% endfor %}{% for s in topology_statics %}('{{ s.ip }}'){% if not loop.last %}, {% endif %}{% endfor %}) SELECT count(*) AS value FROM statics s WHERE EXISTS (SELECT 1 FROM node_ip i WHERE i.active AND family(i.ip) = 4 AND split_part(i.ip::text, '/', 1) = s.ip)"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+          "thresholds": { "steps": [ { "color": "#FF780A", "value": null } ] }
         },
         "overrides": []
       },
@@ -105,9 +105,9 @@
     {
       "id": 103,
       "type": "stat",
-      "title": "Wifi clients",
+      "title": "Unknown",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
-      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "gridPos": { "h": 5, "w": 4, "x": 12, "y": 0 },
       "targets": [
         {
           "refId": "A",
@@ -115,13 +115,77 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT count(*) AS value FROM node WHERE active AND port = '{{ topology_ap.port }}' AND mac::text <> '{{ topology_ap.mac }}'"
+          "rawSql": "WITH statics(ip) AS (VALUES {% for h in groups['pve'] %}('{{ hostvars[h].ansible_host }}'), {% endfor %}{% for h in groups['storage'] %}('{{ hostvars[h].ansible_host }}'), {% endfor %}{% for s in topology_statics %}('{{ s.ip }}'){% if not loop.last %}, {% endif %}{% endfor %}), guests(ip) AS (VALUES {% for g in fleet_guests if (g.state | default('present')) == 'present' %}('{{ g.ip }}'){% if not loop.last %}, {% endif %}{% endfor %}), household(mac) AS (VALUES {% for hh in topology_household %}('{{ hh.mac }}'){% if not loop.last %}, {% endif %}{% endfor %}), ap(mac) AS (VALUES ('{{ topology_ap.mac }}')), knownmacs AS (SELECT n.mac FROM node n JOIN node_ip i ON i.mac = n.mac AND i.active AND family(i.ip) = 4 WHERE n.active AND split_part(i.ip::text, '/', 1) IN (SELECT ip FROM statics UNION SELECT ip FROM guests)) SELECT count(*) AS value FROM node n WHERE n.active AND n.mac::text NOT IN (SELECT mac::text FROM ap UNION SELECT mac::text FROM household UNION SELECT mac::text FROM knownmacs)"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "thresholds": { "steps": [ { "color": "green", "value": null } ] }
+          "thresholds": { "steps": [ { "color": "#56A64B", "value": null }, { "color": "#E02F44", "value": 0.5 } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "value" },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 104,
+      "type": "stat",
+      "title": "Endpoints",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+      "gridPos": { "h": 5, "w": 4, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(DISTINCT mac) AS value FROM node WHERE active"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [ { "color": "#7e56ff", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "value" },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 105,
+      "type": "stat",
+      "title": "Census age",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "netdisco-db" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT round(extract(epoch from (now() - max(time_last))) / 60) AS value FROM node WHERE active"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "unit": "m",
+          "thresholds": { "steps": [ { "color": "#56A64B", "value": null }, { "color": "#FFAA00", "value": 60 }, { "color": "#E02F44", "value": 90 } ] }
         },
         "overrides": []
       },
