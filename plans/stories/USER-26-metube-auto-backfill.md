@@ -7,7 +7,11 @@ library instead of the first step of a manual backfill chore.
 
 **Status**: DONE 2026-12-10 (built, converged, every path
 live-fired; the crypto course's 23 bot-checked lectures were the
-retry pass's real test set and are back in the download pipe)
+retry pass's real test set and are back in the download pipe;
+the standing channels were force-fired the same day and every
+queue drained to zero errors -- and the watcher made its first
+real-world catch on its own: a NeetCode subscription added in
+the UI came back with 378 videos with no action from anyone)
 
 ## Why
 
@@ -90,7 +94,9 @@ stings.
       enqueued with the ntfy notice (live: unmarked
       CodeAesthetic re-fired -- 8 files already on disk, every
       enqueue completed as an instant yt-dlp skip, no
-      duplicates; notice delivered)
+      duplicates; notice delivered; later proven for real by
+      NeetCode: subscribed in the UI, 378 videos backfilled with
+      zero action from anyone)
 - [x] force mode re-enqueues a marked subscription on demand
       (live: `force codeaesthetic` re-fired despite the state)
 - [x] The retry pass re-queues failed downloads on its cadence,
@@ -109,13 +115,18 @@ longer exists".
 
 ## Standing items
 
-- The four pending channels each remain one force command away
-      (the operator's call, not the watcher's).
-- The cryptography course's first backfill pass left a
-      duplicate: the Dec-3 intro sits in `Christof Paar/` while
-      the re-downloaded intro lands in the correctly-named
-      `Introduction to Cryptography by Christof Paar/` -- remove
-      the old one-file folder once the queue drains.
+- The four pre-watcher channels were force-fired 2026-12-10 at
+      the operator's call and landed whole: Veronica Explains 66,
+      Technology Connections 237, Usagi Electric 385, Mental
+      Outlaw 1113 (a handful of Mental Outlaw entries no longer
+      exist on YouTube; the rest of the difference from the
+      1135 scan is deleted/private videos).
+- The cryptography course is whole in one folder: 27 lectures
+      plus the intro video, which turned out NOT to be a
+      duplicate (the intro is not part of the channel's /videos
+      tab) -- extract-before-wipe applied, the file was moved
+      into the course folder and the old one-file folder
+      removed.
 - If the cronmaster UI does not list metu-bkfl, the app needs
       its restart to re-read the crontab; the job runs either
       way (cron fires it, the wrapper logs it).
