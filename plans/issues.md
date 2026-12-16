@@ -114,7 +114,23 @@ nars prefetch cleanly one at a time through the same daemon. The
 workstation carries the recorded workarounds (000600's roll-forward
 warning includes the failure cause; affected packages stay pinned);
 the fix is router/tunnel work, likely the same conversation as
-OPS-37's Proton instance.)
+OPS-37's Proton instance. MECHANISM IDENTIFIED 2026-12-16 by research:
+OPNsense's gateway monitor kills every state bound to a gateway on
+each dpinger down-transition -- on by default (Firewall: Settings:
+Advanced, Gateway Monitoring; the rc.syshook.d monitor/20-recover
+hook runs "kill states for all down transitions"). The Proton
+tunnel being a dpinger-monitored gateway means every monitor blip
+flushes all tunnel-bound flows mid-transfer while the raw-WAN
+fallback carries new connections -- matching every observation,
+including the CIFS mount blip in the same window. The fix menu:
+disable state killing on gateway failure (one checkbox -- the
+trade-off is dangling states after failover), tune dpinger's
+latency/loss thresholds so blips do not declare down, and/or a
+PersistentKeepalive on the WG peer to stabilize the session. NOTE
+FOR OPS-36: the network review's monitor_killstates suggestion
+pointed the WRONG direction -- the default already kills states
+globally; that story should now consider relaxing or tuning it, not
+adding it.)
 
 ## CLOSED: the AP's radios -- fixed by splitting the SSIDs (2026-12-10)
 
