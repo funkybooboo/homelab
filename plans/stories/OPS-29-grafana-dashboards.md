@@ -2,7 +2,7 @@
 
 As the operator, I want one high-level dashboard that answers "is my homelab healthy" at a glance, plus a set of low-level dashboards that dive into each domain, so I can understand the fleet at every altitude -- network, disks, CPUs, systemd, restarts, packages, alerts, power/cost, GPU, ssh, ports, tailnet, backups, services.
 
-**Status**: doing (opened 2026-12-10 with the network topology board -- OPS-68's live LAN view as a Grafana node graph over netdisco's own postgres: the two infrastructure devices, every endpoint with its IP and panel port, the LLDP edge, and stat counters, all provisioned from git-tracked JSON via the grafana role; the datasource is netdisco's LAN-published database with the password rendered from the controller env at converge time, never from the repo)
+**Status**: doing (the network topology board -- OPS-68's live LAN view -- shipped 2026-12-10 and the operator signed it off. The board renders at converge: a Jinja template joins the guests manifests, the inventory, and a role-default identity map into SQL over netdisco's database, so the repo stays the LAN's name source. It draws the hookups as a tree -- wifi clients under the AP, the AP and every host on their switch ports, CT guests under their PVE nodes, the switch uplinked to the router -- and its six-stat row doubles as the legend plus two live signals: an unknown-device counter that turns red when an unnamed node joins, and the census-age clock that shows netdisco's freshness. OPS-29a/b/c -- the collectors, the main dashboard, the low-level set -- remain)
 
 (design: [observability-dashboards.md](../design/observability-dashboards.md))
 
