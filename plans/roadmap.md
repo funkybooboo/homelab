@@ -39,21 +39,22 @@ Everything after the two blocks, in its previous relative order:
 28. [USER-24](stories/USER-24-stalwart-mail.md) -- the own-mail experiment
 29. [OPS-58](stories/OPS-58-feed-digest.md) -- the feed digest with the taste-learning loop
 30. [OPS-59](stories/OPS-59-drift-report.md) -- the weekly drift report (silent when clean)
-31. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
-32. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
-33. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
-34. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
-35. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
-36. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
-37. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
-38. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
-39. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
-40. [OPS-66](stories/OPS-66-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising; renumbered from OPS-62 on 2026-12-09 -- the number belonged to the blanket sentinel)
-41. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
-42. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
-43. [OPS-67](stories/OPS-67-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](../docs/adr/0021-fxa-gated.md); renumbered from OPS-63 on 2026-12-09 -- the number belongs to the network UPS)
-44. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](../docs/adr/0022-k3s-hosting.md))
-45. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
+31. [OPS-73](stories/OPS-73-maintenance-output-hygiene.md) -- maintenance output hygiene (every warning/error fixed or surfaced in a recap; the ansible DSA disposition carried; the recurring form is OPS-59)
+32. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
+33. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
+34. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
+35. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
+36. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
+37. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
+38. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
+39. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
+40. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
+41. [OPS-66](stories/OPS-66-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising; renumbered from OPS-62 on 2026-12-09 -- the number belonged to the blanket sentinel)
+42. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
+43. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
+44. [OPS-67](stories/OPS-67-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](../docs/adr/0021-fxa-gated.md); renumbered from OPS-63 on 2026-12-09 -- the number belongs to the network UPS)
+45. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](../docs/adr/0022-k3s-hosting.md))
+46. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
 
 ## Not scheduled yet
 
