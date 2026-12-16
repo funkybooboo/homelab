@@ -3,7 +3,7 @@
 Open questions.
 A question that becomes a decision is promoted to an ADR (same number); everything else lands in the story that answers it.
 
-Three open.
+Four open.
 
 (The router's gateway monitor is FIXED, 2026-12-09: dpinger never
 spawned for WGP because of two stacked defects, both found and repaired
@@ -100,6 +100,21 @@ upstream claim is supportable either way.
   removed (the guests loop renders only what manifests declare).
 
 (The last closed one -- the arch-wiki job -- closed 2026-12-04: the survey's "registered live in the app" read was wrong; the job existed nowhere, so the corpus had no scheduled refresh at all. It is now declared in the cronmaster defaults and seeded live: monthly, the 1st at 04:00.)
+
+(The Proton tunnel's path quirks, filed 2026-12-15 from debbie: the
+exit tunnel kills concurrent flows -- parallel curl range requests to
+the same URL die per-connection at roughly 2MB with a send-side reset
+while single-stream completes the identical file at full speed, and
+its IPv6 path hangs outright (curl -6 never transfers a byte). Found
+because nix is the only parallel downloader in the house: every
+binary-cache substitution fetch dies mid-transfer with no local knob
+reaching the scheduler -- firewall, IPv6, and every documented nix
+setting eliminated by experiment on debbie, and the exact failing
+nars prefetch cleanly one at a time through the same daemon. The
+workstation carries the recorded workarounds (000600's roll-forward
+warning includes the failure cause; affected packages stay pinned);
+the fix is router/tunnel work, likely the same conversation as
+OPS-37's Proton instance.)
 
 ## CLOSED: the AP's radios -- fixed by splitting the SSIDs (2026-12-10)
 
