@@ -2,7 +2,7 @@
 
 As the operator, I want the homelab to follow the template's v2 the day it defines it -- the community names for the plans homes, and every tool the repo runs hash-locked in the devenv profile -- so the two repos never drift and no guard ever runs on the machine's dice.
 
-**Status**: doing (approved 2026-12-17; the template's v2 landed first as `fec3423` -- devenv-first, `plans/adrs/`, the new `plans/specs/`)
+**Status**: done (shipped 2026-12-17, commit cfc8ab8; approved that day)
 
 ## The changes
 
@@ -12,10 +12,10 @@ As the operator, I want the homelab to follow the template's v2 the day it defin
 
 ## Acceptance criteria
 
-- [ ] No link or prose reference points at `plans/spec/` or `plans/design/` anywhere; the lint's link check across the moved paths is green.
-- [ ] A probe script started under system bash runs as the profile's pinned bash after sourcing the lib, watched live.
-- [ ] The lint gate resolves its interpreter and utilities from the profile; `devenv tasks run guard:lint` green; CI green on the pushed branch.
-- [ ] Nothing converges: the story is repo-side only.
+- [x] No link or prose reference points at `plans/spec/` or `plans/design/` anywhere; the lint's link check across the moved paths is green.
+- [x] A probe script started under system bash runs as the profile's pinned bash after sourcing the lib, watched live.
+- [x] The lint gate resolves its interpreter and utilities from the profile; `devenv tasks run guard:lint` green; CI green on the pushed branch.
+- [x] Nothing converges: the story is repo-side only.
 
 ## Out of scope
 
