@@ -30,7 +30,7 @@ state: present
 node: pve-prodesk          # light tier; vmid 231 stays reserved for
                            # the OPS-34 registry, 232/233 taken
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: local-lvm
+storage: pve-shared    # 2026-12-17: home on the CMR pool (OPS-32 W6; webserver+consumer+scheduler, db, broker all healthy from the NAS rootfs; same postgres-on-NFS watch item as immich if flaps appear)
 cores: 2                   # OCR is spiky, not steady
 memory: 3072
 swap: 512
