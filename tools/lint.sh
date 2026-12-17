@@ -32,17 +32,19 @@ fail() { echo "LINT FAIL: $*"; FAIL=1; }
 # The interpreter for every python check below. The jinja compile
 # needs ansible's own python. Resolution order: /usr/bin/python
 # when it can import ansible (the controller's system ansible lives
-# under it); otherwise the interpreter that the ansible-playbook on
-# PATH actually runs on -- it names its python in --version's
-# parentheses, and inside a devenv shell that is the nix env's own
-# interpreter, whatever the venv layout.
+# under it); otherwise the python3 on PATH -- inside the devenv
+# profile that is the withPackages interpreter with ansible baked
+# in, so the probe decides, not the interpreter's layout.
 pick_python() {
   if /usr/bin/python -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then
     printf '/usr/bin/python\n'
     return 0
   fi
-  _py=$(ansible-playbook --version 2>/dev/null | sed -n 's/.*(\([^)]*\)).*/\1/p' | head -n1)
-  if [ -n "$_py" ] && [ -x "$_py" ] \
+  # the devenv profile (on PATH via tools/lib.sh) ships a real
+  # python with ansible baked in (withPackages): probe it -- the
+  # probe decides, not the interpreter's layout
+  _py=$(command -v python3 2>/dev/null || true)
+  if [ -n "$_py" ] \
       && "$_py" -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then
     printf '%s\n' "$_py"
     return 0

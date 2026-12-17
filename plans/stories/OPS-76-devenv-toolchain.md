@@ -2,7 +2,7 @@
 
 As the operator, I want the repo's tools and tasks to come from a nix-locked devenv instead of pipx and mise, so that the code converging my fleet is hash-pinned end to end and no install ever resolves from PyPI at random.
 
-**Status**: planned (approved 2026-12-17; the operator chose the full switch -- tools and tasks both)
+**Status**: done (shipped 2026-12-17, commits a16dc29 + b5e4cc2; approved that day, the full switch)
 
 ## Why
 

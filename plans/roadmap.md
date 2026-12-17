@@ -7,7 +7,7 @@ The network block leads (the operator's 2026-12-09 directive: all networking fir
 The lockdown block follows the cutover (the operator's 2026-12-16 directive: identities, 2FA, integrity, key split, and the restore drill -- informed by [the fleet lockdown review](spec/fleet-lockdown.md)).
 
 1. [OPS-75](stories/OPS-75-template-alignment.md) -- the repo's shape matches the template (three docs role homes; plans/design = the ADRs, plans/spec = the reasoning; tools/ -> tools/ with lib.sh; operator-approved 2026-12-17)
-2. [OPS-76](stories/OPS-76-devenv-toolchain.md) -- devenv is the toolchain (nix-locked gitleaks + ansible-core, tasks port from mise, guards self-source the devenv profile; operator-approved 2026-12-17)
+2. [OPS-76](stories/OPS-76-devenv-toolchain.md) -- SHIPPED 2026-12-17 (gitleaks + ansible-core hash-locked in devenv.lock; the tasks ported under fleet:/guard: namespaces; guards self-source the profile; fleet:verify green end to end)
 3. [OPS-74](stories/OPS-74-template-adoption.md) -- SHIPPED 2026-12-17 (the house system ported from the template repo: commitlint + gitleaks + the rulebook enforced, docs role homes, the history split into dated records, SECURITY/CI on the public repo)
 4. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain; carries the router window that also hosts OPS-72 -- the kill-states flip direction REVERSED, see that story)
 5. [OPS-72](stories/OPS-72-tunnel-state-flush.md) -- the tunnel state-flush fix (the router stops killing all tunnel-bound connections on each dpinger blip -- the mechanism behind debbie's nix failures; rides the OPS-36 window)

@@ -20,8 +20,13 @@
     pkgs.gitleaks
     # ansible-core 2.22.1 (the rolling pin carries the exact version
     # the galaxy pins were built against; rolls only via
-    # `devenv tasks run pins`)
-    pkgs.python314Packages.ansible-core
+    # `devenv tasks run pins`). withPackages, NOT the bare package:
+    # it yields a real python whose imports work standalone (the
+    # bare package's python is a runtime-bootstrapped wrapper whose
+    # interpreter cannot import ansible -- the lint gate learned
+    # this the hard way), and the same env serves ansible-playbook,
+    # ansible-galaxy, and the jinja compile's interpreter.
+    (pkgs.python314.withPackages (ps: [ ps.ansible-core ]))
   ];
 
   # Every fleet-loop task sources every local/*.env before running;
