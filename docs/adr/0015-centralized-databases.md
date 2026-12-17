@@ -2,7 +2,7 @@
 
 - Status: superseded by [ADR-0023](./0023-application-isolation.md)
   (2026-11-29)
-- Source: issues.md question 15
+- Source: open-questions.md question 15
 
 ## Context
 

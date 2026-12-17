@@ -1,6 +1,6 @@
-# Issues
+# Open Questions
 
-Open questions.
+Decisions not yet made.
 A question that becomes a decision is promoted to an ADR (same number); everything else lands in the story that answers it.
 
 Four open.

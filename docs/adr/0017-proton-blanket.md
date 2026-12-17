@@ -1,7 +1,7 @@
 # ADR-0017: blanket Proton over the policy-split
 
 - Status: accepted 2026-11-28 (operator directive)
-- Source: issues.md self-audit note 17
+- Source: open-questions.md self-audit note 17
 
 ## Context
 

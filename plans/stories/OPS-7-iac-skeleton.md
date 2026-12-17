@@ -20,7 +20,7 @@ YAML + one role.
       update:false, guarded bootstrap, structural add_host marked
       not-changed)
 - [x] `make converge` + `make verify` targets; access path per
-      [../issues.md](../issues.md) item 4 = (a): one subnet router,
+      [../issues.md](../open-questions.md) item 4 = (a): one subnet router,
       `tailscale serve` fronts only on TLS-worthy hosts -- done:
       both targets real (verify = --check --diff, read-only proven:
       check-mode-safe guards on the shell bootstrap + the version

@@ -79,6 +79,6 @@ the plan.
 
 ## How the checks enter the process
 
-1. Walk each check against a story's plan before building; findings land in the story's acceptance criteria or in issues.md.
+1. Walk each check against a story's plan before building; findings land in the story's acceptance criteria or in open-questions.md.
 2. Every story file carries a quality-review section after acceptance criteria: one line per check that is non-trivial for that story (empty is fine for small stories; "none" is an answer).
 3. The gap tables above are the backlog of fixes; each row names its home so nothing is remembered, only linked.

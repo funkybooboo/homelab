@@ -1,7 +1,7 @@
 # ADR-0021: self-hosted FxA, gated on trusted local mail
 
 - Status: accepted as an end-state 2026-11-28; gated (not queued)
-- Source: issues.md self-audit note 21
+- Source: open-questions.md self-audit note 21
 
 ## Context
 

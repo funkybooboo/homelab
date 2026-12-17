@@ -4,7 +4,7 @@
   2026-11-30 (NAS replacement instead of a NIC swap); amended
   2026-12-01 (SMR root cause found; interim node-local rootfs;
   two-tier NAS direction under hardware research)
-- Source: issues.md self-audit note 24
+- Source: open-questions.md self-audit note 24
 - Supersedes: the storage element of
   [ADR-0023](./0023-application-isolation.md)
 - Story: [OPS-32](../../plans/stories/OPS-32-shared-storage-ha.md)

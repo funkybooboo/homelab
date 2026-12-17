@@ -27,7 +27,7 @@ CT 107 was then retired with it (`tailscale logout` + `state: absent`): it held 
 Both shared database guests are `state: absent`, destroyed by the converge after `tailscale logout` in each: **CT 101 postgres** and **CT 107 mysql**.
 Adminer survives as the operator's DB UI: the compose template gained sidecar `listen_ip` support and every per-app database publishes on the LAN the way the shared clusters used to -- adminer's server field is now the per-CT address (forgejo/freshrss/linkwarden at `.52`/`.65`/`.66`:5432, sync at `.58:3306`), credentials the per-service roles in `local/*.env`.
 The pre-drop vzdumps plus the four premove dumps on pve-backups keep every retired tenant recoverable.
-The retire converge tripped once on the known flaky tailnet path (campfire's item unreachable to pve-framework mid-run, the second occurrence of the issues.md question; the immediate re-run covered it clean, `make verify` green fleet-wide).
+The retire converge tripped once on the known flaky tailnet path (campfire's item unreachable to pve-framework mid-run, the second occurrence of the open-questions.md question; the immediate re-run covered it clean, `make verify` green fleet-wide).
 
 ## Acceptance criteria
 

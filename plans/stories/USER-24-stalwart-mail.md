@@ -11,7 +11,7 @@ Not a replacement for ProtonMail (the bridge + bichon keep the daily mail) until
 
 Second consumer (ADR-0021, 2026-11-28): a self-hosted FxA is the operator's wanted end-state for retiring the browser-off-cloud map's row-5 residual, and FxA verification codes make mail a tier-0 login dependency.
 That raises the bar: the experiment must graduate to dependable delivery before FxA leans on it -- stalwart earning daily-mail duty is the same gate.
-See [issues.md](../issues.md) #21 for the full prerequisite chain.
+See [issues.md](../open-questions.md) #21 for the full prerequisite chain.
 
 ## Acceptance criteria
 

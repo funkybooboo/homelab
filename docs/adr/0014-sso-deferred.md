@@ -1,7 +1,7 @@
 # ADR-0014: SSO layer deferred
 
 - Status: deferred 2026-11-22
-- Source: issues.md question 14
+- Source: open-questions.md question 14
 
 ## Context
 

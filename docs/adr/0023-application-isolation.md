@@ -2,7 +2,7 @@
 
 - Status: accepted 2026-11-29 (operator directive); the storage
   element is superseded by [ADR-0024](./0024-shared-storage-ha.md)
-- Source: issues.md self-audit note 23 ("the architecture law")
+- Source: open-questions.md self-audit note 23 ("the architecture law")
 - Supersedes: [ADR-0015](./0015-centralized-databases.md); the
   consolidation corollary of [ADR-0020](./0020-shared-mysql.md)
 - Full text + evidence: [plans/design/application-isolation.md](../../plans/design/application-isolation.md)

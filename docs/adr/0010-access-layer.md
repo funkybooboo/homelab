@@ -5,7 +5,7 @@
   [ADR-0027](./0027-self-hosted-tailnet.md) -- the coordination
   self-hosts and the serve fronts' cert base becomes the fleet's
   own domain)
-- Source: issues.md question 10
+- Source: open-questions.md question 10
 
 ## Context
 

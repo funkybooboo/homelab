@@ -1,7 +1,7 @@
 # ADR-0011: secrets in local/, not encrypted-in-git
 
 - Status: accepted 2026-11-22
-- Source: issues.md question 11
+- Source: open-questions.md question 11
 
 ## Context
 

@@ -14,7 +14,7 @@ again.
       `.11`-`.19`, guests `.50`-`.99`, DHCP pool `.100`-`.249`
 - [x] Flat-LAN decision + VLAN deferral documented
 - [x] Guest IP mechanism pinned (static at pct level unless
-      [../issues.md](../issues.md) item 7 is overridden)
+      [../issues.md](../open-questions.md) item 7 is overridden)
 
 ## Notes
 

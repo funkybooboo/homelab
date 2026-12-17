@@ -6,7 +6,7 @@
 > future work.
 > Reorganized 2026-11-06: the demand + queue now live in
 > [`../roadmap.md`](../roadmap.md) and [`../stories/`](../stories/); the open
-> questions live in [`../issues.md`](../issues.md). This document stays as the
+> questions live in [`../issues.md`](../open-questions.md). This document stays as the
 > arc-level DESIGN RECORD (keep-vs-rebuild, architecture, IP plan, tooling
 > decisions, traps, research sources).
 > Supersedes [`proxmox-iac.md`](./proxmox-iac.md) (the in-place adoption plan for

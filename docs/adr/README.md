@@ -1,7 +1,7 @@
 # ADR index
 
 Architecture decision records. Numbering matches the question
-numbers in [plans/issues.md](../../plans/issues.md) that each ADR
+numbers in [plans/issues.md](../../plans/open-questions.md) that each ADR
 was promoted from, so old references ("decision #23") stay
 coherent. New decisions take the next free number.
 

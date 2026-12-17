@@ -1,7 +1,7 @@
 # ADR-0022: k3s as a hosting platform, never an isolation layer
 
 - Status: accepted 2026-11-28 (operator directive)
-- Source: issues.md self-audit note 22
+- Source: open-questions.md self-audit note 22
 - Supersedes: the "no Kubernetes" non-goal (the original operating rules)
 
 ## Context

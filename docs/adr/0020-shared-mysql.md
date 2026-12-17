@@ -3,7 +3,7 @@
 - Status: accepted 2026-11-28; the corollary and the shared-guest
   rationale are partly superseded by
   [ADR-0023](./0023-application-isolation.md)
-- Source: issues.md self-audit note 20
+- Source: open-questions.md self-audit note 20
 
 ## Context
 

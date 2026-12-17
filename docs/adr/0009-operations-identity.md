@@ -1,7 +1,7 @@
 # ADR-0009: operations identity is one human account
 
 - Status: accepted 2026-11-21
-- Source: issues.md question 9
+- Source: open-questions.md question 9
 
 ## Context
 

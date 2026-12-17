@@ -14,7 +14,7 @@ the rebuild starts from a record instead of from memory.
       read-only; inventory per-service data to extract (vaultwarden db,
       postgres dumps, n8n workflows, forgejo repos, jellyfin metadata)
 - [x] Timeline cross-checked against
-      [../history.md](../history.md)
+      [../history.md](../history/README.md)
 
 ## Notes
 
@@ -40,4 +40,4 @@ The pure-history archive files (guest catalog, old LAN, quirks
 and incidents, the old observability plan, the index) live in git
 history, per the operator's git-is-the-archive call;
 `docs/archive.md` is the live dump-archive
-reference, and the flow beat is in [../history.md](../history.md).
+reference, and the flow beat is in [../history.md](../history/README.md).

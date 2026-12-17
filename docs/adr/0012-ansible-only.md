@@ -1,7 +1,7 @@
 # ADR-0012: ansible-only guest lifecycle
 
 - Status: accepted 2026-11-22
-- Source: issues.md question 12
+- Source: open-questions.md question 12
 
 ## Context
 

@@ -20,7 +20,7 @@ returns as a PVE node -- that half of the acceptance stands.
 
 - [ ] Corosync on 192.168.1.x from formation day (no renumbering debt)
 - [ ] Pi runs corosync-qnetd only; never a guest host
-- [ ] HA decision recorded per [../issues.md](../issues.md) item 3:
+- [ ] HA decision recorded per [../issues.md](../open-questions.md) item 3:
       fleet HA it is -- node-affinity rules (amd64 only) + the
       arm/disarm maintenance runbook + native-balancer policy
 

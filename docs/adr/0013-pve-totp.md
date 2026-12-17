@@ -1,7 +1,7 @@
 # ADR-0013: PVE web-UI 2FA (TOTP)
 
 - Status: accepted 2026-11-22
-- Source: issues.md question 13
+- Source: open-questions.md question 13
 
 ## Context
 

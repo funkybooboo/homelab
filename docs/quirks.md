@@ -32,7 +32,7 @@ Code comments link here instead of retelling.
 ## NVIDIA
 
 - **The GTX 1060 has no apt-managed driver.** Debian trixie's 550 cannot compile against PVE kernel 7.x (mmap_lock API changes), and NVIDIA's CUDA repo has dropped the 580 branch, the last one supporting Pascal cards. The driver is the upstream `.run` 580.142: pinned in `group_vars/all.yml`, installed by node_glue with `--dkms`; the jellyfin CT installs userspace-only (`--no-kernel-module`) from the same pin, so module and libraries never diverge. The pin is intentional (Pascal's terminal branch) -- `scripts/roll-pins.sh` never touches it.
-- **Leftover `.run` residue breaks apt nvidia packages.** The `nvidia-installer-cleanup` postinst refuses (debconf exit 30) while `/usr/bin/nvidia-uninstall` exists, and debconf preseeding cannot answer it (the postinst resets the seen flag). Run the uninstaller first, then purge the debian nvidia packages, before any `.run` install. See the NVIDIA entries in [plans/history.md](../plans/history.md).
+- **Leftover `.run` residue breaks apt nvidia packages.** The `nvidia-installer-cleanup` postinst refuses (debconf exit 30) while `/usr/bin/nvidia-uninstall` exists, and debconf preseeding cannot answer it (the postinst resets the seen flag). Run the uninstaller first, then purge the debian nvidia packages, before any `.run` install. See the NVIDIA entries in [plans/history.md](../plans/history/).
 
 ## Services on the guests
 
