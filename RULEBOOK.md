@@ -26,13 +26,13 @@ fires, record the row) lives in docs/dev/workflows/fix.md.
 
 | rule | enforcer | proof |
 |---|---|---|
-| commit header opens with the story or record it serves (OPS/USER-nn, or a record word in scripts/commitlint.sh) | scripts/commitlint.sh via .githooks/commit-msg | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |
-| no secrets in commits (one historical exception: the rotated-out searxng key at 3ccee99, allowlisted in .gitleaks.toml with its reason) | gitleaks (.githooks/pre-commit + CI) | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |
+| commit header opens with the story or record it serves (OPS/USER-nn, or a record word in scripts/commitlint.sh) | scripts/commitlint.sh via .githooks/commit-msg | 2d77681 (probed live 2026-12-17; this commit's header passed through it) |
+| no secrets in commits (one historical exception: the rotated-out searxng key at 3ccee99, allowlisted in .gitleaks.toml with its reason) | gitleaks (.githooks/pre-commit + CI) | 2d77681 (probed live 2026-12-17: a staged fake key rejected at exit 1) |
 | every tracked text file is pure ASCII | scripts/lint.sh (ascii check) | b0b4f32 (enforcer introduced; probed live in the OPS-74 proof pass) |
 | every YAML file parses -- the ": " in-plain-scalar trap that once killed every play touching the pve group | scripts/lint.sh (yaml parse) | 9e6e427 (watched fire: a colon inside a plain name scalar) |
 | guest manifests carry the required keys, with unique vmids and unique LAN IPs | scripts/lint.sh (manifest check) | 6bce941 (the defect that taught it: linkwarden/meilisearch collided with excalidraw/drawio); enforcer since b0b4f32 |
 | every relative markdown link resolves on disk | scripts/lint.sh (markdown links) | b0b4f32 (watched fire: the dead doc links it found the day it landed) |
 | every shell file parses before it can land | scripts/lint.sh (bash -n) | b0b4f32 (enforcer introduced; probed live in the OPS-74 proof pass) |
 | jinja2 templates compile; embedded manifest JSON parses; python compiles; systemd units verify | scripts/lint.sh (compile checks) | c5fcc1f (enforcer introduced) |
-| grep -c counts in error-exit contexts carry or-true (grep exits 1 on zero matches) | scripts/lint.sh (grep-c trap scan) | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |
-| every enforced rule has an enforcer and a live proof, and this table is never empty | scripts/rulebook.sh check | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |
+| grep -c counts in error-exit contexts carry or-true (grep exits 1 on zero matches) | scripts/lint.sh (grep-c trap scan) | 2d77681 (probed live 2026-12-17; its first catch was lint.sh's own line 36) |
+| every enforced rule has an enforcer and a live proof, and this table is never empty | scripts/rulebook.sh check | 2d77681 (probed live 2026-12-17: empty, expired, and incomplete tables all rejected) |
