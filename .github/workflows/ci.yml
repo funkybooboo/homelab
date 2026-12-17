@@ -36,15 +36,9 @@ jobs:
           curl https://mise.run | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Install tools + wire the interpreter the lint gate pins
+      - name: Install the pinned tools + collections
         run: |
-          # lint.sh hardcodes /usr/bin/python for the yaml/jinja
-          # compile checks; on the controller that interpreter is
-          # the system ansible's python. Here the pinned pipx venv
-          # is the only ansible, so the symlink points at its
-          # python (PyYAML ships with ansible-core).
           mise install
-          sudo ln -sf "$(mise where pipx-ansible-core)/ansible-core/bin/python" /usr/bin/python
           mise run deps
 
       - name: Run the repo lint gate

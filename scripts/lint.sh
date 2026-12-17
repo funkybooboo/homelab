@@ -27,6 +27,30 @@ repo_files() { git ls-files --cached --others --exclude-standard "$@" | while re
 FAIL=0
 fail() { echo "LINT FAIL: $*"; FAIL=1; }
 
+# The interpreter for every python check below. The jinja compile
+# needs ansible's own python. Resolution order: /usr/bin/python when
+# it can import ansible (the controller's system ansible lives
+# under it); otherwise the interpreter of the ansible-playbook that
+# PATH resolves -- `mise which` sees past the shim to the pinned
+# pipx venv's entry point, and its shebang names the venv python
+# (the CI runner's layout).
+pick_python() {
+  if /usr/bin/python -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then
+    printf '/usr/bin/python\n'
+    return 0
+  fi
+  _ap=$(mise which ansible-playbook 2>/dev/null) || _ap=""
+  if [ -n "$_ap" ] && [ -x "$_ap" ]; then
+    _py=$(sed -n '1s/^#!//p' "$_ap" | tr -d ' ')
+    if [ -n "$_py" ] && "$_py" -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then
+      printf '%s\n' "$_py"
+      return 0
+    fi
+  fi
+  printf 'python3\n'
+}
+PY=$(pick_python)
+
 echo "== ASCII (pure 0x00-0x7F in all tracked text)"
 mapfile -t TEXTFILES < <(repo_files \
   '*.md' '*.yaml' '*.yml' '*.sh' '*.py' '*.service' '*.env.example' '*.j2' \
@@ -40,7 +64,7 @@ echo "   ${#TEXTFILES[@]} files checked"
 
 echo "== YAML parse"
 while IFS= read -r f; do
-  /usr/bin/python -c "
+  "$PY" -c "
 import yaml, sys
 try:
     list(yaml.safe_load_all(open('$f')))
@@ -51,7 +75,7 @@ except Exception as e:
 done < <(repo_files '*.yaml' '*.yml')
 
 echo "== manifests (guests/*.yaml)"
-/usr/bin/python - <<'PY' || FAIL=1
+"$PY" - <<'PY' || FAIL=1
 import glob, sys, yaml
 vmids, ips, errs = {}, {}, []
 for f in sorted(glob.glob("guests/*.yaml")):
@@ -95,7 +119,7 @@ done < <(repo_files '*.sh')
 echo "   $(repo_files '*.sh' | wc -l) scripts checked"
 
 echo "== markdown links"
-/usr/bin/python - <<'PY' || FAIL=1
+"$PY" - <<'PY' || FAIL=1
 import os, re, subprocess, sys
 files = [f for f in subprocess.run(
     ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
@@ -140,7 +164,7 @@ echo "== rulebook (every enforced rule has an enforcer and a live proof)"
 bash scripts/rulebook.sh check || FAIL=1
 
 echo "== compile: markdown structure (fences, tables, heading order)"
-/usr/bin/python - <<'PY' || FAIL=1
+"$PY" - <<'PY' || FAIL=1
 import os, re, subprocess, sys
 files = [f for f in subprocess.run(
     ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
@@ -192,7 +216,7 @@ PY
 
 echo "== compile: jinja2 templates (syntax compile of every .j2)"
 while IFS= read -r f; do
-  /usr/bin/python -c "
+  "$PY" -c "
 import sys
 import warnings; warnings.filterwarnings('ignore')
 from ansible.parsing.dataloader import DataLoader
@@ -203,7 +227,7 @@ try:
 except Exception as e:
     print(f'    $f: {str(e).splitlines()[0][:150]}')
     sys.exit(1)
-" >/dev/null 2>&1 || { /usr/bin/python -c "
+" >/dev/null 2>&1 || { "$PY" -c "
 import warnings; warnings.filterwarnings('ignore')
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar
@@ -217,7 +241,7 @@ done < <(repo_files '*.j2')
 echo "   $(repo_files '*.j2' | wc -l) templates compiled"
 
 echo "== compile: embedded manifest JSON (config_files[].content)"
-/usr/bin/python - <<'PY' || FAIL=1
+"$PY" - <<'PY' || FAIL=1
 import glob, json, sys, yaml
 bad = []
 for f in glob.glob("guests/*.yaml"):
@@ -235,7 +259,7 @@ PY
 
 echo "== compile: python"
 while IFS= read -r f; do
-  /usr/bin/python -m py_compile "$f" 2>/dev/null || { /usr/bin/python -m py_compile "$f" 2>&1 | tail -1; fail "$f"; }
+  "$PY" -m py_compile "$f" 2>/dev/null || { "$PY" -m py_compile "$f" 2>&1 | tail -1; fail "$f"; }
 done < <(repo_files '*.py')
 rm -rf scripts/__pycache__
 
