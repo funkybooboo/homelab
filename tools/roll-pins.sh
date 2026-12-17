@@ -4,10 +4,10 @@
 # What: for every role that ships a pinned static release, resolve the
 #       upstream latest via its release API and rewrite the pin in the
 #       role's defaults/main.yml when upstream moved. The roles' version
-#       gates do the rest: the next `mise run converge` swaps the installed
+#       gates do the rest: the next `devenv tasks run fleet:converge` swaps the installed
 #       artifact to match the new pin (marker-gated, never blind).
 #
-# Runs: inside `mise run update` (before the tier pass) and standalone
+# Runs: inside `devenv tasks run fleet:update` (before the tier pass) and standalone
 #       (`bash tools/roll-pins.sh`). Non-fatal per pin: an unreachable
 #       API keeps the current pin; nothing is edited blind.
 #
@@ -25,7 +25,7 @@
 # is pinned on purpose -- Pascal's terminal 580 branch, locked to the
 # host driver; see docs/operator/quirks.md. Never auto-bumped.
 #
-# After a bump: review the git diff, commit, `mise run converge`.
+# After a bump: review the git diff, commit, `devenv tasks run fleet:converge`.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -141,7 +141,7 @@ for _mf in guests/*.yaml; do
 done
 
 if (( ROLLED > 0 )); then
-  echo "pins rolled: $ROLLED. Review the git diff, commit, then mise run converge."
+  echo "pins rolled: $ROLLED. Review the git diff, commit, then devenv tasks run fleet:converge."
 else
   echo "pins current; nothing to do."
 fi

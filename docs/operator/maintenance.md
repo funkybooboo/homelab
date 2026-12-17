@@ -16,16 +16,16 @@ Full upgrades happen in the weekly pass, where the operator sees the list.
 ## The fleet loop
 
 ```
-mise run converge   # guests/*.yaml -> running state, idempotent
-mise run update     # pin roll + tier-gated dist-upgrade pass; never reboots
-mise run verify     # read-only drift check
+devenv tasks run fleet:converge   # guests/*.yaml -> running state, idempotent
+devenv tasks run fleet:update     # pin roll + tier-gated dist-upgrade pass; never reboots
+devenv tasks run fleet:verify     # read-only drift check
 ```
 
-The weekly habit takes about ten minutes: `mise run update`, then `mise run verify`, then read the reboot flags.
+The weekly habit takes about ten minutes: `devenv tasks run fleet:update`, then `devenv tasks run fleet:verify`, then read the reboot flags.
 When node kernels stack up, run the reboot runbook.
 
-`mise run update` first rolls the repo's pinned releases to upstream latest (`tools/roll-pins.sh`): forgejo, gitea-mirror + bun, navidrome, vaultwarden.
-The script rewrites the role defaults when upstream has moved; review the git diff, commit, and the next `mise run converge` swaps the artifact via the role's version gate (installed != pinned -> reinstall, marker-gated).
+`devenv tasks run fleet:update` first rolls the repo's pinned releases to upstream latest (`tools/roll-pins.sh`): forgejo, gitea-mirror + bun, navidrome, vaultwarden.
+The script rewrites the role defaults when upstream has moved; review the git diff, commit, and the next `devenv tasks run fleet:converge` swaps the artifact via the role's version gate (installed != pinned -> reinstall, marker-gated).
 An unreachable release API keeps the current pin -- nothing is edited blind.
 The NVIDIA driver pin is the one intentional exception (Pascal's terminal 580 branch; never auto-bumped).
 

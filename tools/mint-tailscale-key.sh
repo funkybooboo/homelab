@@ -1,7 +1,7 @@
 #!/bin/bash
 # tools/mint-tailscale-key.sh -- mint a fresh reusable PREAUTHORIZED
 # tailscale auth key (model B: guests enroll with it; 90-day expiry,
-# re-mint when `mise run update` warns). Updates local/tailscale-authkey.env.
+# re-mint when `devenv tasks run fleet:update` warns). Updates local/tailscale-authkey.env.
 # Run from the repo root; needs local/tailscale-api.env sourced.
 #
 # The API on this tailnet: key endpoints WORK (device endpoints 404).

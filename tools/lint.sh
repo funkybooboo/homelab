@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # lint.sh -- correctness checks for every file type the repo carries.
 # Zero new dependencies: python3 + bash + the ansible the repo already
-# needs. Every check fails loud with file:line. Run via `mise run lint`.
+# needs. Every check fails loud with file:line. Run via
+# `devenv tasks run guard:lint` (or pre-commit, which runs it for you).
 #
 # Checks:
 #   1. ASCII          -- repo convention: pure ASCII everywhere
@@ -33,7 +34,7 @@ fail() { echo "LINT FAIL: $*"; FAIL=1; }
 # when it can import ansible (the controller's system ansible lives
 # under it); otherwise the interpreter that the ansible-playbook on
 # PATH actually runs on -- it names its python in --version's
-# parentheses, and inside a mise env that is the pinned venv's own
+# parentheses, and inside a devenv shell that is the nix env's own
 # interpreter, whatever the venv layout.
 pick_python() {
   if /usr/bin/python -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then

@@ -12,7 +12,7 @@
 #   3. merge, revert, fixup, and squash headers carry their own
 #      record and pass untouched.
 #
-# Called by .githooks/commit-msg (wired by `mise run setup`). The
+# Called by .githooks/commit-msg (wired by `devenv shell`). The
 # escape hatch is --no-verify -- using it is a recorded exemption in
 # RULEBOOK.md, not a convenience.
 #

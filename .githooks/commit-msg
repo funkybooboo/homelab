@@ -3,7 +3,8 @@
 # The rule lives in tools/commitlint.sh (kept there so the lint
 # gate covers it like any other script).
 #
-# Wired by `mise run setup` (git config core.hooksPath .githooks).
+# Wired by `devenv shell` (git config core.hooksPath .githooks),
+# the one-time setup on a fresh clone.
 # The escape hatch is --no-verify -- using it is a recorded exemption
 # in RULEBOOK.md, not a convenience.
 

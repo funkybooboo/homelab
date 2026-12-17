@@ -11,6 +11,18 @@
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$TOOLS_DIR/.." && pwd)"
 
+# The repo's devenv profile, self-sourced: the guards run from any
+# shell -- the operator's, an agent session's, a bare CI step -- so
+# when the profile exists, its pinned tools (gitleaks, ansible-core)
+# are on PATH before anything else is judged. A fresh clone builds
+# it with one `devenv shell` (OPS-76).
+if [ -d "$REPO_ROOT/.devenv/profile/bin" ]; then
+    case ":$PATH:" in
+    *":$REPO_ROOT/.devenv/profile/bin:"*) ;;
+    *) PATH="$REPO_ROOT/.devenv/profile/bin:$PATH" && export PATH ;;
+    esac
+fi
+
 # Section header.
 step() {
     printf '==> %s\n' "$*"

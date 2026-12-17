@@ -2,7 +2,7 @@
 
 As the operator, I want the homelab's directories to follow the template's layout exactly -- every doc in a role home, ADRs under plans/, the toolbelt named tools/ with the shared lib -- so that anyone who knows one repo knows them all.
 
-**Status**: doing (approved 2026-12-17; the operator picked the shape: the dev role home stays, the operator role home is new, plans/ takes the template's design/spec split)
+**Status**: done (shipped 2026-12-17, commit 8b84f39; approved that day; the operator picked the shape: the dev role home stays, the operator role home is new, plans/ takes the template's design/spec split)
 
 ## The changes
 

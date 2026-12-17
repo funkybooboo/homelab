@@ -33,3 +33,14 @@ local/*
 # Extraction output (contains old-fleet secrets; tier-0 insurance copy
 # must never be committed)
 legacy-extraction/
+
+# Devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml

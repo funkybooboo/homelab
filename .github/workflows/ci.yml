@@ -16,10 +16,12 @@ permissions:
 jobs:
   # ----------------------------------------------------------------------------
   # Lint
-  # The repo's own gate, the same command as local `mise run lint`:
-  # ASCII, YAML, manifests, inventory, playbook syntax, shell,
-  # markdown structure and links, jinja, the grep-c trap, and the
-  # rulebook. Needs the pinned ansible collections.
+  # The repo's own gate, the same command as local
+  # `devenv tasks run guard:lint`: ASCII, YAML, manifests,
+  # inventory, playbook syntax, shell, markdown structure and links,
+  # jinja, the grep-c trap, and the rulebook. The tools come from
+  # the devenv lock (gitleaks + ansible-core, hash-pinned); the
+  # collections install from the repo's pin.
   #
   # CI never runs converge or verify: it has no fleet access, by
   # design -- the manifests are checked, the fleet is not touched.
@@ -27,22 +29,20 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install mise
-        run: |
-          curl https://mise.run | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: cachix/install-nix-action@v31
 
-      - name: Install the pinned tools + collections
-        run: |
-          mise install
-          mise run deps
+      - name: Install devenv (the dotfiles pin carries 2.4.0)
+        run: nix profile install github:cachix/devenv/v2.4.0
+
+      - name: Install the pinned collections
+        run: devenv tasks run fleet:deps
 
       - name: Run the repo lint gate
-        run: mise run lint
+        run: devenv tasks run guard:lint
 
   # ----------------------------------------------------------------------------
   # Rulebook

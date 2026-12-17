@@ -41,9 +41,9 @@ Expected: arrives on the phone within seconds.
 ## The fleet loop + the cluster
 
 ```
-mise run converge   # everything green, guests changed=0 (idempotence)
-mise run verify     # read-only drift check, same
-mise run update     # patch pass; prints REBOOT REQUIRED flags when kernels stack
+devenv tasks run fleet:converge   # everything green, guests changed=0 (idempotence)
+devenv tasks run fleet:verify     # read-only drift check, same
+devenv tasks run fleet:update     # patch pass; prints REBOOT REQUIRED flags when kernels stack
 ```
 
 The PVE view (`https://192.168.1.3:8006`): all guests present, 5/5 quorate, the Pi showing as the parked qnetd arbiter host (not a member -- pvecm nodes must show exactly five).
