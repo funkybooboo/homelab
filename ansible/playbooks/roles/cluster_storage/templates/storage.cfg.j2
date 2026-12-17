@@ -13,7 +13,7 @@ nfs: pve-backups
 	path /mnt/pve/pve-backups
 	server 192.168.1.10
 	content images,snippets,vztmpl,import,backup
-	options soft,timeo=5,retrans=2
+	options hard,timeo=600,retrans=2
 	prune-backups keep-all=1
 
 nfs: pve-shared
@@ -21,6 +21,6 @@ nfs: pve-shared
 	path /mnt/pve/pve-shared
 	server 192.168.1.10
 	content images,rootdir,vztmpl
-	options soft,timeo=5,retrans=2
+	options hard,timeo=600,retrans=2
 	prune-backups keep-all=1
 
