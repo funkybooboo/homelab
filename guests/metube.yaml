@@ -20,7 +20,7 @@ vmid: 208
 state: present
 node: pve-thermaltake      # the media row; writes go over NFS
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: local-lvm
+storage: pve-shared    # 2026-12-17: home on the CMR pool (OPS-32 W6)
 cores: 1
 memory: 2048
 swap: 512
