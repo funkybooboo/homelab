@@ -19,7 +19,7 @@ state: present
 node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
 ostemplate: pve-shared:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst   # local-lvm cannot host vztmpl (vaultwarden pattern)
-storage: local-lvm
+storage: pve-shared    # 2026-12-17: first CT home on the CMR pool (OPS-32 W6; vzdump-gated move verified -- web/api/postgres/rustfs all healthy from the NFS rootfs)
 cores: 4         # content-fetch workers + SSR
 memory: 6144     # +2GB over runtime need: the web image SELF-BUILDS in-CT
                   # (pdf.js wasm fix; next.js build heap ~3072)
