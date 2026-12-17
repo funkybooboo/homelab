@@ -33,6 +33,6 @@ fires, record the row) lives in [docs/dev/workflows/fix.md](docs/dev/workflows/f
 | guest manifests carry the required keys, with unique vmids and unique LAN IPs | scripts/lint.sh (manifest check) | 6bce941 (the defect that taught it: linkwarden/meilisearch collided with excalidraw/drawio); enforcer since b0b4f32 |
 | every relative markdown link resolves on disk | scripts/lint.sh (markdown links) | b0b4f32 (watched fire: the dead doc links it found the day it landed) |
 | every shell file parses before it can land | scripts/lint.sh (bash -n) | b0b4f32 (enforcer introduced; probed live in the OPS-74 proof pass) |
-| jinja2 templates compile; embedded manifest JSON parses; python compiles; systemd units verify | scripts/lint.sh (compile checks) | c5fcc1f (enforcer introduced) |
+| jinja2 templates compile; embedded manifest JSON parses; python compiles; systemd units verify (output scoped to the unit under test) | scripts/lint.sh (compile checks) | c5fcc1f introduced; watched fire on the first CI run (the runner's system-unit noise exposed the unscoped filter; fixed and re-probed the same day) |
 | grep -c counts in error-exit contexts carry or-true (grep exits 1 on zero matches) | scripts/lint.sh (grep-c trap scan) | 2d77681 (probed live 2026-12-17; its first catch was lint.sh's own line 36) |
 | every enforced rule has an enforcer and a live proof, and this table is never empty | scripts/rulebook.sh check | 2d77681 (probed live 2026-12-17: empty, expired, and incomplete tables all rejected) |

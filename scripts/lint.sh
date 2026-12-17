@@ -243,7 +243,10 @@ echo "== compile: systemd units (systemd-analyze verify; missing
         CT-side executables are expected on the controller and ignored)"
 while IFS= read -r f; do
   out=$(systemd-analyze verify "$f" 2>&1)
-  real=$(echo "$out" | grep -v "not executable: No such file or directory")
+  # verify follows dependencies into the host's own units and can
+  # print noise about them (deprecation warnings, runner image
+  # quirks); only lines naming the file under test are signal
+  real=$(echo "$out" | grep -v "not executable: No such file or directory" | grep -F "$f" || true)
   if [ -n "$real" ]; then
     echo "$real" | head -3
     fail "systemd-analyze verify $f"
