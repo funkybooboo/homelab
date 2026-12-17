@@ -28,6 +28,8 @@ plus the watcher; per-gateway ids are not addressable, and the earlier
 quirks.md.)
 - The tailnet path to LAN hosts briefly fails at converge time (two occurrences: 2026-12-04 22:50 adminer at .15 ssh "Connection refused"; 2026-12-05 09:33 the campfire item's delegation to pve-framework .4 unreachable mid-run, "Data could not be sent" -- both self-healed, the next run clean).
   Debbie reaches the whole LAN through the tailnet subnet route (table 52 beats main), so the suspect is the router's forwarding state -- unverified.
+  Occurrences three and four landed 2026-12-17 mid-run of the OPS-27 acceptance (prometheus and adminer, banner-exchange and privilege-prompt timeouts), and the direct LAN path from debbie's wifi is dead entirely (client isolation) -- the tailnet is the only path, so the mitigation went to the demand side: ansible.cfg multiplexes ssh (ControlMaster + ControlPersist), one handshake per host per run instead of one per task, and the fleet ran green twice since.
+  The router's forwarding state under load remains the unverified suspect.
   Watch for recurrence at future converges; if it repeats, the router's ARP/forwarding table is the first place to look (a router window, so it rides OPS-37's).
   The 2026-12-07 OPS-43 night exercised this path hard (hundreds of
   ssh hops to nodes and CTs across five converges); the flake showed

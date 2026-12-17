@@ -2,7 +2,7 @@
 
 As the operator, I want the fleet loop (converge / update / verify) driven by mise tasks instead of a Makefile, so the homelab repo matches the tooling convention I already use everywhere else (dotfiles, 8bit-computer: one mise.toml, self-documenting tasks, `mise run <name>`).
 
-**Status**: planned (recorded 2026-11-25, operator request)
+**Status**: done (shipped 2026-12-17 -- mise run verify ran the whole fleet green twice; the record is [history/2026-12-17-OPS-27.md](../history/2026-12-17-OPS-27.md))
 
 ## The port
 
@@ -24,8 +24,8 @@ The env-sourcing preamble (export every `local/*.env`) becomes each task's shell
 
 ## Acceptance criteria
 
-- [ ] mise.toml carries converge/update/verify/deps with descriptions (what it does + why, the repo's style)
-- [ ] `mise run verify` green against the live fleet
-- [ ] ansible version pinned in mise.toml [tools]
-- [ ] No `make` references left in docs/ scripts/ README (grep is the acceptance test)
-- [ ] Makefile deleted
+- [x] mise.toml carries converge/update/verify/deps with descriptions (what it does + why, the repo's style)
+- [x] `mise run verify` green against the live fleet
+- [x] ansible version pinned in mise.toml [tools]
+- [x] No `make` references left in docs/ scripts/ README (grep is the acceptance test)
+- [x] Makefile deleted

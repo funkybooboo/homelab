@@ -6,7 +6,7 @@ The order changes whenever it should; this list is the plan.
 The network block leads (the operator's 2026-12-09 directive: all networking first, informed by [the network review](design/network-hardening.md)); within it, each story either enables the next or rides what the last one built.
 The lockdown block follows the cutover (the operator's 2026-12-16 directive: identities, 2FA, integrity, key split, and the restore drill -- informed by [the fleet lockdown review](design/fleet-lockdown.md)).
 
-1. [OPS-74](stories/OPS-74-template-adoption.md) -- SHIPPED 2026-12-17 (the house system ported from the template repo: commitlint + gitleaks + the rulebook enforced, docs role homes, the history split into dated records, SECURITY/CI on the public repo; OPS-27 keeps the mise port's remaining scope)
+1. [OPS-74](stories/OPS-74-template-adoption.md) -- SHIPPED 2026-12-17 (the house system ported from the template repo: commitlint + gitleaks + the rulebook enforced, docs role homes, the history split into dated records, SECURITY/CI on the public repo)
 2. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain; carries the router window that also hosts OPS-72 -- the kill-states flip direction REVERSED, see that story)
 3. [OPS-72](stories/OPS-72-tunnel-state-flush.md) -- the tunnel state-flush fix (the router stops killing all tunnel-bound connections on each dpinger blip -- the mechanism behind debbie's nix failures; rides the OPS-36 window)
 4. [OPS-38](stories/OPS-38-vlan20-cutover.md) -- the VLAN 20 cutover (the household onto their own network; the management VLAN's first scheduled resident)
@@ -31,7 +31,7 @@ Everything after the two blocks, in its previous relative order:
 20. [OPS-65](stories/OPS-65-agent-sandboxes.md) -- agent sandboxes (untrusted agent work moves into a VM boundary; [ADR-0028](../docs/adr/0028-agent-isolation.md))
 21. [OPS-32](stories/OPS-32-shared-storage-ha.md) -- shared storage + HA (any node dies, the fleet keeps running)
 22. [OPS-34](stories/OPS-34-upstream-sovereignty.md) -- upstream sovereignty (kept copies + the fork-fix loop)
-23. [OPS-27](stories/OPS-27-mise-fleet-loop.md) -- mise as the fleet-loop front door
+23. [OPS-27](stories/OPS-27-mise-fleet-loop.md) -- SHIPPED 2026-12-17 (mise is the one front door: the fleet loop, the guards, the ansible pin; the Makefile is gone; the port found and fixed three live defects on the way -- the driver gate, the disk desync, the ssh handshake storm)
 24. [OPS-40](stories/OPS-40-record-style.md) -- the historical records in the writing standard (style only; any quiet session)
 25. [OPS-29](stories/OPS-29-grafana-dashboards.md) -- the Grafana dashboard layer
 26. [USER-20](stories/USER-20-personal-data-superset.md) -- personal-data BI (superset)
