@@ -18,14 +18,16 @@ name: n8n-sandbox
 vmid: 108
 state: present
 node: pve-thermaltake
-# local-lvm (not pve-shared): the DinD runner's inner docker
-# storage does sustained IO -- the soft-NFS D-stall class of risk
-# (quirks, USER-6) is not acceptable for the execution host.
+# pve-shared (2026-12-17, operator call): the 2026-11-era local-lvm
+# stance is superseded by ADR-0024's met preconditions -- the CMR pair
+# + hard mounts. The DinD runner booted healthy from the NFS rootfs
+# and the inner docker daemon answers, so the soft-NFS D-stall class
+# is the watch item: if runner IO stalls recur, this CT moves back.
 # Certs ride the sandbox-tls named volume; nothing here is
 # precious, a rebuild regenerates everything.
 template: debian-13-standard_13.6-1_amd64.tar.zst
 ostemplate: pve-shared:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst   # local-lvm cannot host vztmpl (vaultwarden pattern)
-storage: local-lvm
+storage: pve-shared
 cores: 2
 memory: 4096      # DinD runner headroom (docs minimum: 2 vCPU + 4 GB)
 swap: 512
