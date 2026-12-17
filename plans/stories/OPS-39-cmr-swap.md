@@ -2,7 +2,19 @@
 
 As the operator, I want the NAS pool on CMR disks, so the fleet's live random writes stop stalling in SMR shingle-rewrites (the 2026-11-30 finding).
 
-**Status**: planned (waiting on the disks; the ADR-0024 purchase)
+**Status**: doing (the disks arrived; install began 2026-12-15)
+
+The arrived pair reads WD40PURX-64AKYY0 (the PURZ order's retail
+sibling -- same Purple family, CMR, identical 4,000,787,030,016-byte
+capacity). Install night 1, the degraded-mode path (one leg pulled,
+no external attach): the used Purple SMART'd clean before the
+replace (1828 power-on hours, zero reallocated/pending/CRC), B2's
+eight leaves pushed green as the off-box gate, `zpool replace` on
+Purple #1 resilvered 1.25T in 3h05m with zero errors; the scrub
+follows before Purple #2 enters. The boot-pool mirror rides the operator's on-hand
+64GB stick (the ordered 32G pair cannot mirror a 56.5G boot pool --
+zpool attach refuses smaller devices; the nas-replacement.md install-day
+correction lands with the close-out).
 
 ## Plan
 

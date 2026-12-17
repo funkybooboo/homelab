@@ -132,6 +132,21 @@ pointed the WRONG direction -- the default already kills states
 globally; that story should now consider relaxing or tuning it, not
 adding it.)
 
+(The 2026-12-14 prodesk outage: the node left the cluster at 17:08:30
+and sat dark for a day; the operator power-cycled it back on
+2026-12-15 19:07 and all 15 of its CTs returned. The previous boot's
+journal ends mid-ordinary-activity with no OOM, no thermal, and no
+hardware error, and `last` records the session as a crash -- a hard
+cutoff, cause unknown; the machine just died and no power event is
+on record. It took down immich, paperless, writebook, n8n, cronmaster,
+speedtest, and ten more CTs, which also silenced the speed-regression
+evidence curve for a day. The monitoring gap: a node was down for 24
+hours and nothing fired -- alertmanager showed zero alerts at
+recovery. Node-liveness alerting (node down, uptime reset) joins
+prodesk's missing vzdump-ntfy hook in OPS-8's alert wiring. The
+crash joins the three enrollment-era crashes of Dec 2-3 as a
+stability watch on this box.)
+
 ## CLOSED: the AP's radios -- fixed by splitting the SSIDs (2026-12-10)
 
 The TL-WA1201 v3 could not run both radios simultaneously under Smart Connect: the house watched it go both-bands -> 2.4-only -> 5GHz-only across the reboots, one radio up at a time. The verdict experiment -- Smart Connect OFF + separate SSIDs (meadow = 5GHz, meadow24g = 2.4GHz, both channels Auto) -- brought BOTH bands up and holding simultaneously (verified by a 60-second scan watch: meadow@153, meadow24g@2, steady) and the iPad saw both. ROOT CAUSE: the Smart Connect band-steering algorithm -- the one component managing both radios together -- was crashing one band each cycle (the documented 1.15-line radio instability, community thread 866448). The fix keeps everything flexible (Auto channels, no pins). Standing notes: the AP's firmware stays frozen at 1.15.10 (its missing gateway blocks auto-update -- deliberate for this suspect line; the Kea reservation now carries the routers option); the debbie scanner wedge (iwlmvm holds iwlwifi; radio-off + iwd-stop + remove-both-modules reload fixes it without a reboot) is in quirks. CLOSED follow-up: the iPad's direct-5GHz hold test PASSED (the operator's call, 2026-12-10) -- the AP's 5GHz covers the iPad's corner directly; the RE315 extender RETIRES (stays unplugged; its retirement is recorded in OPS-38). CLOSED follow-ups: the iPad's .148 -- the one-server probe verified kea-only (the AP's DHCP did not revert; the address is the iPad's cached lease, out-of-band but harmless in the household band); the operator's call, 2026-12-10: leave it -- it self-heals to a kea pool address when the cached lease expires.
