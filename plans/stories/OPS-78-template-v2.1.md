@@ -2,7 +2,7 @@
 
 As the operator, I want the homelab to adopt the template's v2.1.0 the way it adopted v2 -- port what fits, the same day -- so the two repos keep one shape and the guards prove themselves on command instead of by memory.
 
-**Status**: doing (approved 2026-12-17; the template's v2.1.0 landed as `d98bef8`, v2.1.1 as `70b9188` -- both folded into this adoption)
+**Status**: done (shipped 2026-12-17, selftest 18 checks green, CI green with the selftest job; approved that day)
 
 ## What ports
 
@@ -21,9 +21,9 @@ As the operator, I want the homelab to adopt the template's v2.1.0 the way it ad
 
 ## Acceptance criteria
 
-- [ ] `guard:selftest` fires every check on staged violations and passes clean, watched live; no trace left behind.
-- [ ] CI carries the selftest job; green on the pushed branch.
-- [ ] `docs/dev/guides/` exists with its README and tooling.md; no link targets `guides/`.
-- [ ] The workflows home carries the overview and operate slots; AGENTS.md's loop line points at them.
-- [ ] The rulebook row exists and cites its landing commit.
-- [ ] Nothing converges: the story is repo-side only.
+- [x] `guard:selftest` fires every check on staged violations and passes clean, watched live; no trace left behind.
+- [x] CI carries the selftest job; green on the pushed branch.
+- [x] `docs/dev/guides/` exists with its README and tooling.md; no link targets `guides/`.
+- [x] The workflows home carries the overview and operate slots; AGENTS.md's loop line points at them.
+- [x] The rulebook row exists and cites its landing commit.
+- [x] Nothing converges: the story is repo-side only.
