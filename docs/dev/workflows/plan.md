@@ -24,6 +24,9 @@ The rules that make a story healthy:
 - **Independent and small.** If a story cannot fit in a few focused sessions, split it. If it needs another story done first, the roadmap already says so -- queue it after.
 - **Spec first, when the shape is new.** If the reasoning is longer than the story file can carry, it is a spec record in [plans/specs/](../../../plans/specs); a decision that will outlive the story is an ADR in [plans/adrs/](../../../plans/adrs).
 
+A spike is a story too -- a story whose deliverable is knowledge: research, a prototype, a comparison.
+Its record lands in [plans/specs/](../../../plans/specs/), and what it teaches graduates into the story that builds on it.
+
 ## Queue it
 
 The roadmap, [plans/roadmap.md](../../../plans/roadmap.md), is the plan of record: the list, in order, is the plan.

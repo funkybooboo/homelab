@@ -87,6 +87,9 @@
     "guard:rulebook-check" = {
       exec = "cd \"$DEVENV_ROOT\" && bash tools/rulebook.sh check";
     };
+    "guard:selftest" = {
+      exec = "cd \"$DEVENV_ROOT\" && bash tools/selftest.sh";
+    };
     "guard:rulebook" = {
       exec = "cd \"$DEVENV_ROOT\" && bash tools/rulebook.sh";
     };

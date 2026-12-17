@@ -35,7 +35,7 @@ This is new teeth, not a restatement: the AGENTS.md rule was never enforced befo
 
 - `docs/dev/workflows/` -- plan.md (proposing work as a story), converge.md (the build loop: manifest -> make lint -> make converge), ship.md (flip status, history record, docs pass), fix.md (the class-not-instance reflex, tied into docs/operator/quirks.md and the rulebook).
 - `docs/dev/standards/` -- writing.md absorbs the AGENTS.md writing standard (the 7-point form); code.md adapted to this repo's languages (YAML manifests, ansible roles, shell); verify.md replaces the template's testing.md (this repo's proof floor is make verify, live drills, and watched-fire checks); documentation.md (the two-line header rule and doc homes).
-- `docs/dev/reference/tooling.md` -- the toolbelt: make and mise targets, the guards, how to add a check.
+- `docs/dev/guides/tooling.md` -- the toolbelt: make and mise targets, the guards, how to add a check.
 - `docs/user/` -- the household's home; access.md moves there unchanged (every guest's URL, sign-in, and first-use notes is exactly the household's question).
 - `AGENTS.md` -- the writing standard section shrinks to a pointer at docs/dev/standards/writing.md; the workflows and rulebook gain pointers; the hard gates and session traps stay where they are (lived experience, not template prose).
 - `docs/README.md` gains the role-homes table and the when-to-read index.

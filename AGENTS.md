@@ -18,7 +18,7 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 
 - Work runs in the roadmap's order; the list is the plan -- edit the order whenever it should change.
 - Propose work as a story file in [plans/stories/](plans/stories/): USER-nn for a household story, OPS-nn for an operator story. The proposal workflow is [docs/dev/workflows/plan.md](docs/dev/workflows/plan.md).
-- The loop, start to ship: [plan](docs/dev/workflows/plan.md) -> [converge](docs/dev/workflows/converge.md) -> [ship](docs/dev/workflows/ship.md); when anything goes wrong, [fix.md](docs/dev/workflows/fix.md) is what runs.
+- The loop, start to ship: [plan](docs/dev/workflows/plan.md) -> [converge](docs/dev/workflows/converge.md) -> [ship](docs/dev/workflows/ship.md), with [operate](docs/dev/workflows/operate.md) running what shipped and [fix.md](docs/dev/workflows/fix.md) invoked from wherever something went wrong; the [overview](docs/dev/workflows/README.md) carries the shape.
 - When a story ships: flip its status to done, its dated record lands in [plans/history/](plans/history/) (the [era narrative](plans/history/README.md) carries the flow), and the live docs update. Shipped stories stay as records.
 - A dead idea is removed completely: the story file, the roadmap line, any spec records -- git history is the archive. The repo records no dead ideas.
 
@@ -39,7 +39,7 @@ devenv tasks run fleet:update   # pin roll + tier-gated patch pass; never reboot
 ```
 
 `devenv tasks list` lists every task with its description; devenv.nix is the one front door, and the flake lock pins the tools.
-The guards and how they are wired: [docs/dev/reference/tooling.md](docs/dev/reference/tooling.md).
+The guards and how they are wired: [docs/dev/guides/tooling.md](docs/dev/guides/tooling.md).
 Every enforced rule pairs with its enforcer and proof in [RULEBOOK.md](RULEBOOK.md).
 
 ## The fleet at a glance

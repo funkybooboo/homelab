@@ -24,7 +24,9 @@ The developer home, by when you would read it:
 | [`dev/standards/code.md`](./dev/standards/code.md) | while writing a manifest, role, or script |
 | [`dev/standards/verify.md`](./dev/standards/verify.md) | before claiming something works |
 | [`dev/standards/documentation.md`](./dev/standards/documentation.md) | before adding or editing a doc |
-| [`dev/reference/tooling.md`](./dev/reference/tooling.md) | before adding a check, a tool, or wondering what just fired |
+| [`dev/workflows/README.md`](./dev/workflows/README.md) | meeting the repo's way of working for the first time |
+| [`dev/workflows/operate.md`](./dev/workflows/operate.md) | before a maintenance window, during an incident, or on drift |
+| [`dev/guides/`](./dev/guides/) | changing a part whose moving pieces are not obvious; the [tooling guide](./dev/guides/tooling.md) owns the guards and the locked runtime |
 
 The operator home, by when you would read it:
 
