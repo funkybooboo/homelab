@@ -35,8 +35,14 @@ jobs:
 
       - uses: cachix/install-nix-action@v31
 
+      # the devenv binary cache: without it the runner builds the
+      # whole profile from source and outruns any sane timeout
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+
       - name: Install devenv (the dotfiles pin carries 2.4.0)
-        run: nix profile install github:cachix/devenv/v2.4.0
+        run: nix profile add nixpkgs#devenv
 
       - name: Install the pinned collections
         run: devenv tasks run fleet:deps
