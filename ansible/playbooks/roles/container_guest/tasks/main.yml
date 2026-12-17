@@ -6,7 +6,7 @@
 # first; the ONCE trio inherits the proven pattern.
 #
 # Conventions (the ONCE note, USER-14): official images pinned by
-# DIGEST, never a floating tag; updates roll via make update
+# DIGEST, never a floating tag; updates roll via mise run update
 # (roll-pins.sh rewrites the manifest digest, the version-gated
 # compose re-pulls and restarts); never a vendor installer.
 #
@@ -91,7 +91,7 @@
         group: root
         mode: "0644"
         content: |
-          Managed by make converge (container_guest role).
+          Managed by mise run converge (container_guest role).
           Restore source: {{ container_restore_base }}/{{ app_restore.src }}.
           This marker present = the restore RAN.
 
@@ -144,7 +144,7 @@
 
 # ---- env:NAME secret tokens (USER-5): manifest env values of the
 # form "env:NAME" resolve from the controller environment at render
-# time (make converge sources local/*-secrets.env). Fail LOUD here,
+# time (mise run converge sources local/*-secrets.env). Fail LOUD here,
 # BEFORE the compose file lands -- otherwise the template renders an
 # empty secret silently and the service dies at runtime with a
 # mystery auth failure. (The assert prints the variable NAME, never
@@ -218,7 +218,7 @@
     group: root
     mode: "0600"
     content: |
-      # managed by make converge (container_guest mysql_backup)
+      # managed by mise run converge (container_guest mysql_backup)
       MYSQL_ROOT_PASSWORD={{ lookup('ansible.builtin.env', 'MYSQL_ROOT_PASSWORD') }}
   no_log: true
 
@@ -231,7 +231,7 @@
     mode: "0755"
     content: |
       #!/bin/sh
-      # managed by make converge (container_guest mysql_backup)
+      # managed by mise run converge (container_guest mysql_backup)
       set -eu
       . /opt/app/backup.env
       mkdir -p /var/backups/mysql

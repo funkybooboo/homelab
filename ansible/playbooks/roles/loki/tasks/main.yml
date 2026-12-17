@@ -27,7 +27,7 @@
   ansible.builtin.copy:
     dest: /etc/loki/config.yml
     content: |
-      # managed by make converge (loki role)
+      # managed by mise run converge (loki role)
       auth_enabled: false
       server:
         http_listen_port: 3100

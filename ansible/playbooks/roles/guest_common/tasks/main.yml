@@ -37,7 +37,7 @@
   ansible.builtin.copy:
     dest: /etc/ssh/sshd_config.d/50-homelab.conf
     content: |
-      # managed by make converge (guest_common)
+      # managed by mise run converge (guest_common)
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PermitRootLogin no
@@ -71,9 +71,9 @@
   ansible.builtin.copy:
     dest: /etc/apt/apt.conf.d/51homelab-security-only
     content: |
-      // managed by make converge (guest_common)
+      // managed by mise run converge (guest_common)
       // security-only by design: full upgrades happen in the
-      // weekly make update pass.
+      // weekly mise run update pass.
       Unattended-Upgrade::Origins-Pattern {
               "origin=Debian,codename=${distro_codename}-security";
               "origin=Debian,codename=${distro_codename},label=Debian-Security";
@@ -85,7 +85,7 @@
   ansible.builtin.copy:
     dest: /etc/needrestart/conf.d/homelab.conf
     content: |
-      # managed by make converge (guest_common, OPS-23): a service
+      # managed by mise run converge (guest_common, OPS-23): a service
       # restart blip at 03:30 is accepted; a CT never needs a reboot.
       $nrconf{restart} = 'a';
     mode: "0644"
@@ -141,7 +141,7 @@
   ansible.builtin.copy:
     dest: /etc/promtail/config.yml
     content: |
-      # managed by make converge (guest_common)
+      # managed by mise run converge (guest_common)
       server:
         http_listen_port: 9080
         grpc_listen_port: 0   # disabled: the default 9095 collides with
@@ -198,7 +198,7 @@
   ansible.builtin.copy:
     dest: /etc/default/tailscaled
     content: |
-      # managed by make converge (guest_common): model B, issues 4.
+      # managed by mise run converge (guest_common): model B, issues 4.
       # PORT must stay: the unit runs --port=${PORT} and an empty
       # expansion is a flag error that crashes the service.
       PORT=41641
@@ -274,7 +274,7 @@
   ansible.builtin.copy:
     dest: /etc/resolv.conf
     content: |
-      # managed by make converge (guest_common): OPS-43 -- tailnet
+      # managed by mise run converge (guest_common): OPS-43 -- tailnet
       # names first via this guest's tailscaled, the router fallback.
       search tail54538d.ts.net
       {% for ns in guest.dns %}

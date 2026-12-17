@@ -17,7 +17,7 @@
     dest: /etc/apt/sources.list.d/ntfy-upstream.sources
     mode: "0644"
     content: |
-      # managed by make converge (ntfy role)
+      # managed by mise run converge (ntfy role)
       Types: deb
       URIs: https://archive.ntfy.sh/apt
       Suites: stable
@@ -42,7 +42,7 @@
     dest: /etc/ntfy/server.yml
     mode: "0644"
     content: |
-      # managed by make converge (ntfy role)
+      # managed by mise run converge (ntfy role)
       # :8080 because the Debian unit runs unprivileged (no
       # CAP_NET_BIND_SERVICE); the tailnet serve front owns 443 and
       # the bookmarked name is the https one.

@@ -58,7 +58,7 @@
     that: (lookup('ansible.builtin.env', 'FORGEJO_DB_PASSWORD') | default('')) | length > 0
     fail_msg: >-
       FORGEJO_DB_PASSWORD missing from the controller env -- run via
-      make converge (it sources local/forgejo-db.env)
+      mise run converge (it sources local/forgejo-db.env)
   become: false
 
 # ---- the restore (only while absent -- never clobbers live data)

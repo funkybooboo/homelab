@@ -1,6 +1,6 @@
 # audiobookshelf -- USER-2: audiobooks + books + podcasts server.
 # Repo-installed (the vendor's flat apt repo; GitHub release
-# binaries no longer exist), rides make update like every
+# binaries no longer exist), rides mise run update like every
 # repo-installed app.
 - name: gnupg present (key dearmor)
   ansible.builtin.apt:
@@ -26,7 +26,7 @@
     group: root
     mode: "0644"
     content: |
-      # managed by make converge (audiobookshelf role, USER-2)
+      # managed by mise run converge (audiobookshelf role, USER-2)
       deb [signed-by=/etc/apt/keyrings/audiobookshelf.gpg] https://advplyr.github.io/audiobookshelf-ppa ./
   notify: restart audiobookshelf
 
@@ -105,7 +105,7 @@
         group: audiobookshelf
         mode: "0644"
         content: |
-          Managed by make converge (audiobookshelf role, USER-2).
+          Managed by mise run converge (audiobookshelf role, USER-2).
           Restore source: legacy-extraction/from-dump-133
           (era {{ _abs_era }}). This marker present = the restore RAN.
 
@@ -136,7 +136,7 @@
     group: root
     mode: "0644"
     content: |
-      # managed by make converge (audiobookshelf role, USER-2)
+      # managed by mise run converge (audiobookshelf role, USER-2)
       METADATA_PATH={{ audiobookshelf_base }}/metadata
       CONFIG_PATH={{ audiobookshelf_base }}/config
       PORT=13378

@@ -113,7 +113,7 @@
         group: "{{ bridge_user }}"
         mode: "0644"
         content: |
-          Managed by make converge (protonmail_bridge role).
+          Managed by mise run converge (protonmail_bridge role).
           Restore source: {{ bridge_restore_base }}/from-dump-126.
           This marker present = the restore RAN.
 

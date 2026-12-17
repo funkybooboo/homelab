@@ -1,6 +1,6 @@
 # gitea_mirror defaults -- version pins + fixed addresses.
 # Bun is the app's only runtime (no Node.js build); both pins move
-# together at `make update` time.
+# together at `mise run update` time.
 gitea_mirror_version: "v3.62.2"
 gitea_mirror_bun_version: "1.4.5"
 gitea_mirror_repo: "https://github.com/RayLabsHQ/gitea-mirror.git"

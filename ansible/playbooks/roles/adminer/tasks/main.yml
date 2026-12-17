@@ -18,7 +18,7 @@
   ansible.builtin.copy:
     dest: /etc/nginx/sites-available/adminer
     content: |
-      # managed by make converge (adminer role)
+      # managed by mise run converge (adminer role)
       server {
           listen 80 default_server;
           listen [::]:80 default_server;

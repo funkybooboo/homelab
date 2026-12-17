@@ -114,7 +114,7 @@
   ansible.builtin.copy:
     dest: /etc/promtail/config.yml
     content: |
-      # managed by make converge (node_glue)
+      # managed by mise run converge (node_glue)
       server:
         http_listen_port: 9080
       positions:
@@ -155,7 +155,7 @@
   ansible.builtin.copy:
     dest: /etc/udev/rules.d/71-usb-nic-keepawake.rules
     content: |
-      # managed by make converge (node_glue): keep the USB 2.5GbE
+      # managed by mise run converge (node_glue): keep the USB 2.5GbE
       # NIC (RTL8156) from autosuspending.
       ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="8156", TEST=="power/control", ATTR{power/control}="on"
     mode: "0644"
@@ -178,7 +178,7 @@
   ansible.builtin.copy:
     dest: /etc/udev/rules.d/72-usb-nic-recover.rules
     content: |
-      # managed by make converge (node_glue): if the USB NIC
+      # managed by mise run converge (node_glue): if the USB NIC
       # re-enumerates, re-apply the network config so vmbr0
       # re-enslaves the fresh device instead of sitting dead.
       # MAC + add|move because the ADD event names the device
@@ -216,7 +216,7 @@
   loop:
     - dest: /etc/systemd/system/nic-watchdog.service
       content: |
-        # managed by make converge (node_glue): uplink probe
+        # managed by mise run converge (node_glue): uplink probe
         [Unit]
         Description=USB-NIC uplink watchdog probe (homelab)
         After=network-online.target
@@ -226,7 +226,7 @@
         ExecStart=/usr/local/sbin/usb-nic-watchdog.sh
     - dest: /etc/systemd/system/nic-watchdog.timer
       content: |
-        # managed by make converge (node_glue): probe every minute;
+        # managed by mise run converge (node_glue): probe every minute;
         # OnBootSec=2min so the boot-time interface churn cannot
         # fire false rungs.
         [Unit]
@@ -368,7 +368,7 @@
     group: root
     mode: "0644"
     content: |
-      # managed by make converge (node_glue, USER-2): /dev/nvidia*
+      # managed by mise run converge (node_glue, USER-2): /dev/nvidia*
       # + /dev/nvidia-uvm exist with 0666 at boot. nvidia-uvm is NOT
       # created by module load alone --
       # nvidia-modprobe must run after the module is up.
@@ -405,9 +405,9 @@
   ansible.builtin.copy:
     dest: /etc/apt/apt.conf.d/51homelab-security-only
     content: |
-      // managed by make converge (node_glue, OPS-23)
+      // managed by mise run converge (node_glue, OPS-23)
       // PVE packages NEVER auto-apply (pve-no-subscription mixes
-      // everything; full upgrades happen in the weekly make update).
+      // everything; full upgrades happen in the weekly mise run update).
       Unattended-Upgrade::Origins-Pattern {
               "origin=Debian,codename=${distro_codename}-security";
               "origin=Debian,codename=${distro_codename},label=Debian-Security";

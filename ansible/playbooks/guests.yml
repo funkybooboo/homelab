@@ -98,11 +98,11 @@
         timeout: 300
         # update defaults TRUE in community.proxmox 2.1.0 (every run
         # re-applies config + reports changed). We want create-if-
-        # missing with real idempotence; drift is make verify's
+        # missing with real idempotence; drift is mise run verify's
         # job (OPS-15). To change an existing guest's resources:
         # one-off run with -e guest_update=true.
         update: "{{ guest_update | default(false) }}"
-        description: "managed by make converge (guests/{{ item.name }}.yaml)"
+        description: "managed by mise run converge (guests/{{ item.name }}.yaml)"
       loop: "{{ hostvars['localhost']['guests'] }}"
       loop_control:
         label: "{{ item.name }}"
@@ -284,7 +284,7 @@
             would see drift on every guest forever. The apply
             PRESERVES the live MAC -- a bare pct set --net0 would
             mint a new one and flap the interface. The probe runs
-            in check mode so make verify reports address drift; the
+            in check mode so mise run verify reports address drift; the
             apply is jinja-gated on ansible_check_mode, so verify
             never touches anything)
       when: item.state | default('present') == 'present'

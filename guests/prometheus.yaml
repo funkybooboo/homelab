@@ -10,7 +10,8 @@ storage: local-lvm
 cores: 2
 memory: 1024
 swap: 512
-disk: 10
+disk: 20                # OPS-27: the TSDB filled the original 10G (2026-12-17,
+                          # caught by mise run verify); doubled + retention.size cap in the role
 ip: 192.168.1.17
 role: prometheus
 tailnet: true

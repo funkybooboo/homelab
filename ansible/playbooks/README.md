@@ -2,7 +2,7 @@
 
 The IaC skeleton (OPS-7):
 
-- `site.yml` -- the `make converge` entrypoint (template + guests).
+- `site.yml` -- the `mise run converge` entrypoint (template + guests).
 - `templates.yml` -- ensure the base Debian CT template on
   pve-shared:vztmpl (cluster-level, idempotent).
 - `guests.yml` -- guest lifecycle from `guests/*.yaml` manifests:
@@ -10,5 +10,5 @@ The IaC skeleton (OPS-7):
   account via pct exec/push (console channel, no root ssh), then
   apply roles inside each guest over ssh.
 
-`make verify` runs the same in check mode (`--check --diff`) -- the
+`mise run verify` runs the same in check mode (`--check --diff`) -- the
 OPS-15 drift detector grows from that.

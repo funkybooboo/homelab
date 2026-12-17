@@ -1,4 +1,4 @@
-# managed by make converge (prometheus role): the fleet's first
+# managed by mise run converge (prometheus role): the fleet's first
 # alert rules (OPS-11's routing leg). Idioms from the community
 # pattern: a for: window to ride blips, grouping by alertname +
 # instance, long repeat while broken.

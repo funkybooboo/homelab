@@ -39,10 +39,22 @@
   ansible.builtin.copy:
     dest: /etc/systemd/system/prometheus.service.d/50-lxc.conf
     content: |
-      # managed by make converge (prometheus role)
+      # managed by mise run converge (prometheus role)
       [Service]
       PrivateUsers=no
     mode: "0644"
+  notify: restart prometheus
+
+- name: retention cap (the TSDB filled a 10G rootfs 2026-12-17;
+        prometheus prunes to the cap on compaction, so the disk can
+        never fill again -- the rootfs is 20G, the cap leaves room
+        for logs + apt)
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus
+    mode: "0644"
+    content: |
+      # managed by mise run converge (prometheus role)
+      ARGS="--storage.tsdb.retention.size=14GB"
   notify: restart prometheus
 
 - name: prometheus running + enabled

@@ -1,4 +1,4 @@
-# maintenance.yml -- the patch pass (`make update`): tier-gated apt
+# maintenance.yml -- the patch pass (`mise run update`): tier-gated apt
 # dist-upgrade everywhere, NEVER reboots, surfaces reboot-required
 # flags loudly (the weekly operator habit, docs/maintenance.md).
 # Also checks the tailscale auth key expiry (model B enrollment

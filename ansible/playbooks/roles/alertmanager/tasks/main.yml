@@ -14,7 +14,7 @@
     dest: /etc/prometheus/alertmanager.yml
     mode: "0644"
     content: |
-      # managed by make converge (alertmanager role)
+      # managed by mise run converge (alertmanager role)
       route:
         receiver: ntfy
         group_by: ['alertname', 'instance']
@@ -41,7 +41,7 @@
     dest: /etc/systemd/system/prometheus-alertmanager.service.d/50-lxc.conf
     mode: "0644"
     content: |
-      # managed by make converge (alertmanager role)
+      # managed by mise run converge (alertmanager role)
       [Service]
       PrivateUsers=no
   notify: restart alertmanager

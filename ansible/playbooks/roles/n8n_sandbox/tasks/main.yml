@@ -4,7 +4,7 @@
 # template header. Docker itself is installed by guest_common's
 # nesting posture (features [nesting] in the manifest).
 - name: fail loud if sandbox secrets are missing (controller env
-        local/n8n-sandbox.env, sourced by make converge)
+        local/n8n-sandbox.env, sourced by mise run converge)
   ansible.builtin.fail:
     msg: "missing N8N_SANDBOX_{{ item }} in the controller environment"
   when: lookup('ansible.builtin.env', 'N8N_SANDBOX_' ~ item) == ''

@@ -135,7 +135,7 @@
   ansible.builtin.copy:
     dest: /etc/default/prometheus-postgres-exporter
     content: |
-      # managed by make converge (postgres role)
+      # managed by mise run converge (postgres role)
       DATA_SOURCE_NAME="user=postgres host=/var/run/postgresql dbname=postgres"
     mode: "0644"
   notify: restart postgres-exporter

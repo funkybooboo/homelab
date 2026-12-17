@@ -1,5 +1,5 @@
 # jellyfin -- USER-2: the movie/TV server, on the GPU node.
-# Repo-installed; rides make update like grafana/tailscale. GPU
+# Repo-installed; rides mise run update like grafana/tailscale. GPU
 # notes: the devnode passthrough is guests.yml's job (manifest
 # gpu: true); the driver + UVM unit are node_glue's; the full
 # driver situation is in docs/quirks.md.
@@ -88,7 +88,7 @@
     group: root
     mode: "0644"
     content: |
-      # managed by make converge (jellyfin role, USER-2)
+      # managed by mise run converge (jellyfin role, USER-2)
       [Service]
       ExecStartPre=/bin/sh -c 'i=0; until mountpoint -q /mnt/media/media/movies && mountpoint -q /mnt/media/media/tvshows; do i=$$((i+1)); [ $$i -ge 12 ] && exit 0; sleep 5; done; exit 0'
   notify: restart jellyfin
@@ -161,7 +161,7 @@
         group: jellyfin
         mode: "0644"
         content: |
-          Managed by make converge (jellyfin role, USER-2).
+          Managed by mise run converge (jellyfin role, USER-2).
           Restore source: legacy-extraction/from-dump-102.
           This marker present = the restore RAN.
 

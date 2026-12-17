@@ -73,7 +73,7 @@
     group: root
     mode: "0644"
     content: |
-      # managed by make converge (navidrome role, USER-2)
+      # managed by mise run converge (navidrome role, USER-2)
       Address = "0.0.0.0"
       Port = 4533
       MusicFolder = "/media/music"
@@ -121,7 +121,7 @@
         group: navidrome
         mode: "0644"
         content: |
-          Managed by make converge (navidrome role, USER-2).
+          Managed by mise run converge (navidrome role, USER-2).
           Restore source: legacy-extraction/from-dump-132.
           This marker present = the restore RAN.
 

@@ -4,9 +4,9 @@
 # pinned source tarball, creates the schema) + api (with the
 # queue/discover/content-fetch workers inline, SLIM_MODE) + web.
 # Secrets come from the controller env (local/omnivore.env,
-# sourced by make converge; the scratch converge sources it too).
+# sourced by mise run converge; the scratch converge sources it too).
 - name: fail loud if omnivore secrets are missing (controller env
-        local/omnivore.env, sourced by make converge)
+        local/omnivore.env, sourced by mise run converge)
   ansible.builtin.fail:
     msg: "missing OMNIVORE_{{ item }} in the controller environment"
   when: lookup('ansible.builtin.env', 'OMNIVORE_' ~ item) == ''
@@ -39,7 +39,7 @@
 # (then the stale tree is retired and re-extracted).
 - name: read the pinned source marker
   # check_mode: false -- a read-only probe. Without it, check mode
-  # skips the cat, the pin comparison reads empty, and make verify
+  # skips the cat, the pin comparison reads empty, and mise run verify
   # mis-enters the re-extract block (fatal at the unarchive).
   ansible.builtin.command:
     argv: [cat, /opt/omnivore/.src-pin]

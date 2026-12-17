@@ -10,7 +10,7 @@
       - (lookup('ansible.builtin.env', 'NETDISCO_DB_PASSWORD') | default('')) | length > 0
     fail_msg: >-
       grafana needs NETDISCO_DB_PASSWORD -- source
-      local/netdisco.env (make converge does) or add it there
+      local/netdisco.env (mise run converge does) or add it there
       (see local/netdisco.env.example)
 
 - name: Grafana apt repo key
@@ -43,7 +43,7 @@
   ansible.builtin.copy:
     dest: /etc/grafana/provisioning/datasources/homelab.yml
     content: |
-      # managed by make converge (grafana role)
+      # managed by mise run converge (grafana role)
       apiVersion: 1
       datasources:
         - name: Prometheus
@@ -87,7 +87,7 @@
   ansible.builtin.copy:
     dest: /etc/grafana/provisioning/dashboards/homelab.yml
     content: |
-      # managed by make converge (grafana role)
+      # managed by mise run converge (grafana role)
       apiVersion: 1
       providers:
         - name: homelab

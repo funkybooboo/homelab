@@ -1,7 +1,7 @@
 # guests/ -- one guest = one YAML manifest
 
 The skeleton converges the guest fleet from these
-manifests: `make converge` reads every `guests/*.yaml`, creates any
+manifests: `mise run converge` reads every `guests/*.yaml`, creates any
 missing CT via the PVE API (the homelab-ops token), bootstraps the
 operator account inside it, and applies the guest's role.
 

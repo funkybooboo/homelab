@@ -1,4 +1,4 @@
-# site.yml -- the converge entrypoint (`make converge`).
+# site.yml -- the converge entrypoint (`mise run converge`).
 # Cluster-level template ensure, then the guest fleet from
 # guests/*.yaml. Node-level plays join here as the skeleton grows.
 - import_playbook: nodes.yml

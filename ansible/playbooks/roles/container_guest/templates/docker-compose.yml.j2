@@ -1,4 +1,4 @@
-# Managed by make converge (container_guest role). The image is
+# Managed by mise run converge (container_guest role). The image is
 # digest-pinned; updates roll via roll-pins.sh rewriting the
 # manifest digest, never a floating tag.
 #
@@ -7,7 +7,7 @@
 # posture) set listen_ip 0.0.0.0 in the manifest.
 #
 # env values of the form "env:NAME" are resolved from the
-# controller environment at render time (make converge sources
+# controller environment at render time (mise run converge sources
 # local/*-secrets.env); the task layer fails loud if one is
 # missing, so this template never renders an empty secret.
 services:

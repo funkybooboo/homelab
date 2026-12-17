@@ -65,7 +65,7 @@ container:
   config_files:
     - dest: deployment.yml
       content: |
-        # managed by make converge (netdisco manifest config_files).
+        # managed by mise run converge (netdisco manifest config_files).
         # The NETDISCO_DB_* env override the stub; a database
         # section MUST exist for the env to apply (upstream wiki).
         database: {}
