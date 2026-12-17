@@ -45,6 +45,27 @@ The youtube leaf (task 9) rides the USER-19 acquisition queue -- favorite videos
 The photos leaf (task 10) backs the immich mirror (USER-21).
 The documents leaf (task 11) backs the paperless originals + intake share (USER-23) -- scanned documents are tier-0 the moment they are consumed.
 
+The leaf-to-folder map, as of 2026-12-04 (authority: `midclt call cloudsync.query` on the NAS; this table exists because that query needs the NAS, and a NAS rebuild is exactly when the map matters):
+
+| task id | dataset | B2 folder prefix | schedule |
+|---|---|---|---|
+| 4 | home/nate | /eb5fe6a2/ | Sun 00:00 |
+| 5 | media/movies | /99f8a5b0/ | Sun 00:05 |
+| 6 | media/tvshows | /cc810698/ | Sun 00:10 |
+| 7 | pve/backups | /3731bd6c/ | Sun 00:15 |
+| 8 | pve/shared | /9a8d3175/ | Sun 00:20 (excludes /images/**) |
+| 9 | media/youtube | /9f986564/ | Sun 23:25 |
+| 10 | media/photos | /507c4bdb/ | Sun 23:35 |
+| 11 | documents | /3c3979dd/ | Sun 23:40 |
+
+All eight: PUSH, SYNC (a true mirror -- locally-deleted files leave B2 on the next run; retention would need COPY or --backup-dir), encryption on contents and file names, follow_symlinks off (for backups always archive the link, never dereference it -- a dereferenced aborted-vzdump tree once meant 7535 symlink-stat errors and a 750x enumeration inflation), snapshot=True on leaf datasets only.
+
+### Restoring from B2
+
+On any machine with rclone: a config with `[remote]` = the raw B2 account and `[encrypted]` = a crypt overlay carrying the same password and salt (obscured via `rclone obscure`; both values live only in the TrueNAS middleware database), then per leaf: `rclone copy encrypted:/<folder-prefix>/ /mnt/restore/`.
+The prefix for each leaf is in the table above or in `midclt call cloudsync.get_instance <id>` on a live NAS.
+Measured upstream is ~4.3 MiB/s, so the first full restore of a large leaf is an overnight job, not an afternoon one.
+
 TrueNAS alerts at WARNING and above reach the phone via the ntfy alert service (verified live).
 
 ## Router config

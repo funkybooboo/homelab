@@ -4,6 +4,12 @@ One entry per quirk.
 Each entry gives the condition, the fix, and where the fix lives.
 Code comments link here instead of retelling.
 
+## TrueNAS NFS and SMB permission patterns
+
+- **The sync-* shares (/mnt/volume1/home/nate/{Books,Music,Audiobooks}) stay owner nate:nate, dirs 755 / files 644, default ACL `u::rwx,g::rwx,o::r-x`.** Deliberately not 770: the NFS readers (audiobookshelf, navidrome, omnivore -- container uids 100000/100999) have EMPTY mapall and land in "other", so other must keep r-x AND the default ACL must stay o::r-x, or rsync-created children become NFS-invisible.
+- **The PVE-facing exports (pve/backups id 4, pve/shared id 5) need Maproot User root + Maproot Group root.** The default root_squash maps PVE root to nobody, which blocks traversal of the CT .raw disks.
+- **CIFS client mount options (uid=1000 and friends) are view-mapping only.** The server enforces the SMB account's server-side uid (nate = 3000 on the NAS); "Permission denied (13)" from rsync over CIFS usually means the server-side uid landed somewhere the client options cannot paper over.
+
 ## Proxmox
 
 - **pct has no device passthrough option.** CT device nodes need manual `lxc.cgroup2.devices.allow` and `lxc.mount.entry` lines in `/etc/pve/lxc/<vmid>.conf`. The nvidia-uvm major number is dynamic: read it from `/proc/devices` at apply time, never hardcode. (Implemented in `guests.yml`, USER-2.)
@@ -28,6 +34,9 @@ Code comments link here instead of retelling.
 - **The API returns raw lxc.* config keys as ARRAYS.** `/nodes/<n>/lxc/<vmid>/config` folds repeated raw lines (`lxc.cgroup2.devices.allow`, `lxc.mount.entry`, `lxc.apparmor.raw`) into one array-valued key each; a dict-key scan for the key names finds nothing. Read the array, or query the file on the node.
 - **The nodes' tailscaled instances run no MagicDNS listener** (they predate the DNS config; the CTs' instances answer at 100.100.100.100). Pointing the NODES' resolv.conf at their own tailscaled therefore blackholes node DNS -- and PVE's API hostname lookups go with it (500s, task-dispatch failures). Node resolvers stay router-first; the router's unbound answers the tailnet zone (verified live), so nodes resolve tailnet names anyway.
 - **Docker's userland proxy rewrites tailnet-arriving sources to the bridge gateway** (the 2026-12-07 speedtest gate find): a connection to a CT's tailscale0 IP on a docker-published port takes the userland-proxy path, and the app inside sees `172.18.0.1` as the client -- never the real 100.x source. The LAN path preserves real source IPs via iptables DNAT, which is why source-IP gates that worked on LAN addresses break the moment the reference moves to a tailnet name. Any client-IP gate on a docker-published port needs the bridge gateway in its allowlist (speedtest's `prometheus_allowed_ips`: `["100.86.230.26", "172.18.0.1"]`), or the container moves to host networking. Also: artisan in the lscr image lives at `/app/www`, and `docker compose exec app php artisan ...` without `-w /app/www` fails with "Could not open input file" that a swallowed stderr turns into silent success.
+- **PVE nodes authorize `root@` only; `nate@` is not an authorized account there.** Key-based ssh as root from debbie with the shared agent key is the access shape; there is no TTY, so nothing interactive (the node consoles belong to the operator).
+- **Moving a CT between healthy nodes is `pct migrate <vmid> <target> --restart`** -- it handles node-local storage by dd-ing the logical volume over the network (~115 MB/s, roughly 85s per 8G CT; the static IP and the tailscale identity travel with the CT). The manifest's `node:` field is the placement truth: update it and converge after, or the next converge fights the move. For an OFFLINE source node the recipe is the vzdump-restore row above, not this one.
+- **VM 300 (winbox1) lives on pve-framework and is not in guests/ -- it is the one live thing the manifests do not declare.** Balloon 4096, LAN .84, ssh `nate@`.84 plus RDP; the installer ISOs are md5-verified copies on BOTH framework and thermaltake local:iso so the VM can be hosted on either node; USB passthrough is plug-into-host then `qm set 300 -usb0 host=<vid:pid>`. VMs 100/114/115/117 are stopped templates. Declaring it in guests/ is a future story's work, recorded here until then.
 
 ## NVIDIA
 
