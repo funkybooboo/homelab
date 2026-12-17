@@ -13,7 +13,9 @@ storage: local-lvm
 cores: 4
 memory: 2048
 swap: 2048
-disk: 10              # app + transcode cache + library metadata
+disk: 20              # app + transcode cache + library metadata; OPS-27: doubled --
+                      # the trickplay scrub cache filled 10G and jellyfin hard-fails
+                      # boot under 2G free (same class as prometheus)
 ip: 192.168.1.55
 role: jellyfin
 tailnet: true

@@ -312,6 +312,21 @@
     name: [dkms, build-essential]
     state: present
 
+- name: driver answering (rc probe -- a kernel update can outrun
+        the dkms build; a registered-but-unbuilt module leaves
+        nvidia-smi dead and every GPU guest broken until a rebuild)
+  when: gpu | default(false)
+  ansible.builtin.command:
+    argv: [nvidia-smi, -L]
+  register: _nv_probe
+  changed_when: false
+  failed_when: false
+
+- name: set_fact -- driver answering
+  when: gpu | default(false)
+  ansible.builtin.set_fact:
+    nvidia_ok: "{{ _nv_probe.rc | default(1) == 0 }}"
+
 - name: installed driver marker
   when: gpu | default(false)
   ansible.builtin.slurp:
@@ -325,15 +340,17 @@
     nvidia_run_installed: "{{ (_nv_marker.content | default('') | b64decode).strip() }}"
 
 - name: pinned .run installer downloaded
-  when: gpu | default(false) and nvidia_run_installed != nvidia_run_version
+  when: gpu | default(false) and (nvidia_run_installed != nvidia_run_version or not nvidia_ok)
   ansible.builtin.get_url:
     url: https://us.download.nvidia.com/XFree86/Linux-x86_64/{{ nvidia_run_version }}/NVIDIA-Linux-x86_64-{{ nvidia_run_version }}.run
     dest: /usr/local/src/NVIDIA-Linux-x86_64-{{ nvidia_run_version }}.run
     mode: "0755"
 
 - name: driver installed (silent + dkms-registered; first build
-        takes ~10 min, later kernels rebuild via dkms on update)
-  when: gpu | default(false) and nvidia_run_installed != nvidia_run_version
+        takes ~10 min, later kernels rebuild via dkms on update; the
+        same run repairs a kernel that outran the build -- the
+        marker alone cannot gate this, or converge goes red forever)
+  when: gpu | default(false) and (nvidia_run_installed != nvidia_run_version or not nvidia_ok)
   ansible.builtin.command:
     argv:
       - /bin/sh

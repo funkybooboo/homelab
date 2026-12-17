@@ -107,6 +107,28 @@
       loop_control:
         label: "{{ item.name }}"
 
+    - name: Rootfs grow (a manifest disk bump rides the PVE resize
+            API -- a config rewrite alone leaves the volume untouched
+            and desyncs the record, which is how prometheus's first
+            bump landed; grow-only, and a shrink stays
+            a human-gated decision this task never makes
+      when: item.state | default('present') == 'present'
+      ansible.builtin.shell: |
+        set -eu
+        C={{ item.vmid }}
+        WANT=$(printf '%s\n' '{{ item.disk }}' | tr -dc '0-9')
+        HAVE=$(pct config $C | sed -n 's/^rootfs:.*size=\([0-9]*\)G.*/\1/p')
+        [ -n "$WANT" ] && [ -n "$HAVE" ] || exit 0
+        if [ "$WANT" -gt "$HAVE" ]; then
+          pct resize $C rootfs {{ item.disk }}G
+          echo APPLIED
+        fi
+      register: _grow
+      changed_when: "'APPLIED' in _grow.stdout"
+      loop: "{{ hostvars['localhost']['guests'] }}"
+      loop_control:
+        label: "{{ item.name }}"
+
     - name: Ensure guests running
       when: item.state | default('present') == 'present'
       community.proxmox.proxmox:
