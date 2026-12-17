@@ -1,0 +1,33 @@
+# cluster_storage -- the ONE declarative owner of /etc/pve/storage.cfg
+# (OPS-32's W4, ADR-0024 precondition 2). pmxcfs is cluster-wide: one
+# node's write is every node's truth, so the template task runs ONCE
+# per converge (run_once), not once per node.
+# Sequencing on record: the role first shipped the live soft-options
+# file verbatim (a no-op deploy proving the template); the hard-mount
+# flip for pve-shared + pve-backups lands as the next change BEFORE
+# any CT rootfs rides the NFS again.
+- name: /etc/pve/storage.cfg from the repo's single source of truth
+  ansible.builtin.template:
+    src: storage.cfg.j2
+    dest: /etc/pve/storage.cfg
+    mode: "0640"   # pmxcfs's own convention (root:www-data 0640)
+  run_once: true
+
+- name: The storages parse (a broken file takes the whole cluster UI down)
+  ansible.builtin.command:
+    argv: [pvesm, status]
+  register: _pvesm
+  changed_when: false
+  check_mode: false   # read-only probe: must run even under --check
+  run_once: true
+
+- name: Every declared storage answers
+  ansible.builtin.assert:
+    that: "_pvesm.stdout is search(item)"
+    fail_msg: "storage {{ item }} missing from pvesm output -- storage.cfg broken?"
+  loop:
+    - local
+    - local-lvm
+    - pve-backups
+    - pve-shared
+  run_once: true

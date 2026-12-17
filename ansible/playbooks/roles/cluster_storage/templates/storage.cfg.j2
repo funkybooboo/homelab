@@ -1,0 +1,26 @@
+dir: local
+	path /var/lib/vz
+	content import,vztmpl,iso,backup
+
+lvmthin: local-lvm
+	thinpool data
+	vgname pve
+	content rootdir,images
+	nodes pve-framework,pve-aspires,pve-thermaltake,pve-prodesk,pve-aspiree15
+
+nfs: pve-backups
+	export /mnt/volume1/pve/backups
+	path /mnt/pve/pve-backups
+	server 192.168.1.10
+	content images,snippets,vztmpl,import,backup
+	options soft,timeo=5,retrans=2
+	prune-backups keep-all=1
+
+nfs: pve-shared
+	export /mnt/volume1/pve/shared
+	path /mnt/pve/pve-shared
+	server 192.168.1.10
+	content images,rootdir,vztmpl
+	options soft,timeo=5,retrans=2
+	prune-backups keep-all=1
+

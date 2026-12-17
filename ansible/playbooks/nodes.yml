@@ -14,3 +14,6 @@
   ignore_unreachable: true
   roles:
     - node_glue
+    # storage.cfg is cluster-wide (pmxcfs): the role's tasks carry
+    # run_once, so it writes once per converge, not once per node.
+    - cluster_storage
