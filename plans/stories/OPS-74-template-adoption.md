@@ -2,7 +2,7 @@
 
 As the operator, I want this repo to carry the working system the template repo seeds -- guards that fire, workflows and standards with a home, and the rulebook that pairs every rule with its proof -- so that the repo's conventions are enforced by the repo instead of remembered by the agent.
 
-**Status**: doing (approved 2026-12-17)
+**Status**: done (shipped 2026-12-17 -- every guard probed live; the record is [history/2026-12-17-OPS-74.md](../history/2026-12-17-OPS-74.md))
 
 ## Provenance
 
@@ -57,15 +57,15 @@ This is new teeth, not a restatement: the AGENTS.md rule was never enforced befo
 
 ## Acceptance criteria
 
-- [ ] A commit with a bad header is rejected by .githooks/commit-msg, watched live.
-- [ ] A staged fake secret is rejected by the pre-commit gitleaks scan, watched live.
-- [ ] scripts/lint.sh catches a deliberate ASCII, YAML, grep-c, and rulebook break, watched live.
-- [ ] RULEBOOK.md is seeded with real rows; every row carries an enforcer and a proof sha; `scripts/rulebook.sh check` passes and fails on an empty-table and expired-exemption probe.
-- [ ] `mise run setup` wires the hooks on a clean clone.
-- [ ] docs/dev/ and docs/user/ exist with the adapted content; AGENTS.md points instead of restating; no link anywhere targets the moved files's old paths.
-- [ ] plans/history/ holds the dated records; plans/open-questions.md replaces issues.md; the roadmap and every referencing doc agree.
-- [ ] `make lint` is green; CI is green on the pushed branch.
-- [ ] The adoption commit records the source tag (template v1.0.0) so future ports have a diff baseline.
+- [x] A commit with a bad header is rejected by .githooks/commit-msg, watched live.
+- [x] A staged fake secret is rejected by the pre-commit gitleaks scan, watched live.
+- [x] scripts/lint.sh catches a deliberate ASCII, YAML, grep-c, and rulebook break, watched live.
+- [x] RULEBOOK.md is seeded with real rows; every row carries an enforcer and a proof sha; `scripts/rulebook.sh check` passes and fails on an empty-table and expired-exemption probe.
+- [x] `mise run setup` wires the hooks on a clean clone.
+- [x] docs/dev/ and docs/user/ exist with the adapted content; AGENTS.md points instead of restating; no link anywhere targets the moved files's old paths.
+- [x] plans/history/ holds the dated records; plans/open-questions.md replaces issues.md; the roadmap and every referencing doc agree.
+- [x] `make lint` is green; CI is green on the pushed branch.
+- [x] The adoption commit records the source tag (template v1.0.0) so future ports have a diff baseline.
 
 ## Out of scope
 

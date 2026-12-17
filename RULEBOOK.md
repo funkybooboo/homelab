@@ -22,7 +22,7 @@ below are this repo's real rules with their real proofs -- the
 historical watched-fire commits where they exist, and the OPS-74
 guards where the proof is the probe that watched the enforcer fire.
 The full fix method (fix the class, escalate the mechanism, prove it
-fires, record the row) lives in docs/dev/workflows/fix.md.
+fires, record the row) lives in [docs/dev/workflows/fix.md](docs/dev/workflows/fix.md).
 
 | rule | enforcer | proof |
 |---|---|---|

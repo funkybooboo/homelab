@@ -6,7 +6,7 @@ The order changes whenever it should; this list is the plan.
 The network block leads (the operator's 2026-12-09 directive: all networking first, informed by [the network review](design/network-hardening.md)); within it, each story either enables the next or rides what the last one built.
 The lockdown block follows the cutover (the operator's 2026-12-16 directive: identities, 2FA, integrity, key split, and the restore drill -- informed by [the fleet lockdown review](design/fleet-lockdown.md)).
 
-1. [OPS-74](stories/OPS-74-template-adoption.md) -- the house system ported from the template repo (guards that fire: commitlint, gitleaks pre-commit, the rulebook; docs role homes; the plans/ restructure; the public-repo surface -- operator-approved 2026-12-17, all repo-side, nothing converges)
+1. [OPS-74](stories/OPS-74-template-adoption.md) -- SHIPPED 2026-12-17 (the house system ported from the template repo: commitlint + gitleaks + the rulebook enforced, docs role homes, the history split into dated records, SECURITY/CI on the public repo; OPS-27 keeps the mise port's remaining scope)
 2. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain; carries the router window that also hosts OPS-72 -- the kill-states flip direction REVERSED, see that story)
 3. [OPS-72](stories/OPS-72-tunnel-state-flush.md) -- the tunnel state-flush fix (the router stops killing all tunnel-bound connections on each dpinger blip -- the mechanism behind debbie's nix failures; rides the OPS-36 window)
 4. [OPS-38](stories/OPS-38-vlan20-cutover.md) -- the VLAN 20 cutover (the household onto their own network; the management VLAN's first scheduled resident)
