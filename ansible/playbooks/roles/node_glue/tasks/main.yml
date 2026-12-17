@@ -451,3 +451,14 @@
     owner: root
     group: root
     mode: "0755"
+
+# --- vzdump ntfy hook (OPS-32 W4: the standing prodesk error fixed
+# by making the hook ansible-owned instead of node-by-node copies;
+# jobs.cfg's --script references it on every node's Saturday run) ---
+- name: vzdump ntfy hook deployed
+  ansible.builtin.copy:
+    src: vzdump-ntfy-hook.sh
+    dest: /usr/local/sbin/vzdump-ntfy-hook.sh
+    owner: root
+    group: root
+    mode: "0755"
