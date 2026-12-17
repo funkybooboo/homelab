@@ -16,7 +16,7 @@ vmid: 219
 state: present
 node: pve-framework
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: local-lvm   # 2026-11-29: moved rootfs off soft-NFS -- the preservation
+storage: pve-shared    # 2026-12-17: returned to the NAS on the CMR pair + hard mounts (OPS-32 W6; the 2026-11-29 soft-NFS exile is superseded by ADR-0024's preconditions, now met)
 cores: 4       # archiver bursts (chrome/monolith) need headroom
 memory: 6144     # app + meili + the folded postgres sidecar (the
                   # OPS-45 leg: the database left shared CT 101);
