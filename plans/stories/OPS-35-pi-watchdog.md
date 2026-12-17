@@ -2,7 +2,7 @@
 
 As the operator, I want the parked Pi watching the fleet from the outside -- probing the nodes and fronts, alerting my phone directly when the lab is unreachable or too hot -- so that the alerting stack stops sharing a power supply with the thing it monitors.
 
-**Status**: planned (design recorded in [pi-second-life.md](../spec/pi-second-life.md), operator-approved 2026-12-02)
+**Status**: planned (design recorded in [pi-second-life.md](../specs/pi-second-life.md), operator-approved 2026-12-02)
 
 ## Plan
 

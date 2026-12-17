@@ -8,7 +8,7 @@ The deep material -- serial wiring, the u-boot procedure, flash layout, the as-r
 - Zyxel GS1900-24E revision B1 (serial S263C19001358), 24 gigabit ports, running the official OpenWrt B1 snapshot (pinned by sha256; no stable release carries B1 support yet -- the hop to the first one that does is a normal in-place sysupgrade).
 - Hostname gs1900; management address 192.168.1.2; ssh with the fleet key only. No web UI -- the image carries no LuCI; configuration is ssh-driven.
 - It runs no DHCP and no DNS: OPNsense owns both.
-- The wire is flat today -- one broadcast domain, no VLANs. The VLAN work is [OPS-36](../../plans/stories/OPS-36-switch-vlans.md) per [ADR-0019](../../plans/design/0019-vlan-split.md); the surveyed port map is [rack-in-survey.md](../../configs/gs1900/rack-in-survey.md).
+- The wire is flat today -- one broadcast domain, no VLANs. The VLAN work is [OPS-36](../../plans/stories/OPS-36-switch-vlans.md) per [ADR-0019](../../plans/adrs/0019-vlan-split.md); the surveyed port map is [rack-in-survey.md](../../configs/gs1900/rack-in-survey.md).
 - The switch carries no git (16 MB flash); [configs/gs1900/](../../configs/gs1900) is its paper trail.
 
 ## Operating it

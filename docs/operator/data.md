@@ -1,7 +1,7 @@
 # Data architecture
 
 Where each service's data lives and why.
-The governing decisions: [ADR-0023 application isolation](../../plans/design/0023-application-isolation.md) (current), superseding [ADR-0015 centralized databases](../../plans/design/0015-centralized-databases.md).
+The governing decisions: [ADR-0023 application isolation](../../plans/adrs/0023-application-isolation.md) (current), superseding [ADR-0015 centralized databases](../../plans/adrs/0015-centralized-databases.md).
 Companion docs: [maintenance.md](./maintenance.md), [diagrams.md](./diagrams.md).
 
 ## The policy: one app per CT, self-contained
@@ -11,7 +11,7 @@ Apps integrate through public APIs, never through shared state.
 Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exempt: the watchers cannot live inside what they watch.
 
 - Blast radius: a database failure takes down its one app, not the fleet (proven twice 2026-11-29: the linkwarden storm and the omnivore connection exhaustion were both contained).
-- Grandfathered violations retire one app at a time, lowest risk first, crown jewels last (the schedule in [application-isolation.md](../../plans/spec/application-isolation.md); phase 1 shipped 2026-12-04 = [OPS-33](../../plans/stories/OPS-33-meili-into-linkwarden.md), phases 2-3 open).
+- Grandfathered violations retire one app at a time, lowest risk first, crown jewels last (the schedule in [application-isolation.md](../../plans/specs/application-isolation.md); phase 1 shipped 2026-12-04 = [OPS-33](../../plans/stories/OPS-33-meili-into-linkwarden.md), phases 2-3 open).
 - What survives from the centralized era: least privilege at the connection level -- per-service role + scram credentials in `local/` (gitignored); no app ever connects as a superuser.
 
 ## The fleet map
@@ -56,5 +56,5 @@ Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exe
 ## Apache Superset
 
 The analytics layer reaches each service's database as a read-only source (integration, not sharing -- rule 2 of the policy).
-Where its data comes from, the grafana-vs-superset split, and the source inventory live in one place: [the observability design](../../plans/spec/observability-dashboards.md).
+Where its data comes from, the grafana-vs-superset split, and the source inventory live in one place: [the observability design](../../plans/specs/observability-dashboards.md).
 Story: [USER-20](../../plans/stories/USER-20-personal-data-superset.md).

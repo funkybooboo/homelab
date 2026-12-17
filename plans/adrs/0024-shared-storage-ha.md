@@ -68,7 +68,7 @@ the $150 path and the fact that the fleet's live workload is
 tiny. Guests return to shared storage (one `pct move-volume`
 per CT) after the swap + the mount-hardening burst test. Ceph
 stays rejected (two of four nodes are old laptops). Install-day
-plan and caveats: plans/spec/nas-replacement.md.
+plan and caveats: plans/specs/nas-replacement.md.
 
 ## Known limitations
 

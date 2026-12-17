@@ -29,7 +29,7 @@ proton pass-cli session -- all extracted to
 legacy-extraction/from-dump-127 and staged by the role.
 next-builds; runs after it)
 **Design context**:
-[../design/cronmaster-scheduled-jobs.md](../spec/cronmaster-scheduled-jobs.md)
+[../design/cronmaster-scheduled-jobs.md](../specs/cronmaster-scheduled-jobs.md)
 (the service's research + the port note).
 
 ## Acceptance criteria

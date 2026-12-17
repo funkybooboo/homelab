@@ -51,4 +51,4 @@ pg_stat_activity_count                 # postgres connections
   service with `tailnet_serve` is under watch on the next cycle.
 - Retention: 14 days of logs (loki), about 15 days of metrics
   (prometheus).
-- Alerting stays the lean tier: debbie-side checks to ntfy, the Pi watchdog (OPS-35) for the power-independent half, and the exception-first workflows ([ADR-0026](../../plans/design/0026-bash-n8n-doctrine.md)) for the rest. The prometheus-rules upgrade path stays open if the lean tier ever falls short.
+- Alerting stays the lean tier: debbie-side checks to ntfy, the Pi watchdog (OPS-35) for the power-independent half, and the exception-first workflows ([ADR-0026](../../plans/adrs/0026-bash-n8n-doctrine.md)) for the rest. The prometheus-rules upgrade path stays open if the lean tier ever falls short.

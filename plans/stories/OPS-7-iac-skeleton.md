@@ -65,5 +65,5 @@ YAML + one role.
 
 Ansible-only, no Terraform state layer (the 2026-11-05 research
 decision; bpg stays the recorded fallback). Design record:
-[../design/greenfield-rebuild.md](../spec/greenfield-rebuild.md)
+[../design/greenfield-rebuild.md](../specs/greenfield-rebuild.md)
 (tooling + repo layout).

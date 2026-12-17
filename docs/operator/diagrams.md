@@ -173,7 +173,7 @@ The router sits before all of this; the reboot runbook is [tools/reboot-node.sh]
 
 - PBS VM at `.12` (OPS-14).
 - The router's OPNsense 26.1 upgrade ([OPS-37](../../plans/stories/OPS-37-router-261.md); a planned window, config backed up first).
-- The household VLAN ([ADR-0019](../../plans/design/0019-vlan-split.md)): 192.168.2.0/24 behind the router trunk, household ports on the switch ([OPS-36](../../plans/stories/OPS-36-switch-vlans.md)).
+- The household VLAN ([ADR-0019](../../plans/adrs/0019-vlan-split.md)): 192.168.2.0/24 behind the router trunk, household ports on the switch ([OPS-36](../../plans/stories/OPS-36-switch-vlans.md)).
 - Tailnet names as the fleet's universal addressing -- guests still address each other by LAN IP today.
 - Router re-platform onto Proxmox + the Pi's QDevice re-role.
 

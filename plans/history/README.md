@@ -27,7 +27,7 @@ Mid-arc, the operator re-aimed the plan: the platform comes back, not the old gu
 ## The clean-out + the access layer (2026-11-22)
 
 The tier-0 data was extracted first (vaultwarden's vault, n8n, PGDATA -- whole-CT vzdumps kept on pve-backups), then the [cluster went bare](2026-11-22-OPS-20.md): every old guest and template destroyed, the HA orphan resources swept, the tailnet graveyard purged.
-The [tailnet became the access layer](2026-11-22-OPS-21.md): one subnet router, LE-certified serve fronts, everything reachable by name and nothing facing the public internet ([ADR-0010](../design/0010-access-layer.md)).
+The [tailnet became the access layer](2026-11-22-OPS-21.md): one subnet router, LE-certified serve fronts, everything reachable by name and nothing facing the public internet ([ADR-0010](../adrs/0010-access-layer.md)).
 [SSH hardened fleet-wide](2026-11-22-OPS-22.md).
 
 ## Infrastructure as code (2026-11-22 to 25, 12-04)
@@ -41,7 +41,7 @@ The skeleton's reach widened to addressing: [a manifest `ip:` change now converg
 ## The services era (2026-11-26 to 12-02)
 
 [The media fleet](2026-11-26-USER-2.md): jellyfin, navidrome, audiobookshelf, metadata restored from the dump archive, the GPU driver pinned to the last Pascal branch.
-[The house went full Proton](2026-11-28-OPS-28.md) ([ADR-0017](../design/0017-proton-blanket.md) / [ADR-0018](../design/0018-router-tailnet.md)); a secrets incident the same day rotated two exposed credentials and moved every doc credential into the vault.
+[The house went full Proton](2026-11-28-OPS-28.md) ([ADR-0017](../adrs/0017-proton-blanket.md) / [ADR-0018](../adrs/0018-router-tailnet.md)); a secrets incident the same day rotated two exposed credentials and moved every doc credential into the vault.
 framework's USB-NIC got its postmortem and a self-healing watchdog, proven by a live drill: NIC killed on purpose, node back in 3.5 minutes, zero human action.
 [The tools tier landed on framework](2026-11-27-USER-3.md); [Firefox sync came fully in-house](2026-11-28-USER-5.md) -- Mozilla holds nothing.
 [cronmaster became the fleet's scheduler](2026-11-28-OPS-24.md), and [the weekly backup verification went live on n8n](2026-11-28-OPS-57.md).
@@ -64,11 +64,11 @@ The knowledge base grew a video library (its first channel: Ben Eater).
 ## The managed switch (2026-12-03/04)
 
 The Zyxel GS1900-24E (a B1 unit, caught by the revision gate after research assumed A1) was [flashed to OpenWrt, validated, racked in, and surveyed](2026-12-04-OPS-36.md): the unmanaged switch retired, every cable mapped, the LAN flat with no DHCP or DNS on the switch.
-The VLAN work ([ADR-0019](../design/0019-vlan-split.md)) is the roadmap's next block.
+The VLAN work ([ADR-0019](../adrs/0019-vlan-split.md)) is the roadmap's next block.
 
 ## The isolation arc (from 2026-12-04)
 
-The isolation retirement schedule ([ADR-0023](../design/0023-application-isolation.md)) paid out in full: [meilisearch folded into linkwarden's CT](2026-12-04-OPS-33.md), [the databases followed](2026-12-04-OPS-45.md) (freshrss's move doubling as the repair of a database-broken restore, linkwarden the same evening), and [the forgejo hub itself converted](2026-12-05-OPS-46.md) -- the data tree never moved, the native install stays on disk as the one-command rollback, both shared database guests retired to nothing, and adminer now walks the per-CT databases the shared clusters used to front.
+The isolation retirement schedule ([ADR-0023](../adrs/0023-application-isolation.md)) paid out in full: [meilisearch folded into linkwarden's CT](2026-12-04-OPS-33.md), [the databases followed](2026-12-04-OPS-45.md) (freshrss's move doubling as the repair of a database-broken restore, linkwarden the same evening), and [the forgejo hub itself converted](2026-12-05-OPS-46.md) -- the data tree never moved, the native install stays on disk as the one-command rollback, both shared database guests retired to nothing, and adminer now walks the per-CT databases the shared clusters used to front.
 
 ## The router window (2026-12-06)
 
@@ -84,7 +84,7 @@ The window paid for it with the fleet's first self-inflicted outage; the structu
 ## The outage night and the blanket sentinel (2026-12-07/08)
 
 The modem reboot that was supposed to test the NAT-wedge theory instead took the house dark for two hours: the router's WireGuard service won a boot race against the modem's DHCP, and the whole house's traffic followed the dead tunnel -- the gateway monitor had died on the same boot, so there was no failover.
-The fix was one `route add` command; the prevention is [the blanket sentinel](2026-12-08-OPS-62.md), built the morning after on the operator's explicit call ([ADR-0029](../design/0029-router-sentinel-exception.md)) -- and the morning power cut became its live-fire validation.
+The fix was one `route add` command; the prevention is [the blanket sentinel](2026-12-08-OPS-62.md), built the morning after on the operator's explicit call ([ADR-0029](../adrs/0029-router-sentinel-exception.md)) -- and the morning power cut became its live-fire validation.
 
 ## The power-outage sequel and the gateway monitor (2026-12-08/09)
 

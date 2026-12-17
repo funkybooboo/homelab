@@ -1,6 +1,6 @@
 # OPS-45: isolation phase 2 -- freshrss + linkwarden own their databases
 
-As the operator, I want freshrss and linkwarden each running on their own postgres, so that no application shares a database server with another ([ADR-0023](../design/0023-application-isolation.md), the self-contained-CT stance).
+As the operator, I want freshrss and linkwarden each running on their own postgres, so that no application shares a database server with another ([ADR-0023](../adrs/0023-application-isolation.md), the self-contained-CT stance).
 
 **Status**: done -- both legs shipped 2026-12-04 (the operator confirmed freshrss in the UI; linkwarden verified live and search-confirmed after phase 1)
 

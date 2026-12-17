@@ -3,7 +3,7 @@
 - Status: accepted 2026-11-28 (operator directive); gated on
   hardware (a managed switch)
 - Source: open-questions.md self-audit note 19
-- Full design: [plans/spec/household-vlans.md](../spec/household-vlans.md)
+- Full design: [plans/specs/household-vlans.md](../specs/household-vlans.md)
 
 ## Context
 

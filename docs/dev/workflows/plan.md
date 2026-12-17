@@ -22,13 +22,13 @@ The rules that make a story healthy:
 
 - **Vertical slices.** A story delivers something its role can see. "Rebuild the network" is not a story; "as the household, I want my devices on their own network" is. Splitting a big story is finding the smaller visible slice, not the architectural layer.
 - **Independent and small.** If a story cannot fit in a few focused sessions, split it. If it needs another story done first, the roadmap already says so -- queue it after.
-- **Spec first, when the shape is new.** If the reasoning is longer than the story file can carry, it is a spec record in [plans/spec/](../../../plans/spec/); a decision that will outlive the story is an ADR in [plans/design/](../../../plans/design/).
+- **Spec first, when the shape is new.** If the reasoning is longer than the story file can carry, it is a spec record in [plans/specs/](../../../plans/specs); a decision that will outlive the story is an ADR in [plans/adrs/](../../../plans/adrs).
 
 ## Queue it
 
 The roadmap, [plans/roadmap.md](../../../plans/roadmap.md), is the plan of record: the list, in order, is the plan.
 Add the story where it should land -- edit the order whenever the order should change.
-Two places record nothing else: open questions in [open-questions.md](../../../plans/open-questions.md), decisions already made in [plans/spec/](../../../plans/spec/).
+Two places record nothing else: open questions in [open-questions.md](../../../plans/open-questions.md), decisions already made in [plans/specs/](../../../plans/specs).
 
 ## Dead ideas
 

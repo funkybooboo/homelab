@@ -13,4 +13,4 @@ As a household member, I want a self-hosted, pruned, tailnet-only Monero node, s
 ## Notes
 
 The design record separates the three bundled goals: the node (real win, cheap, clean fit), the exchange path (privacy lives there, not in the node; a comparison table of Haveno/Bisq vs KYC CEX), and mining (near-certain negative ROI on this cluster).
-See [monero-node.md](../spec/monero-node.md) -- it is written against the old cluster, so re-anchor its placement facts before building.
+See [monero-node.md](../specs/monero-node.md) -- it is written against the old cluster, so re-anchor its placement facts before building.

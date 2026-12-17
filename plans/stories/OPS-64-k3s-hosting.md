@@ -2,7 +2,7 @@
 
 As the operator, I want a k3s layer on the fleet for the workloads that want it, so that orchestrable services have a home without the fleet becoming a Kubernetes shop.
 
-**Status**: planned, gated (per [ADR-0022](../design/0022-k3s-hosting.md): the gates + the trigger classes live in the ADR -- model serving, workloads that demand scheduling)
+**Status**: planned, gated (per [ADR-0022](../adrs/0022-k3s-hosting.md): the gates + the trigger classes live in the ADR -- model serving, workloads that demand scheduling)
 
 ## Acceptance criteria
 

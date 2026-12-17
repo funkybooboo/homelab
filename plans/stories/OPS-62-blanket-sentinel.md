@@ -10,7 +10,7 @@ The WireGuard service can start before the WAN's DHCP lease lands (a slow modem 
 
 ## The shape
 
-- A command-restricted ssh key on the router: root's authorized_keys gains one line, `command="/usr/local/sbin/blanket-sentinel-cmd",restrict` -- the key can run that one wrapper and nothing else, no shell, no pty, no forwarding. This is [ADR-0029](../design/0029-router-sentinel-exception.md): the router fence gains one narrow, documented gate.
+- A command-restricted ssh key on the router: root's authorized_keys gains one line, `command="/usr/local/sbin/blanket-sentinel-cmd",restrict` -- the key can run that one wrapper and nothing else, no shell, no pty, no forwarding. This is [ADR-0029](../adrs/0029-router-sentinel-exception.md): the router fence gains one narrow, documented gate.
 - The wrapper (repo source of truth: [tools/router-blanket-sentinel-cmd.sh](../../tools/router-blanket-sentinel-cmd.sh), deployed to the router by one scp) discovers the endpoint and the WAN gateway live, re-adds the host route when the endpoint resolves through wg0 instead of the WAN, and prints the route state plus the last handshake epoch.
 - The cronmaster CT runs the watcher half every five minutes from `/etc/cron.d/blanket-sentinel` -- outside the fccview app's crontab, which the role never touches. It ssh's the wrapper and posts to ntfy on a healing event or a dead tunnel. Silent while healthy.
 - ntfy is addressed by LAN literal, not name: the sentinel must be able to alert precisely when DNS itself is broken.

@@ -3,7 +3,7 @@
 The USER-17 migration worksheet -- the full cartography of the
 vault at `/home/nate/Documents/knowlege_base` into the granular
 book model (amended
-[ADR-0025](../design/0025-writebook-knowledge-base.md)):
+[ADR-0025](../adrs/0025-writebook-knowledge-base.md)):
 one topic per book, chapters are sub-topics, live books, pruning
 rides the migration. The operator authors; this map is the
 triage + the destination. The vault stays as the staging copy.

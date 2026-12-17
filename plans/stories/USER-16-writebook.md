@@ -2,7 +2,7 @@
 
 As a household member, I want ONCE Writebook running on-cluster,
 so that long-form writing gets a durable home that is ours --
-and, per [ADR-0025](../design/0025-writebook-knowledge-base.md),
+and, per [ADR-0025](../adrs/0025-writebook-knowledge-base.md),
 it IS the knowledge base service for
 [USER-17](./USER-17-knowledge-base.md) (the operator commits to
 the book-shaped model; the vault gets cleaned and reorganized

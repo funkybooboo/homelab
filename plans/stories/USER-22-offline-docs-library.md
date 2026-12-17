@@ -26,4 +26,4 @@ Look something up while coding (DevDocs, the Arch wiki, security references) at 
 - Visibility: nothing to watch beyond the front being up.
 - Scalability: content size is bounded (tens of GB); growth is additive datasets.
 
-Design: [../design/offline-docs-library.md](../spec/offline-docs-library.md)
+Design: [../design/offline-docs-library.md](../specs/offline-docs-library.md)

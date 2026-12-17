@@ -13,7 +13,7 @@ replaceable part.
       `pvecm add` at bring-up (folded into the community.proxmox
       `proxmox_cluster` module when OPS-7's ansible skeleton lands)
 - [ ] Per-node glue codified from the inventory in
-      [../design/proxmox-iac.md](../spec/proxmox-iac.md) section 1:
+      [../design/proxmox-iac.md](../specs/proxmox-iac.md) section 1:
       renew-pve-tls crons, laptop lid-ignored + screen-off units
 - [ ] pve-framework enrolls with its USB-NIC fix in place (powered
       hub or PCIe NIC, per issues item 2) + a stability soak before

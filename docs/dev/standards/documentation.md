@@ -25,7 +25,7 @@ A document answers one reader's question. It is not a dump, a journal, or a plac
 - The toolbelt: [reference/tooling.md](../reference/tooling.md)
 - What is enforced and why: [RULEBOOK.md](../../../RULEBOOK.md)
 - What shipped and when: [plans/history/](../../../plans/history/)
-- Decisions taken: [plans/spec/](../../../plans/design/); decisions pending: [plans/open-questions.md](../../../plans/open-questions.md)
+- Decisions taken: [plans/specs/](../../../plans/adrs); decisions pending: [plans/open-questions.md](../../../plans/open-questions.md)
 - The per-box traps: [quirks.md](../../operator/quirks.md)
 
 The docs map with the when-to-read index is [docs/README.md](../../README.md).

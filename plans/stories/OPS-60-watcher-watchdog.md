@@ -7,7 +7,7 @@ As the operator, I want a workflow that notices when the notification tier itsel
 ## The shape
 
 - A workflow pings the ntfy CT; it posts ONLY if ntfy is unreachable, and it posts to campfire -- cross-channel redundancy, so the alert does not ride the broken channel.
-- The bash-vs-n8n doctrine question is settled by purpose: the watchdog tier itself stays bash ([ADR-0026](../design/0026-bash-n8n-doctrine.md)); this flow is the one exception, watching the watcher.
+- The bash-vs-n8n doctrine question is settled by purpose: the watchdog tier itself stays bash ([ADR-0026](../adrs/0026-bash-n8n-doctrine.md)); this flow is the one exception, watching the watcher.
 
 ## Acceptance criteria
 

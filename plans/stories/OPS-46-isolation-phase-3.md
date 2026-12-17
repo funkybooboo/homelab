@@ -1,6 +1,6 @@
 # OPS-46: isolation phase 3 -- the crown jewels get their own databases
 
-As the operator, I want forgejo and syncstorage each on their own database server, so that the two most precious state stores on the fleet depend on nothing but themselves ([ADR-0023](../design/0023-application-isolation.md)).
+As the operator, I want forgejo and syncstorage each on their own database server, so that the two most precious state stores on the fleet depend on nothing but themselves ([ADR-0023](../adrs/0023-application-isolation.md)).
 
 **Status**: done -- both legs shipped 2026-12-04/05; the isolation arc is complete and both shared database guests are retired
 

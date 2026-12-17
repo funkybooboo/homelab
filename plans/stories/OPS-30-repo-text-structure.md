@@ -43,4 +43,4 @@ for a human.
 Two operator decisions are recorded in the design record:
 domain-standard vocabulary stays (tombstone); "deliberate" keeps
 only its exception-marking uses. Design:
-[../design/repo-text-structure.md](../spec/repo-text-structure.md).
+[../design/repo-text-structure.md](../specs/repo-text-structure.md).

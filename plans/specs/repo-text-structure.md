@@ -32,7 +32,7 @@ record of what was found and what will change.
 | Kind of content | Home |
 | --- | --- |
 | Current state, how-to, reference | docs/ (one doc = one question) |
-| Decisions + rationale | plans/issues.md answers, plans/spec/ records |
+| Decisions + rationale | plans/issues.md answers, plans/specs/ records |
 | Work items (what/why/acceptance) | plans/stories/ |
 | Shipped narrative, as-built | plans/history.md |
 | Traps and quirks of live systems | docs/operator/quirks.md (new) |

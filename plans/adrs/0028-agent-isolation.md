@@ -14,7 +14,7 @@ foreign repositories, web results, MCP tool output -- and the fleet's
 standing rules are model-layer defenses that bind only a cooperative
 model.
 The research behind this decision
-([the design record](../spec/agent-sandboxing.md)) measured
+([the design record](../specs/agent-sandboxing.md)) measured
 the industry's own numbers: environment boundaries (filesystem reach
 and egress control) were the only defense that held against a
 phished-prompt credential exfiltration, which otherwise succeeded 24

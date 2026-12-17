@@ -2,7 +2,7 @@
 
 As the operator, I want a holistic view of my own data -- code activity, learning progress, spending, media habits, and machine usage -- assembled in Apache Superset, so I can explore it with real queries instead of a dozen websites' dashboards.
 
-**Status**: planned (design: [observability-dashboards.md](../spec/observability-dashboards.md))
+**Status**: planned (design: [observability-dashboards.md](../specs/observability-dashboards.md))
 
 ## The split rule (recorded, from the design doc)
 

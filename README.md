@@ -27,7 +27,7 @@ Secrets live in `local/*.env` -- gitignored, each documented by an `.example` si
 | [`ansible/`](ansible/) | inventory, playbooks, one role per guest |
 | [`tools/`](tools) | fleet and bring-up scripts |
 | [`docs/`](docs/) | reference docs ([index](docs/README.md)) |
-| [`plans/spec/`](plans/spec/) | decision records |
+| [`plans/specs/`](plans/specs) | decision records |
 | [`plans/`](plans/) | roadmap, principles, stories, history |
 | [`configs/`](configs/) | config archives (the switch) |
 | [`local/`](local/) | gitignored secrets + audit evidence |

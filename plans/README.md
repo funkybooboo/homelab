@@ -6,8 +6,8 @@ The planning layer: what the homelab is for, what happens next, and what has shi
 |------|------------|
 | [roadmap.md](./roadmap.md) | the work, in order -- the list is the plan |
 | [stories/](./stories/) | one file per story, by role and number |
-| [spec/](./spec/) | spec records: the reasoning behind stories |
-| [design/](./design/) | ADRs: decisions already made, one numbered record each |
+| [specs/](./specs/) | spec records: the reasoning behind stories |
+| [adrs/](./adrs/) | ADRs: decisions already made, one numbered record each |
 | [history/](./history/) | one dated record per shipped story; the [README](./history/README.md) carries the era narrative |
 | [open-questions.md](./open-questions.md) | decisions not yet made |
 
@@ -38,4 +38,4 @@ Two registers carry the repo's own bookkeeping, and both are enforced:
 - A commit's header opens with the story or record it serves (`OPS-74: ...` or a record word like `issues:`, `quirks:`) -- [tools/commitlint.sh](../tools/commitlint.sh) rejects anything else.
 - Every enforced rule pairs with its enforcer and its proof in [RULEBOOK.md](../RULEBOOK.md).
 
-Spec records (in [spec/](./spec/)) are the reasoning behind stories; ADRs (in [design/](./design/)) are the standing decisions -- a spec record may cite an ADR, and an open question that becomes a decision is promoted to one.
+Spec records (in [specs/](./specs/)) are the reasoning behind stories; ADRs (in [adrs/](./adrs/)) are the standing decisions -- a spec record may cite an ADR, and an open question that becomes a decision is promoted to one.

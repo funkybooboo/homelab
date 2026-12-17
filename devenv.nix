@@ -16,7 +16,21 @@
 # OPS-27): `devenv tasks run <name>` is the front door.
 {
   # https://devenv.sh/packages/
+  # The repo's whole invoked runtime is locked (v2 doctrine): bash,
+  # the text utilities, git, and systemd-analyze join the headliners
+  # -- everything the tasks and guards execute comes from the lock,
+  # never from the machine. Editors and human-shell conveniences
+  # stay system concerns.
   packages = [
+    pkgs.bashInteractive
+    pkgs.coreutils
+    pkgs.gnugrep
+    pkgs.gnused
+    pkgs.gawk
+    pkgs.git
+    # the unit-verify check: systemdMinimal lacks systemd-analyze;
+    # full systemd carries it (262.2 on the pin)
+    pkgs.systemd
     pkgs.gitleaks
     # ansible-core 2.22.1 (the rolling pin carries the exact version
     # the galaxy pins were built against; rolls only via

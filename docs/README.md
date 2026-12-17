@@ -43,4 +43,4 @@ The operator home, by when you would read it:
 The household home: [`user/access.md`](./user/access.md) -- every guest's URL, sign-in, and first-use notes.
 
 Everything the repo enforces is registered in [`RULEBOOK.md`](../RULEBOOK.md).
-Standing decisions are ADRs in [plans/design/](../plans/design/); decisions not yet made are [plans/open-questions.md](../plans/open-questions.md).
+Standing decisions are ADRs in [plans/adrs/](../plans/adrs); decisions not yet made are [plans/open-questions.md](../plans/open-questions.md).

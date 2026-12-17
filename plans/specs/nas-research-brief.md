@@ -2,7 +2,7 @@
 
 Self-contained brief for a research agent. The operator will return
 with a choice between OPTION 1 and OPTION 3 plus a hardware order.
-(Companion record: plans/spec/nas-replacement.md holds the earlier
+(Companion record: plans/specs/nas-replacement.md holds the earlier
 chassis facts and the network measurement plan.)
 
 ## Current setup and what went wrong

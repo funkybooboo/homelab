@@ -3,7 +3,7 @@
 The reasoning behind [OPS-65](../stories/OPS-65-agent-sandboxes.md):
 where agents run, and what boundary contains them when they touch
 content the operator does not trust.
-The decision itself is [ADR-0028](../design/0028-agent-isolation.md);
+The decision itself is [ADR-0028](../adrs/0028-agent-isolation.md);
 this record carries the research and the survey behind it.
 
 ## Why a boundary at all

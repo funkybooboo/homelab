@@ -1,6 +1,6 @@
 # OPS-36: the managed switch + the VLAN split
 
-As the operator, I want the flat LAN split into two segments -- homelab on VLAN 10 unchanged, household on VLAN 20 -- so household gear stops sharing a network with the fleet ([ADR-0019](../design/0019-vlan-split.md), VLAN 20 first).
+As the operator, I want the flat LAN split into two segments -- homelab on VLAN 10 unchanged, household on VLAN 20 -- so household gear stops sharing a network with the fleet ([ADR-0019](../adrs/0019-vlan-split.md), VLAN 20 first).
 
 **Status**: doing -- steps 1-2 shipped 2026-12-04 (the as-run record is [configs/gs1900/install-record.md](../../configs/gs1900/install-record.md); the archive is [configs/gs1900/](../../configs/gs1900/)). Step 3 is next.
 

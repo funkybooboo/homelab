@@ -12,7 +12,7 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 - `devenv tasks run fleet:verify` is read-only and safe any time. `fleet:converge` changes the live fleet; cluster-level, storage, and destructive operations stay human-gated.
 - Every commit: the guards run themselves (secret scan, lint gate, message form -- one `devenv shell` on a fresh clone wires the hooks); the message references the story it serves.
 - Secrets live in `local/*.env` (gitignored, each documented by a `.example` sibling). Never echo a value into output, a file, or a commit; derive variable names from manifests and consumers, never from live secret files.
-- Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/open-questions.md](plans/open-questions.md); standing decisions in [plans/spec/](plans/spec/).
+- Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/open-questions.md](plans/open-questions.md); standing decisions in [plans/specs/](plans/specs).
 
 ## Process
 
@@ -55,10 +55,10 @@ Every guest is declared in [guests/](guests/) (that, not the PVE UI, is the list
 - Storage work: one heavy operation per window, vzdump-gated.
 - Extract before wipe; the B2 offsite backup never stops.
 - Boot order is fixed: truenas, then the nodes, then the guests.
-- No Ceph; no closed-loop push of cluster operations (the original no-Kubernetes and no-VLANs stances were superseded by [ADR-0022](plans/design/0022-k3s-hosting.md) / [ADR-0019](plans/design/0019-vlan-split.md)).
+- No Ceph; no closed-loop push of cluster operations (the original no-Kubernetes and no-VLANs stances were superseded by [ADR-0022](plans/adrs/0022-k3s-hosting.md) / [ADR-0019](plans/adrs/0019-vlan-split.md)).
 - Every single point of failure is documented, not denied (truenas NFS, the router).
 - Services earn resurrection: the service list is curated; what goes unused stays archived and cheap to bring back.
-- The IP plan lives in one file ([ansible/inventory/group_vars/all.yml](ansible/inventory/group_vars/all.yml)): the LAN runs flat today; the VLAN split is [ADR-0019](plans/design/0019-vlan-split.md).
+- The IP plan lives in one file ([ansible/inventory/group_vars/all.yml](ansible/inventory/group_vars/all.yml)): the LAN runs flat today; the VLAN split is [ADR-0019](plans/adrs/0019-vlan-split.md).
 
 ## Session traps
 
@@ -79,5 +79,5 @@ Every guest is declared in [guests/](guests/) (that, not the PVE UI, is the list
 | [docs/](docs/) | human documentation, indexed in [docs/README.md](docs/README.md) |
 | [docs/operator/quirks.md](docs/operator/quirks.md) | the trap register |
 | [configs/gs1900/](configs/gs1900/) | the switch: config archive, recovery procedure, install record |
-| [plans/](plans/) | roadmap, stories, spec records, ADRs ([plans/design/](plans/design/)), dated history, open questions |
+| [plans/](plans/) | roadmap, stories, spec records, ADRs ([plans/adrs/](plans/adrs)), dated history, open questions |
 | [local/](local/) | gitignored secrets, documented by `.example` siblings |

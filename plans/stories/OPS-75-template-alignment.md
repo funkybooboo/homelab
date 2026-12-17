@@ -12,8 +12,8 @@ As the operator, I want the homelab's directories to follow the template's layou
    - `docs/user/` stays the household's home.
    - `docs/README.md` indexes the three homes; no doc remains at docs/ root except the index itself.
 2. plans/ takes the template's exact shape:
-   - the reasoning records move `plans/spec/` -> `plans/spec/`.
-   - the ADRs move `plans/spec/` -> `plans/spec/` -- in the template, design/ is the ADR home; the ADR README carries the intake framing.
+   - the reasoning records move `plans/specs/` -> `plans/specs/`.
+   - the ADRs move `plans/specs/` -> `plans/specs/` -- in the template, design/ is the ADR home; the ADR README carries the intake framing.
    - `plans/README.md` and every layout table agree.
 3. `tools/` -> `tools/`, plus the template's `tools/lib.sh` (shared repo-root and logging helpers): lint, commitlint, and rulebook source it; every reference flips -- hooks, task files, RULEBOOK enforcer cells, CI, AGENTS.md, commitlint's own text.
 4. The remaining gaps close: `plans/stories/README.md` documents the story format (the template has one; the homelab did not).
@@ -21,7 +21,7 @@ As the operator, I want the homelab's directories to follow the template's layou
 ## Acceptance criteria
 
 - [ ] No doc sits outside a role home except `docs/README.md`; the fleet docs answer from `docs/operator/`.
-- [ ] `plans/spec/` holds the ADRs with the intake README; `plans/spec/` holds the reasoning records; no path references the old locations anywhere.
+- [ ] `plans/specs/` holds the ADRs with the intake README; `plans/specs/` holds the reasoning records; no path references the old locations anywhere.
 - [ ] Every guard, task, hook, and doc references `tools/`; `tools/lib.sh` exists and lint, commitlint, and rulebook source it.
 - [ ] `plans/stories/README.md` documents the story format.
 - [ ] `make`-equivalent acceptance: `mise run lint` is green (the link check across every moved path is the proof), and CI is green on the pushed branch.

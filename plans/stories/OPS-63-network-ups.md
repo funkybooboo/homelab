@@ -15,7 +15,7 @@ The sentinel stays as the safety net for the cuts longer than the battery.
 
 - The UPS is the BE600M1 already in hand (600 VA / 330 W, USB data cable); it feeds the router, the modem, and the switch -- at the network tier's ~35 W draw, the battery rides a long time.
 - NUT (Network UPS Tools) is the standard, and OPNsense ships it as the os-nut plugin: the USB lands in the router (the primary, always-on, first box up), with on-battery and battery-low events alerted through the house's ntfy idiom (the NUT status is readable over the LAN, so cronmaster can probe it like it probes the blanket).
-- The same unit's shutdown signaling feeds [OPS-25](./OPS-25-ups-power-loss.md) (the nodes as upsmon netclients -- no per-node USB needed); the design review that splits the two stories is [plans/spec/network-hardening.md](../spec/network-hardening.md).
+- The same unit's shutdown signaling feeds [OPS-25](./OPS-25-ups-power-loss.md) (the nodes as upsmon netclients -- no per-node USB needed); the design review that splits the two stories is [plans/specs/network-hardening.md](../specs/network-hardening.md).
 - A graceful rule for the long cuts: the alert fires on-battery, the phone knows immediately, and the house's own battery math is known in advance (documented in the story when the unit is racked).
 
 ## Acceptance criteria

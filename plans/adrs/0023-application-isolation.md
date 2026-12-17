@@ -5,7 +5,7 @@
 - Source: open-questions.md self-audit note 23 ("the architecture law")
 - Supersedes: [ADR-0015](0015-centralized-databases.md); the
   consolidation corollary of [ADR-0020](0020-shared-mysql.md)
-- Full text + evidence: [plans/spec/application-isolation.md](../spec/application-isolation.md)
+- Full text + evidence: [plans/specs/application-isolation.md](../specs/application-isolation.md)
 
 ## Context
 

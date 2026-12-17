@@ -1,6 +1,6 @@
 # Access: how to sign in and use each guest
 
-Every UI-facing guest has an https serve front -- `https://<name>.tail54538d.ts.net` with a real LE cert, reachable from any tailnet device, off-LAN included ([ADR-0010](../../plans/design/0010-access-layer.md)).
+Every UI-facing guest has an https serve front -- `https://<name>.tail54538d.ts.net` with a real LE cert, reachable from any tailnet device, off-LAN included ([ADR-0010](../../plans/adrs/0010-access-layer.md)).
 LAN-direct also works (`http://<ip>:<port>`) for appliances without tailscale.
 
 ## The sign-in table
@@ -31,7 +31,7 @@ LAN-direct also works (`http://<ip>:<port>`) for appliances without tailscale.
 | searxng | https://searxng.tail54538d.ts.net (JSON API also LAN: http://192.168.1.62:8080) | open | the self-hosted metasearch; default settings; JSON API LAN-listens for the n8n Assistant |
 | excalidraw | https://excalidraw.tail54538d.ts.net | open | the whiteboard; scenes live in browser storage |
 | drawio | https://drawio.tail54538d.ts.net | open | the diagrams tool; diagrams live in browser storage (use File > Export for keepers) |
-| omnivore | https://omnivore.tail54538d.ts.net | your nate.stott@pm.me account (demo seed removed) | the reading app: fully self-contained per [ADR-0023](../../plans/design/0023-application-isolation.md) (bundled pgvector postgres + rustfs object storage, no minio per operator directive); holds your 152-book ~/Books pdf library (imported 2026-11-29); CT 221 .68, local-lvm |
+| omnivore | https://omnivore.tail54538d.ts.net | your nate.stott@pm.me account (demo seed removed) | the reading app: fully self-contained per [ADR-0023](../../plans/adrs/0023-application-isolation.md) (bundled pgvector postgres + rustfs object storage, no minio per operator directive); holds your 152-book ~/Books pdf library (imported 2026-11-29); CT 221 .68, local-lvm |
 | linkwarden | https://linkwarden.tail54538d.ts.net | the old account + password (restored with the data) | the go-forward read-it-later tool: wiped 2026-11-29, then the operator imported their LibreWolf bookmark tree (3,091 links, 62 collections after cleanup); the old archive stays recoverable from dump 112; search = the in-CT meili sidecar (OPS-33 folded the old CT 220 in, 2026-12-04); the database moved in-CT the same day (OPS-45) |
 | n8n | https://n8n.tail54538d.ts.net | the owner account (set up at first launch; operator's own) | workflow automation, fresh instance (USER-6); Assistant runs on OpenRouter + the dedicated sandbox CT + searxng web search -- only the model calls leave the LAN |
 | opengist | https://opengist.tail54538d.ts.net | register at /-/register (the first account is the admin's; web routes live under /-/) | the gist/snippet tool (USER-9, fresh start); sqlite in-CT, self-contained |
