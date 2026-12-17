@@ -8,7 +8,7 @@ As the operator, I want a rotation system for the fleet's credentials, so that n
 
 Operator note (2026-12-05): forgejo's app-baked ini secrets join the queue as a class -- the LFS JWT was printed into a session transcript during the OPS-46 recon (a too-broad grep), so its next rotation is overdue; INTERNAL_TOKEN and the oauth secrets ride the same class.
 
-Operator note (2026-12-16): pulled into the lockdown block ([the review](../design/fleet-lockdown.md) -- the shared fleet key is the largest single-point failure left). The first batch splits the ssh fleet key into per-class keys, minted and landed through this story's own drill.
+Operator note (2026-12-16): pulled into the lockdown block ([the review](../spec/fleet-lockdown.md) -- the shared fleet key is the largest single-point failure left). The first batch splits the ssh fleet key into per-class keys, minted and landed through this story's own drill.
 
 - The queue: one Proton Pass item -- the homelab key rotation queue -- listing each credential class, its last rotation, and its cadence.
 - The repo: the generic drill per credential class (what to mint, where it lands in `local/*.env`, what redeploys after), with no live key names or dates.

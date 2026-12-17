@@ -2,7 +2,7 @@
 
 As the operator, I want a holistic view of my own data -- code activity, learning progress, spending, media habits, and machine usage -- assembled in Apache Superset, so I can explore it with real queries instead of a dozen websites' dashboards.
 
-**Status**: planned (design: [observability-dashboards.md](../design/observability-dashboards.md))
+**Status**: planned (design: [observability-dashboards.md](../spec/observability-dashboards.md))
 
 ## The split rule (recorded, from the design doc)
 
@@ -18,7 +18,7 @@ The same fact can live in both if it needs both (media counts now + growth joine
 - [ ] Media: youtube (takeout watch history), odysee (LBRY API)
 - [ ] Local usage: ActivityWatch self-hosted on debbie (the conventional personal time-tracker; its DB is a superset source directly -- no puller needed)
 
-## Architecture per docs/data.md
+## Architecture per docs/operator/data.md
 
 - Per-source schemas in a dedicated analytics database on the shared postgres (one database + role per source, same rules).
 - Pulls are code: systemd timers or n8n flows (the n8n keep), each reviewed in its own right -- nothing scrapes in the dark; sources with hostile ToS get a manual export drop-box instead of a scraper we would have to defend.

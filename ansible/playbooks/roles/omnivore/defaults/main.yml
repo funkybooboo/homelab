@@ -2,7 +2,7 @@
 # src rolled 2026-11-30 to the merge of our upstream PR #4768
 # (bc8edc97 = main tip at roll time; carries the pdf.js wasm
 # fix OURSELVES upstreamed). Images: the :latest tags as ghcr
-# serves them, digest-pinned. Pin rolls: scripts/roll-pins.sh
+# serves them, digest-pinned. Pin rolls: tools/roll-pins.sh
 # pattern -- the src gate re-extracts when this commit changes.
 omnivore_src_commit: "bc8edc97a36008f1c77a3f278fcb75a6ae4a9373"
 omnivore_pgvector_digest: "sha256:d3a9d8ac27bb7e05e333ef25b634d2625adaa85336ab729954b9e94859bf6fa7"

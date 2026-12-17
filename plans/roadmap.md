@@ -3,59 +3,61 @@
 The work, in order -- top first.
 The order changes whenever it should; this list is the plan.
 
-The network block leads (the operator's 2026-12-09 directive: all networking first, informed by [the network review](design/network-hardening.md)); within it, each story either enables the next or rides what the last one built.
-The lockdown block follows the cutover (the operator's 2026-12-16 directive: identities, 2FA, integrity, key split, and the restore drill -- informed by [the fleet lockdown review](design/fleet-lockdown.md)).
+The network block leads (the operator's 2026-12-09 directive: all networking first, informed by [the network review](spec/network-hardening.md)); within it, each story either enables the next or rides what the last one built.
+The lockdown block follows the cutover (the operator's 2026-12-16 directive: identities, 2FA, integrity, key split, and the restore drill -- informed by [the fleet lockdown review](spec/fleet-lockdown.md)).
 
-1. [OPS-74](stories/OPS-74-template-adoption.md) -- SHIPPED 2026-12-17 (the house system ported from the template repo: commitlint + gitleaks + the rulebook enforced, docs role homes, the history split into dated records, SECURITY/CI on the public repo)
-2. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain; carries the router window that also hosts OPS-72 -- the kill-states flip direction REVERSED, see that story)
-3. [OPS-72](stories/OPS-72-tunnel-state-flush.md) -- the tunnel state-flush fix (the router stops killing all tunnel-bound connections on each dpinger blip -- the mechanism behind debbie's nix failures; rides the OPS-36 window)
-4. [OPS-38](stories/OPS-38-vlan20-cutover.md) -- the VLAN 20 cutover (the household onto their own network; the management VLAN's first scheduled resident)
-5. [OPS-69](stories/OPS-69-management-identity.md) -- the management identity (root retires to console-only everywhere the platform allows; the PVE inter-node band is the recorded exception; the TrueNAS ssh-to-API fold rides here)
-6. [OPS-70](stories/OPS-70-management-2fa.md) -- two factors at every door (TOTP on the PVE realm, the OPNsense GUI, TrueNAS, and the service fronts; Proton Pass holds the secrets, a printed copy holds recovery)
-7. [OPS-71](stories/OPS-71-node-integrity-audit.md) -- integrity and audit on the metal (auditd, rkhunter, and an AIDE baseline per node; the shared kernel covers every guest)
-8. [OPS-42](stories/OPS-42-key-rotation.md) -- the key rotation system (pulled into the block: the first batch splits the shared fleet key)
-9. [OPS-14](stories/OPS-14-pbs-backups.md) -- PBS backups + the first restore drill (the block's closer -- a lockdown is only as good as its proven restore path; pulled forward from the backlog)
-10. [OPS-68](stories/OPS-68-live-lan-view.md) -- the live LAN view (Netdisco: what is where, on which port, which segment) -- SHIPPED 2026-12-10 (address+port+MAC for every node; the story carries the two someday-niceties)
-11. [OPS-8](stories/OPS-8-ntfy-alerting.md) + [OPS-11](stories/OPS-11-monitoring-pair.md) -- the alert wiring (ROUTING SHIPPED 2026-12-10: alertmanager -> ntfy's native template, phone-verified; the dashboards box remains and lives in [OPS-29](stories/OPS-29-grafana-dashboards.md))
-12. [OPS-63](stories/OPS-63-network-ups.md) -- the network tier on battery (the BE600M1 in hand, NUT on the router; its alerts ride the wiring just built)
-13. [OPS-25](stories/OPS-25-ups-power-loss.md) -- the fleet shutdown choreography (the same UPS, netclients against the router's upsd)
-14. [OPS-60](stories/OPS-60-watcher-watchdog.md) -- the watcher-watchdog (the alert tier's own dead-man switch; ntfy's death cannot pass in silence)
-15. [OPS-35](stories/OPS-35-pi-watchdog.md) + [USER-25](stories/USER-25-printer-bridge.md) -- the Pi's second life (the router-death watchdog the PVE fleet cannot host, plus the UPS choreography host, the climate probe, the printer bridge)
-16. [OPS-44](stories/OPS-44-headscale.md) -- the tailnet's control plane comes home (headscale; [ADR-0027](../docs/adr/0027-self-hosted-tailnet.md); the tailnet ACL policy lands here -- the fleet lockdown review's recorded call)
-17. [OPS-3](stories/OPS-3-router-on-proxmox.md) -- the router re-platform (gated: when a better box exists; the network block's someday-rung)
+1. [OPS-75](stories/OPS-75-template-alignment.md) -- the repo's shape matches the template (three docs role homes; plans/design = the ADRs, plans/spec = the reasoning; tools/ -> tools/ with lib.sh; operator-approved 2026-12-17)
+2. [OPS-76](stories/OPS-76-devenv-toolchain.md) -- devenv is the toolchain (nix-locked gitleaks + ansible-core, tasks port from mise, guards self-source the devenv profile; operator-approved 2026-12-17)
+3. [OPS-74](stories/OPS-74-template-adoption.md) -- SHIPPED 2026-12-17 (the house system ported from the template repo: commitlint + gitleaks + the rulebook enforced, docs role homes, the history split into dated records, SECURITY/CI on the public repo)
+4. [OPS-36](stories/OPS-36-switch-vlans.md) -- the VLAN session on the switch (install + survey shipped; the port map + trunk remain; carries the router window that also hosts OPS-72 -- the kill-states flip direction REVERSED, see that story)
+5. [OPS-72](stories/OPS-72-tunnel-state-flush.md) -- the tunnel state-flush fix (the router stops killing all tunnel-bound connections on each dpinger blip -- the mechanism behind debbie's nix failures; rides the OPS-36 window)
+6. [OPS-38](stories/OPS-38-vlan20-cutover.md) -- the VLAN 20 cutover (the household onto their own network; the management VLAN's first scheduled resident)
+7. [OPS-69](stories/OPS-69-management-identity.md) -- the management identity (root retires to console-only everywhere the platform allows; the PVE inter-node band is the recorded exception; the TrueNAS ssh-to-API fold rides here)
+8. [OPS-70](stories/OPS-70-management-2fa.md) -- two factors at every door (TOTP on the PVE realm, the OPNsense GUI, TrueNAS, and the service fronts; Proton Pass holds the secrets, a printed copy holds recovery)
+9. [OPS-71](stories/OPS-71-node-integrity-audit.md) -- integrity and audit on the metal (auditd, rkhunter, and an AIDE baseline per node; the shared kernel covers every guest)
+10. [OPS-42](stories/OPS-42-key-rotation.md) -- the key rotation system (pulled into the block: the first batch splits the shared fleet key)
+11. [OPS-14](stories/OPS-14-pbs-backups.md) -- PBS backups + the first restore drill (the block's closer -- a lockdown is only as good as its proven restore path; pulled forward from the backlog)
+12. [OPS-68](stories/OPS-68-live-lan-view.md) -- the live LAN view (Netdisco: what is where, on which port, which segment) -- SHIPPED 2026-12-10 (address+port+MAC for every node; the story carries the two someday-niceties)
+13. [OPS-8](stories/OPS-8-ntfy-alerting.md) + [OPS-11](stories/OPS-11-monitoring-pair.md) -- the alert wiring (ROUTING SHIPPED 2026-12-10: alertmanager -> ntfy's native template, phone-verified; the dashboards box remains and lives in [OPS-29](stories/OPS-29-grafana-dashboards.md))
+14. [OPS-63](stories/OPS-63-network-ups.md) -- the network tier on battery (the BE600M1 in hand, NUT on the router; its alerts ride the wiring just built)
+15. [OPS-25](stories/OPS-25-ups-power-loss.md) -- the fleet shutdown choreography (the same UPS, netclients against the router's upsd)
+16. [OPS-60](stories/OPS-60-watcher-watchdog.md) -- the watcher-watchdog (the alert tier's own dead-man switch; ntfy's death cannot pass in silence)
+17. [OPS-35](stories/OPS-35-pi-watchdog.md) + [USER-25](stories/USER-25-printer-bridge.md) -- the Pi's second life (the router-death watchdog the PVE fleet cannot host, plus the UPS choreography host, the climate probe, the printer bridge)
+18. [OPS-44](stories/OPS-44-headscale.md) -- the tailnet's control plane comes home (headscale; [ADR-0027](design/0027-self-hosted-tailnet.md); the tailnet ACL policy lands here -- the fleet lockdown review's recorded call)
+19. [OPS-3](stories/OPS-3-router-on-proxmox.md) -- the router re-platform (gated: when a better box exists; the network block's someday-rung)
 
 Everything after the two blocks, in its previous relative order:
 
-18. [USER-23](stories/USER-23-paperless.md) -- the paperless scanner leg (waiting on the scanner)
-19. [OPS-39](stories/OPS-39-cmr-swap.md) -- the CMR disk swap (waiting on the disks; its ssh-to-API fold moved into OPS-69)
-20. [OPS-65](stories/OPS-65-agent-sandboxes.md) -- agent sandboxes (untrusted agent work moves into a VM boundary; [ADR-0028](../docs/adr/0028-agent-isolation.md))
-21. [OPS-32](stories/OPS-32-shared-storage-ha.md) -- shared storage + HA (any node dies, the fleet keeps running)
-22. [OPS-34](stories/OPS-34-upstream-sovereignty.md) -- upstream sovereignty (kept copies + the fork-fix loop)
-23. [OPS-27](stories/OPS-27-mise-fleet-loop.md) -- SHIPPED 2026-12-17 (mise is the one front door: the fleet loop, the guards, the ansible pin; the Makefile is gone; the port found and fixed three live defects on the way -- the driver gate, the disk desync, the ssh handshake storm)
-24. [OPS-40](stories/OPS-40-record-style.md) -- the historical records in the writing standard (style only; any quiet session)
-25. [OPS-29](stories/OPS-29-grafana-dashboards.md) -- the Grafana dashboard layer
-26. [USER-20](stories/USER-20-personal-data-superset.md) -- personal-data BI (superset)
-27. [USER-4](stories/USER-4-monero-node.md) -- the monero node
-28. [OPS-16](stories/OPS-16-homelab-auto-repair.md) -- auto-repair via n8n (the self-minding engine; OPS-59 is its sensing feed)
-29. [USER-24](stories/USER-24-stalwart-mail.md) -- the own-mail experiment
-30. [OPS-58](stories/OPS-58-feed-digest.md) -- the feed digest with the taste-learning loop
-31. [OPS-59](stories/OPS-59-drift-report.md) -- the weekly drift report (silent when clean)
-32. [OPS-73](stories/OPS-73-maintenance-output-hygiene.md) -- maintenance output hygiene (every warning/error fixed or surfaced in a recap; the ansible DSA disposition carried; the recurring form is OPS-59)
-33. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
-34. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
-35. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
-36. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
-37. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
-38. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
-39. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
-40. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
-41. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
-42. [OPS-66](stories/OPS-66-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising; renumbered from OPS-62 on 2026-12-09 -- the number belonged to the blanket sentinel)
-43. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
-44. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
-45. [OPS-67](stories/OPS-67-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](../docs/adr/0021-fxa-gated.md); renumbered from OPS-63 on 2026-12-09 -- the number belongs to the network UPS)
-46. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](../docs/adr/0022-k3s-hosting.md))
-47. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
+20. [USER-23](stories/USER-23-paperless.md) -- the paperless scanner leg (waiting on the scanner)
+21. [OPS-39](stories/OPS-39-cmr-swap.md) -- the CMR disk swap (waiting on the disks; its ssh-to-API fold moved into OPS-69)
+22. [OPS-65](stories/OPS-65-agent-sandboxes.md) -- agent sandboxes (untrusted agent work moves into a VM boundary; [ADR-0028](design/0028-agent-isolation.md))
+23. [OPS-32](stories/OPS-32-shared-storage-ha.md) -- shared storage + HA (any node dies, the fleet keeps running)
+24. [OPS-34](stories/OPS-34-upstream-sovereignty.md) -- upstream sovereignty (kept copies + the fork-fix loop)
+25. [OPS-27](stories/OPS-27-mise-fleet-loop.md) -- SHIPPED 2026-12-17 (mise is the one front door: the fleet loop, the guards, the ansible pin; the Makefile is gone; the port found and fixed three live defects on the way -- the driver gate, the disk desync, the ssh handshake storm)
+26. [OPS-40](stories/OPS-40-record-style.md) -- the historical records in the writing standard (style only; any quiet session)
+27. [OPS-29](stories/OPS-29-grafana-dashboards.md) -- the Grafana dashboard layer
+28. [USER-20](stories/USER-20-personal-data-superset.md) -- personal-data BI (superset)
+29. [USER-4](stories/USER-4-monero-node.md) -- the monero node
+30. [OPS-16](stories/OPS-16-homelab-auto-repair.md) -- auto-repair via n8n (the self-minding engine; OPS-59 is its sensing feed)
+31. [USER-24](stories/USER-24-stalwart-mail.md) -- the own-mail experiment
+32. [OPS-58](stories/OPS-58-feed-digest.md) -- the feed digest with the taste-learning loop
+33. [OPS-59](stories/OPS-59-drift-report.md) -- the weekly drift report (silent when clean)
+34. [OPS-73](stories/OPS-73-maintenance-output-hygiene.md) -- maintenance output hygiene (every warning/error fixed or surfaced in a recap; the ansible DSA disposition carried; the recurring form is OPS-59)
+35. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
+36. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
+37. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
+38. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
+39. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
+40. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
+41. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
+42. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
+43. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
+44. [OPS-66](stories/OPS-66-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising; renumbered from OPS-62 on 2026-12-09 -- the number belonged to the blanket sentinel)
+45. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
+46. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
+47. [OPS-67](stories/OPS-67-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](design/0021-fxa-gated.md); renumbered from OPS-63 on 2026-12-09 -- the number belongs to the network UPS)
+48. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](design/0022-k3s-hosting.md))
+49. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
 
 ## Not scheduled yet
 

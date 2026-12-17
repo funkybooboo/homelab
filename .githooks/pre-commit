@@ -31,4 +31,4 @@ else
 fi
 
 # 2. The repo lint gate.
-"$REPO_ROOT/scripts/lint.sh" || exit 1
+"$REPO_ROOT/tools/lint.sh" || exit 1

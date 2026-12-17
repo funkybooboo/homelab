@@ -120,7 +120,7 @@
     argv: [/usr/bin/pg_isready, -h, localhost]
   changed_when: false
 
-# --- metrics (docs/data.md -- the shared cluster gets watched like
+# --- metrics (docs/operator/data.md -- the shared cluster gets watched like
 # --- everything else; grafana sees connections, db sizes, cache rates)
 - name: postgres_exporter
   ansible.builtin.apt:

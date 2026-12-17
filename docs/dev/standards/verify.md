@@ -16,7 +16,7 @@ This repo has no unit test suite. Its proof floor is three checks, and a claim o
 - **Prove the failure mode too, when the guard is the point.** A check nobody watched fire on a real defect is a guess -- the rulebook's proof column exists for this.
 - **Do not advance on a red check.** A red verify, a red lint, a failed drill: the next move is the fix, not the next story.
 - **Read-only first.** `mise run verify` before `mise run converge` in any window that matters; the drift you were not expecting is the finding.
-- **The endpoint checklist is [verify.md](../../verify.md), the drills' home.** A quick fleet answer starts there.
+- **The endpoint checklist is [verify.md](../../operator/verify.md), the drills' home.** A quick fleet answer starts there.
 
 ## What this replaces
 

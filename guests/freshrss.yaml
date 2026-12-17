@@ -1,7 +1,7 @@
 # freshrss.yaml -- the RSS reader (USER-3 daily tools; the one
 # data-bearing keep, dump 104). The old /opt/freshrss/data tree
 # restores marker-gated once the operator runs
-# scripts/extract-legacy.sh --copy-from-dump 104.
+# tools/extract-legacy.sh --copy-from-dump 104.
 name: freshrss
 vmid: 215
 state: present

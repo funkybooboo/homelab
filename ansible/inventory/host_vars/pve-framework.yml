@@ -8,7 +8,7 @@ hardware: Framework mainboard in a desktop case; ethernet via the
 constraints:
   - the USB NIC spontaneously bus-resets at the firmware level
     (r8152; NOT autosuspend -- the keep-awake rule was active and
-    it died anyway, 2026-11-27 postmortem in docs/quirks.md).
+    it died anyway, 2026-11-27 postmortem in docs/operator/quirks.md).
     Mitigated in three layers -- keep-awake rule, MAC-matched udev
     self-heal (add|move), and the one-minute uplink watchdog
     (ifreload -> bus replug -> guarded reboot). Permanent fix is

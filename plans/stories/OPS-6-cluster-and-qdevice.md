@@ -12,7 +12,7 @@ OS base (libpve/libproxmox sweep to zero), installed + enabled
 corosync-qnetd, restored root key-ssh. The ATTACH is deferred:
 pvecm qdevice setup refuses odd node counts (Proxmox officially
 supports QDevices for even counts), and 5 odd members already
-carry clean quorum. scripts/setup-qdevice.sh --join <node> is the
+carry clean quorum. tools/setup-qdevice.sh --join <node> is the
 one command when the node count is even again. The Pi never
 returns as a PVE node -- that half of the acceptance stands.
 

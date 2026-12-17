@@ -7,7 +7,7 @@ As the operator, I want a weekly report of fleet drift and available updates, so
 ## The shape
 
 - Weekly: a check-mode converge + the available image-update list (the roll-pins).
-- Posts only the drift/updates list; an empty list posts nothing (the exception-first doctrine, [ADR-0026](../../docs/adr/0026-bash-n8n-doctrine.md)).
+- Posts only the drift/updates list; an empty list posts nothing (the exception-first doctrine, [ADR-0026](../design/0026-bash-n8n-doctrine.md)).
 
 ## Acceptance criteria
 

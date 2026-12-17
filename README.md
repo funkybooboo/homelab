@@ -25,9 +25,9 @@ Secrets live in `local/*.env` -- gitignored, each documented by an `.example` si
 |------|----------|
 | [`guests/`](guests/) | one YAML per guest -- the fleet |
 | [`ansible/`](ansible/) | inventory, playbooks, one role per guest |
-| [`scripts/`](scripts/) | fleet and bring-up scripts |
+| [`tools/`](tools) | fleet and bring-up scripts |
 | [`docs/`](docs/) | reference docs ([index](docs/README.md)) |
-| [`docs/adr/`](docs/adr/) | decision records |
+| [`plans/spec/`](plans/spec/) | decision records |
 | [`plans/`](plans/) | roadmap, principles, stories, history |
 | [`configs/`](configs/) | config archives (the switch) |
 | [`local/`](local/) | gitignored secrets + audit evidence |

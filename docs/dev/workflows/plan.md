@@ -16,23 +16,23 @@ A story is one file in [plans/stories/](../../../plans/stories/):
 - the story line: "as a <role>, I want <capability>, so that <benefit>"
 - a status (planned, doing, done) with the reasoning for the timing
 - acceptance criteria that are scenarios: given a state, when an action, then an outcome -- done is checkable, not a feeling
-- links to the design records behind it
+- links to the spec records behind it
 
 The rules that make a story healthy:
 
 - **Vertical slices.** A story delivers something its role can see. "Rebuild the network" is not a story; "as the household, I want my devices on their own network" is. Splitting a big story is finding the smaller visible slice, not the architectural layer.
 - **Independent and small.** If a story cannot fit in a few focused sessions, split it. If it needs another story done first, the roadmap already says so -- queue it after.
-- **Design first, when the shape is new.** If the reasoning is longer than the story file can carry, it is a design record in [plans/design/](../../../plans/design/); a decision that will outlive the story is an ADR in [docs/adr/](../../../docs/adr/).
+- **Spec first, when the shape is new.** If the reasoning is longer than the story file can carry, it is a spec record in [plans/spec/](../../../plans/spec/); a decision that will outlive the story is an ADR in [plans/design/](../../../plans/design/).
 
 ## Queue it
 
 The roadmap, [plans/roadmap.md](../../../plans/roadmap.md), is the plan of record: the list, in order, is the plan.
 Add the story where it should land -- edit the order whenever the order should change.
-Two places record nothing else: open questions in [open-questions.md](../../../plans/open-questions.md), decisions already made in [docs/adr/](../../../docs/adr/).
+Two places record nothing else: open questions in [open-questions.md](../../../plans/open-questions.md), decisions already made in [plans/spec/](../../../plans/spec/).
 
 ## Dead ideas
 
-An idea that dies is removed completely: the story file, the roadmap line, any design records.
+An idea that dies is removed completely: the story file, the roadmap line, any spec records.
 Git history is the archive; the repo records no dead ideas.
 
 ## After planning

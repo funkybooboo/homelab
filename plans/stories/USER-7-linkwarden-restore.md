@@ -31,7 +31,7 @@ directive 2026-11-23)
 
 ## Notes
 
-Postgres-backed per the data policy (docs/data.md): points at
+Postgres-backed per the data policy (docs/operator/data.md): points at
 CT 101's instance, database-per-service, role-per-service --
 the forgejo DO-block pattern transfers (restored tables are
 postgres-owned and need the per-relkind reassignment).

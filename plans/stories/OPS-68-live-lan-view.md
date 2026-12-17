@@ -25,7 +25,7 @@ As the operator, I want a web UI that shows what is where on the LAN -- every de
 
 ## Decision
 
-Netdisco first (the exact tool for the ask). The phpIPAM fallback is retired: the switch leg proved installable (simulate-verified) and the bridge MIB rides net-snmp's documented pass_persist extension, so the full picture lands in ONE tool. If the glue fights netdisco's walk patterns beyond a session's worth of debugging, the fallback is `scripts/switch-portmap.sh` (an FDB+ARP join over ssh -- the .79 instrument productized; zero switch changes, but the port truth leaves the UI). UpsSnap (ping aliveness) is not the shape: the ask is "where", not "up".
+Netdisco first (the exact tool for the ask). The phpIPAM fallback is retired: the switch leg proved installable (simulate-verified) and the bridge MIB rides net-snmp's documented pass_persist extension, so the full picture lands in ONE tool. If the glue fights netdisco's walk patterns beyond a session's worth of debugging, the fallback is `tools/switch-portmap.sh` (an FDB+ARP join over ssh -- the .79 instrument productized; zero switch changes, but the port truth leaves the UI). UpsSnap (ping aliveness) is not the shape: the ask is "where", not "up".
 
 ## Acceptance criteria
 

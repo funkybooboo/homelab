@@ -2,13 +2,13 @@
 
 As the operator, I want every guest's storage on pve-shared with Proxmox HA and native Dynamic Load Balancing -- the classic, non-hacky architecture -- so that any node can die and the fleet keeps running, and so maintenance evenings cost nothing.
 
-**Status**: planned (operator directive 2026-11-29, [ADR-0024](../../docs/adr/0024-shared-storage-ha.md); amended 2026-11-30)
+**Status**: planned (operator directive 2026-11-29, [ADR-0024](../design/0024-shared-storage-ha.md); amended 2026-11-30)
 
 ## Decision context (on record)
 
 The operator heard the counter-evidence (the Nov 27-29 incident: truenas NIC drops + soft NFS = fleet-wide stalls; the recorded cure direction was the opposite) and chose the classic path anyway, with an explicit stance: **hardware that fails gets replaced.**
 
-ADR-0024 supersedes the storage element of [ADR-0023](../../docs/adr/0023-application-isolation.md): app isolation survives (one app per CT, no app sharing another app's stateful backing), the control-plane exemption survives, the k3s rationale survives -- but "write-heavy guests stay on local disk" is reversed: the fleet storage layer becomes shared (pve-shared/truenas) under all guests.
+ADR-0024 supersedes the storage element of [ADR-0023](../design/0023-application-isolation.md): app isolation survives (one app per CT, no app sharing another app's stateful backing), the control-plane exemption survives, the k3s rationale survives -- but "write-heavy guests stay on local disk" is reversed: the fleet storage layer becomes shared (pve-shared/truenas) under all guests.
 The phased DB migration (per-app databases, OPS-33 + later phases) still proceeds -- those databases ride each app's CT on shared storage.
 
 ## Non-negotiable preconditions (the classic path done right)
@@ -19,7 +19,7 @@ The phased DB migration (per-app databases, OPS-33 + later phases) still proceed
 
 ## Phases (one storage-heavy window each, backup-gated)
 
-- [ ] P0: measured decision per [nas-replacement.md](../design/nas-replacement.md): mitigation shipped 2026-11-29 (EEE off, backlog sysctls, POSTINIT persistence, max_workers=2, bwlimit 100MiB/s); controlled 12-guest burst test passed (zero drops every tick); Saturday's scheduled run = confirmation night (now with the vzdump tmpdir fixed on all nodes). Then mount hardening + a burst test (apt storm on a fresh CT; no D-pile, write+sync under 1s)
+- [ ] P0: measured decision per [nas-replacement.md](../spec/nas-replacement.md): mitigation shipped 2026-11-29 (EEE off, backlog sysctls, POSTINIT persistence, max_workers=2, bwlimit 100MiB/s); controlled 12-guest burst test passed (zero drops every tick); Saturday's scheduled run = confirmation night (now with the vzdump tmpdir fixed on all nodes). Then mount hardening + a burst test (apt storm on a fresh CT; no D-pile, write+sync under 1s)
 - [ ] P0.5: [OPS-33](./OPS-33-meili-into-linkwarden.md) -- meili folds into linkwarden's CT (isolation retirement phase 1; runs before P1 so linkwarden moves once, not twice)
 - [ ] P1: move the local-lvm guests to pve-shared: linkwarden 219 (with meili inside), omnivore 221, n8n-sandbox 108 (pct move-volume per guest, vzdump-gated)
 - [ ] P2: move thermaltake's local-lvm row: vaultwarden -- note: vaultwarden's local-lvm was an intentional tier-0 truenas-independence choice (the "vaultwarden pattern"); moving it onto truenas-backed storage re-couples the fleet's secrets vault to the storage backend -- flag: operator confirmed "every guest" includes this one

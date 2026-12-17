@@ -2,7 +2,7 @@
 
 As the operator, I want every management channel to run through a named account with the least root exposure its platform allows, so that one stolen credential never buys the whole fleet.
 
-**Status**: planned (the lockdown block's first story; [the review](../design/fleet-lockdown.md) found the gaps and the operator approved the scope 2026-12-16, including the one platform exception recorded below)
+**Status**: planned (the lockdown block's first story; [the review](../spec/fleet-lockdown.md) found the gaps and the operator approved the scope 2026-12-16, including the one platform exception recorded below)
 
 ## The gaps (verified by live probes)
 

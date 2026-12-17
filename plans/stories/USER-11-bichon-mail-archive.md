@@ -43,9 +43,9 @@ down) -> 2.06 GB backup.pst (1966 MiB, UNDER the 2048 MB web
 upload limit) -> imported via the server's upload-import
 endpoint (8451/8451, folders preserved) into a nosync account
 nate.stott@usu.edu. The reusable path is scripted:
-scripts/bichon-import-pst.sh (header documents the endpoint,
+tools/bichon-import-pst.sh (header documents the endpoint,
 the size-limit trap, and the two operational traps found
-live); scripts/windows/README.md carries the Outlook-side
+live); tools/windows/README.md carries the Outlook-side
 export + download-verification runbook. Static archive (cannot
 accumulate via IMAP; re-export when wanted), backed up with
 the CT vzdump like everything else. If a future tenant blocks

@@ -18,7 +18,7 @@ The env-sourcing preamble (export every `local/*.env`) becomes each task's shell
 
 ## Notes
 
-- The mechanical port is trivial (an hour); the doc sweep is the real work. `make converge` is referenced across docs/ (maintenance, verify, access), README.md, scripts/ headers, and the stories -- every call site flips to `mise run converge`, or a compatibility Makefile shim stays behind temporarily. Do the sweep in the same commit or the docs lie.
+- The mechanical port is trivial (an hour); the doc sweep is the real work. `make converge` is referenced across docs/ (maintenance, verify, access), README.md, tools/ headers, and the stories -- every call site flips to `mise run converge`, or a compatibility Makefile shim stays behind temporarily. Do the sweep in the same commit or the docs lie.
 - mise can also pin ansible ([tools] in mise.toml) -- the repo's ansible version becomes declared, reproducible on a fresh machine (pairs with OPS-26's restore story: setup.sh installs mise tooling already).
 - The Makefile is deleted, not kept alongside -- one front door, the same principle the 8bit-computer port applied.
 
@@ -27,5 +27,5 @@ The env-sourcing preamble (export every `local/*.env`) becomes each task's shell
 - [x] mise.toml carries converge/update/verify/deps with descriptions (what it does + why, the repo's style)
 - [x] `mise run verify` green against the live fleet
 - [x] ansible version pinned in mise.toml [tools]
-- [x] No `make` references left in docs/ scripts/ README (grep is the acceptance test)
+- [x] No `make` references left in docs/ tools/ README (grep is the acceptance test)
 - [x] Makefile deleted

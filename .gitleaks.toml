@@ -21,7 +21,7 @@ paths = [
 # The 2026-11-27 secrets incident: a searxng secret_key landed in
 # guests/searxng.yaml at 3ccee99 and was rotated out (d25e718, the
 # closing commit). The value is dead -- the live key lives in the
-# Proton Pass vault and materializes via scripts/secrets-restore.sh
+# Proton Pass vault and materializes via tools/secrets-restore.sh
 # -- but the historical commit keeps it forever, and this scan reads
 # history.
 commits = ["3ccee99030ac2bfd36d13504c3f058260ac7daa0"]

@@ -2,7 +2,7 @@
 # Repo-installed; rides mise run update like grafana/tailscale. GPU
 # notes: the devnode passthrough is guests.yml's job (manifest
 # gpu: true); the driver + UVM unit are node_glue's; the full
-# driver situation is in docs/quirks.md.
+# driver situation is in docs/operator/quirks.md.
 - name: Jellyfin repo key (jellyfin_team.gpg.key; the older
         jellyfin.gpg.key name no longer exists)
   ansible.builtin.get_url:
@@ -111,7 +111,7 @@
     state: stopped
 
 - name: controller holds a real 102 dump? (files, not a bare dir;
-        restore gates check content -- see docs/quirks.md)
+        restore gates check content -- see docs/operator/quirks.md)
   when: not _jf_restored.stat.exists
   become: false
   ansible.builtin.command:
@@ -136,7 +136,7 @@
         group: jellyfin
 
     - name: legacy /var/lib/jellyfin restored (rsync; the copy
-            module is too slow for large trees -- docs/quirks.md)
+            module is too slow for large trees -- docs/operator/quirks.md)
       ansible.posix.synchronize:
         src: "{{ jellyfin_restore_dir }}/from-dump-102/var/lib/jellyfin/"
         dest: /var/lib/jellyfin/

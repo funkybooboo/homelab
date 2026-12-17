@@ -20,4 +20,4 @@ The daily workflow is the same as today (the phone), but the 2am cases get a rep
 
 - Security: n8n holds credentials; secrets in the pass vault (OPS-26 pattern); flows never hold secrets inline.
 - Reliability: repair flows must be idempotent and rate-limited; a flapping repair must not flap harder than the fault.
-- Design record: [homelab-auto-repair.md](../design/homelab-auto-repair.md) (superseded in mechanism only; its diagnosis-of-failures halves still apply).
+- Design record: [homelab-auto-repair.md](../spec/homelab-auto-repair.md) (superseded in mechanism only; its diagnosis-of-failures halves still apply).

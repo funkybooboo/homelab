@@ -1,6 +1,6 @@
 # OPS-33: fold meilisearch into linkwarden's CT
 
-As the operator, I want linkwarden's search engine living inside linkwarden's own CT instead of a separate meilisearch guest, so that the application is self-contained per [ADR-0023](../../docs/adr/0023-application-isolation.md) and one fewer guest needs HA management later.
+As the operator, I want linkwarden's search engine living inside linkwarden's own CT instead of a separate meilisearch guest, so that the application is self-contained per [ADR-0023](../design/0023-application-isolation.md) and one fewer guest needs HA management later.
 
 **Status**: done -- shipped 2026-12-04 (phase 1 of the isolation retirement schedule; the operator's next UI search is the standing confirmation)
 

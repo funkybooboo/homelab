@@ -60,7 +60,7 @@ ansible role: the watcher stays repo-declarative end to end.
   already exist, so re-forcing is safe and retries only what is
   missing:
 
-      pct exec 217 -- bash /opt/cronmaster/scripts/metube-backfill.sh force <id-or-name-substring>
+      pct exec 217 -- bash /opt/cronmaster/tools/metube-backfill.sh force <id-or-name-substring>
 
 ## The standing list (the operator's pending channels)
 

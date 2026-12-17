@@ -22,7 +22,7 @@ re-platform (OPS-3/OPS-6), framework's stability check -- continue
       one node at a time, mixed-version windows tolerated; HA
       disarms/migrates guests around each node)
 - [ ] Pi: removed from the cluster (pvecm delnode), re-roles to
-      QDevice via scripts/setup-qdevice.sh (fresh Raspberry Pi OS +
+      QDevice via tools/setup-qdevice.sh (fresh Raspberry Pi OS +
       corosync-qnetd; the arm64 PVE port is retired for good)
 - [ ] pve-balance deleted; HA-managed guests get the native Dynamic
       Load Balancer + the HA arm/disarm maintenance runbook

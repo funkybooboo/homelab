@@ -53,12 +53,12 @@ cronmaster_jobs:
     schedule: "0 23 * * *"
     comment: "# logsEnabled: true | id: 9ouq-ur5t"
     script: migrategithubtocodebergsh.sh
-    command: bash /opt/cronmaster/scripts/migrategithubtocodebergsh.sh
+    command: bash /opt/cronmaster/tools/migrategithubtocodebergsh.sh
   - id: gm21-x7le
     schedule: "0 0 * * *"
     comment: "# logsEnabled: true | id: gm21-x7le"
     script: protonpass-to-bitwarden-syncsh.sh
-    command: bash /opt/cronmaster/scripts/protonpass-to-bitwarden-syncsh.sh
+    command: bash /opt/cronmaster/tools/protonpass-to-bitwarden-syncsh.sh
   # the OPS-24 visibility criterion: job failures notify via ntfy.
   # Self-contained by design: reads the app's own wrapper logs,
   # one marker per job so each failure notifies exactly once, and
@@ -69,12 +69,12 @@ cronmaster_jobs:
     schedule: "50 * * * *"
     comment: "# logsEnabled: true | id: pdph-pull"
     script: proton-photos-pull.sh
-    command: bash /opt/cronmaster/scripts/proton-photos-pull.sh
+    command: bash /opt/cronmaster/tools/proton-photos-pull.sh
   - id: ntfy-wtch
     schedule: "*/15 * * * *"
     comment: "# logsEnabled: true | id: ntfy-wtch"
     script: ntfy-failure-watch.sh
-    command: bash /opt/cronmaster/scripts/ntfy-failure-watch.sh
+    command: bash /opt/cronmaster/tools/ntfy-failure-watch.sh
   # USER-22 layer 2: the docs corpus refresh (monthly, month-stamped
   # generations, keep two, prune the third). Registered 2026-12-04:
   # the first generation had run by hand during USER-22's window, and
@@ -84,7 +84,7 @@ cronmaster_jobs:
     schedule: "0 4 1 * *"
     comment: "# logsEnabled: true | id: arch-wiki"
     script: arch-wiki-refresh.sh
-    command: bash /opt/cronmaster/scripts/arch-wiki-refresh.sh
+    command: bash /opt/cronmaster/tools/arch-wiki-refresh.sh
   # USER-26: metube subscription backfill watcher -- new
   # subscriptions get their history enqueued (metube itself only
   # ever queues uploads made after subscribe time). Success
@@ -93,7 +93,7 @@ cronmaster_jobs:
     schedule: "11 * * * *"
     comment: "# logsEnabled: true | id: metu-bkfl"
     script: metube-backfill.sh
-    command: bash /opt/cronmaster/scripts/metube-backfill.sh
+    command: bash /opt/cronmaster/tools/metube-backfill.sh
 
 cronmaster_ntfy_url: "http://ntfy.tail54538d.ts.net:8080"
 cronmaster_ntfy_topic: "homelab"

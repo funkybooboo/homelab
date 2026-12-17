@@ -23,7 +23,7 @@ the tailnet front. The library niceties (OPDS, covers) were not
 worth a second reading service; the corpus is small and
 stable.
 
-Adjacent but distinct: [design/offline-docs-library.md](../design/offline-docs-library.md)
+Adjacent but distinct: [design/offline-docs-library.md](../spec/offline-docs-library.md)
 is the PUBLIC reference corpus (re-fetchable, no backup needed);
 these books are the PERSONAL corpus (purchased, tier-0).
 

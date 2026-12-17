@@ -24,8 +24,8 @@ role, hardware, constraints, glue). RELOCATED 2026-11-21 to the
 idiomatic ansible inventory layout (was infra/); the bash parsers
 were updated with the move. The admin public key lives at
 `files/keys/admin.ed25519.pub`. Consumers:
-`scripts/bootstrap.sh`, `scripts/deploy-node-glue.sh`,
-`scripts/truenas-network-move.sh`, and the guest manifests.
+`tools/bootstrap.sh`, `tools/deploy-node-glue.sh`,
+`tools/truenas-network-move.sh`, and the guest manifests.
 
 Assignments: `.1` opnsense VM, `.2` pve-router (the V1210), `.3`
 pve-thermaltake, `.4` pve-framework, `.5` pve-aspiree15, `.6`

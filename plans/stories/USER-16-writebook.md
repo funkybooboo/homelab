@@ -2,7 +2,7 @@
 
 As a household member, I want ONCE Writebook running on-cluster,
 so that long-form writing gets a durable home that is ours --
-and, per [ADR-0025](../../docs/adr/0025-writebook-knowledge-base.md),
+and, per [ADR-0025](../design/0025-writebook-knowledge-base.md),
 it IS the knowledge base service for
 [USER-17](./USER-17-knowledge-base.md) (the operator commits to
 the book-shaped model; the vault gets cleaned and reorganized
@@ -33,5 +33,5 @@ same no-`once`-installer rule, same digest pinning.
 
 - CT 230 @ pve-framework 192.168.1.77, node-local rootfs, official ghcr image digest-pinned at v1.4.0, /rails/storage mounted at /opt/app/data (1000:1000); the vzdump is the tier-0 backup of record (the books are data, not derived).
 - The MCP sidecar: app-mcp-1 serves writebook's MCP API on :8443 (the full-path serve port; a host-level nginx on the docker bridge carries the LE cert -- the quirks entry covers the deployment).
-- The OAuth chain: the pi.dev client exchanges the agent's OAuth credential for a short-lived writebook API token; scripts/writebook/wb.py is the CLI wrapper (list / new / pages / section / page / update / rm / search; the API shapes live in its docstring).
+- The OAuth chain: the pi.dev client exchanges the agent's OAuth credential for a short-lived writebook API token; tools/writebook/wb.py is the CLI wrapper (list / new / pages / section / page / update / rm / search; the API shapes live in its docstring).
 - The nginx-vs-docker0 boot race and its systemd override are recorded in quirks.

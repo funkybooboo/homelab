@@ -10,13 +10,13 @@ for a human.
 
 - [x] Each kind of content has one home; other files link to it
       (plans/README.md placement doctrine + writing rules;
-      docs/quirks.md is the traps home)
+      docs/operator/quirks.md is the traps home)
 - [x] The roadmap is forward-looking only; shipped records live in
       history.md
 - [x] No file carries dated revision markers; git owns timing
 - [x] docs/README.md indexes every doc once, grouped by reader
       intent
-- [x] docs/quirks.md exists and is the single home for traps;
+- [x] docs/operator/quirks.md exists and is the single home for traps;
       code comments link to it instead of retelling incidents
 - [x] The writing rules live in plans/README.md and the grep
       audit is clean (zero hedge words, zero caps-drama, zero
@@ -43,4 +43,4 @@ for a human.
 Two operator decisions are recorded in the design record:
 domain-standard vocabulary stays (tombstone); "deliberate" keeps
 only its exception-marking uses. Design:
-[../design/repo-text-structure.md](../design/repo-text-structure.md).
+[../design/repo-text-structure.md](../spec/repo-text-structure.md).

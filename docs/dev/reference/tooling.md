@@ -8,9 +8,9 @@ When you would read this: before calling a tool, before adding a check, or when 
 | Guard | Runs when | What it checks |
 |---|---|---|
 | `.githooks/pre-commit` | every commit | gitleaks on staged changes, then the full lint gate |
-| `.githooks/commit-msg` | every commit | the message header, via [scripts/commitlint.sh](../../../scripts/commitlint.sh) |
-| [scripts/lint.sh](../../../scripts/lint.sh) | pre-commit, and CI on every push | ASCII, YAML, manifests, inventory, playbook syntax, shell, markdown structure and links, jinja, JSON, python, systemd, the grep-c trap, the rulebook |
-| [scripts/rulebook.sh](../../../scripts/rulebook.sh) | inside the lint gate, and CI | every enforced rule has an enforcer and a live proof; the table is never empty; exemptions expire |
+| `.githooks/commit-msg` | every commit | the message header, via [tools/commitlint.sh](../../../tools/commitlint.sh) |
+| [tools/lint.sh](../../../tools/lint.sh) | pre-commit, and CI on every push | ASCII, YAML, manifests, inventory, playbook syntax, shell, markdown structure and links, jinja, JSON, python, systemd, the grep-c trap, the rulebook |
+| [tools/rulebook.sh](../../../tools/rulebook.sh) | inside the lint gate, and CI | every enforced rule has an enforcer and a live proof; the table is never empty; exemptions expire |
 | CI (`.github/workflows/ci.yml`) | every push and PR | the lint gate, the rulebook check, a full-history secret scan -- the same commands, so local green means CI green |
 
 Hooks are wired once per clone by `mise run setup` (`git config core.hooksPath .githooks`) -- it installs the tools too (gitleaks, ansible pinned), so a clean clone needs nothing else but the collections (`mise run deps`).
@@ -39,14 +39,14 @@ CI never runs converge or verify: it has no fleet access, by design -- lint, rul
 
 ## The operator toolbelt
 
-Every script in [scripts/](../../../scripts/) documents its usage in its header comment.
+Every script in [tools/](../../../tools) documents its usage in its header comment.
 The notable ones: `secrets-restore.sh` (materialize the Proton Pass vault into local/*.env), `roll-pins.sh` (roll pinned releases to upstream latest), `ip-audit.sh` (the address-change pre-flight), `ntfy-send` (the publish wrapper every alert reuses).
 
 ## How to add a check
 
 When a defect teaches a rule (the method: [workflows/fix.md](../workflows/fix.md)):
 
-1. Add the check to [scripts/lint.sh](../../../scripts/lint.sh) (or as a manifest-shape rule, a probe, a structural change -- the least skippable mechanism that works).
+1. Add the check to [tools/lint.sh](../../../tools/lint.sh) (or as a manifest-shape rule, a probe, a structural change -- the least skippable mechanism that works).
 2. Prove it fires on the real defect -- break something on purpose and watch the check fail.
-3. Add the rulebook row: `scripts/rulebook.sh add "rule" "enforcer" "proof sha"`.
+3. Add the rulebook row: `tools/rulebook.sh add "rule" "enforcer" "proof sha"`.
 4. Nothing else needs wiring: the hooks and CI already run the gate.

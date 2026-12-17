@@ -2,7 +2,7 @@
 
 As the operator, I want the parked Pi watching the fleet from the outside -- probing the nodes and fronts, alerting my phone directly when the lab is unreachable or too hot -- so that the alerting stack stops sharing a power supply with the thing it monitors.
 
-**Status**: planned (design recorded in [pi-second-life.md](../design/pi-second-life.md), operator-approved 2026-12-02)
+**Status**: planned (design recorded in [pi-second-life.md](../spec/pi-second-life.md), operator-approved 2026-12-02)
 
 ## Plan
 
@@ -10,7 +10,7 @@ As the operator, I want the parked Pi watching the fleet from the outside -- pro
 2. Backup tailscale exit node: `--advertise-exit-node` + admin approval in the tailnet console.
 3. BME280 on the GPIO header (I2C): tiny python daemon, metrics endpoint scraped by the prometheus CT, thresholds alert the phone directly ("lab is 32C").
 4. Grafana dashboard: room temp/humidity beside the node temps.
-5. Sources + units in scripts/pi-jobs/ + setup-pi-jobs.sh (the node-glue pattern, ssh as nate, re-runnable).
+5. Sources + units in tools/pi-jobs/ + setup-pi-jobs.sh (the node-glue pattern, ssh as nate, re-runnable).
 
 ## Acceptance criteria
 

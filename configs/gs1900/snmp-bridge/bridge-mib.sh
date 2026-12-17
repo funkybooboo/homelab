@@ -47,7 +47,7 @@
 # the honest statement: this device is a bridge.
 #
 # Data source: the realtek_otto_l2 debugfs dump -- the instrument
-# that cracked the .79 case (docs/quirks.md). Its traps are
+# that cracked the .79 case (docs/operator/quirks.md). Its traps are
 # honored here:
 #   - the dump's port field is the DSA index, ZERO-BASED (port 0 =
 #     panel port 1); the served bridge ports are 1-based panel

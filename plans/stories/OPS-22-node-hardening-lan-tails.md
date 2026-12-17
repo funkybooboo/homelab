@@ -11,7 +11,7 @@ identity convention's standing rule)
 
 ## Acceptance criteria
 
-- [x] `scripts/harden-ssh.sh` applied on all 5 PVE nodes: password
+- [x] `tools/harden-ssh.sh` applied on all 5 PVE nodes: password
       auth off; root ssh stays KEY-ONLY (PVE's inter-node root ssh
       is load-bearing for migration/cluster operations); the
       physical console is the break-glass path -- DONE 2026-11-22:

@@ -14,7 +14,7 @@ As the operator, I want the household's devices on their own network (VLAN 20, 1
 - **The RE315 extender is RETIRED** (decided 2026-12-10): the iPad's hold test on the AP's direct 5GHz passed -- the AP covers the whole house without a relay, so the extender stays unplugged permanently. It was idle gear with a proxy layer (and a rogue-DHCP history); if a coverage hole ever appears in a far corner, the cure is proper placement or the replacement AP, not a repeater.
 - The media allow-list: jellyfin .55, navidrome .56, audiobookshelf .57.
 - The mDNS-reflector question: the household does no casting or screen-sharing (confirmed 2026-12-09), so VLAN 20's rules need no reflector -- the allow-list is the only opening.
-- The management VLAN's first resident: the switch's management address moves onto the ladder's "tbd" rung ([the network review](../design/network-hardening.md) -- the one segmentation piece the community treats as table stakes that had no trigger; the router is learning inter-VLAN allow-listing in this window anyway, so the mgmt interface + its rules land with the cutover).
+- The management VLAN's first resident: the switch's management address moves onto the ladder's "tbd" rung ([the network review](../spec/network-hardening.md) -- the one segmentation piece the community treats as table stakes that had no trigger; the router is learning inter-VLAN allow-listing in this window anyway, so the mgmt interface + its rules land with the cutover).
 
 ## Acceptance criteria
 

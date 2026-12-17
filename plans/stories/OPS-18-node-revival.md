@@ -16,7 +16,7 @@ item 8, revised 2026-11-21)
 
 ## Acceptance criteria
 
-- [ ] `scripts/revive-node.sh --survey` run against every booted node
+- [ ] `tools/revive-node.sh --survey` run against every booted node
       BEFORE any change (read-only state dump: pveversion, corosync
       nodelist, interfaces, storage.cfg)
 - [ ] Per node, driven over ssh after the operator's console key-drop:

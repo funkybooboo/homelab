@@ -25,16 +25,16 @@ echo "[OK] git hooks wired (.githooks) and tools installed"
 """
 
 [tasks.lint]
-description = "The repo lint gate (scripts/lint.sh)"
-run = "bash scripts/lint.sh"
+description = "The repo lint gate (tools/lint.sh)"
+run = "bash tools/lint.sh"
 
 [tasks."rulebook-check"]
 description = "Validate the rule->enforcer rulebook (RULEBOOK.md)"
-run = "bash scripts/rulebook.sh check"
+run = "bash tools/rulebook.sh check"
 
 [tasks.rulebook]
 description = "Add a rule row: rulebook <rule> <enforcer> <proof sha>"
-run = "bash scripts/rulebook.sh"
+run = "bash tools/rulebook.sh"
 
 [tasks."secrets:scan"]
 description = "Scan the entire repository, all history, for secrets"
@@ -73,7 +73,7 @@ ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook -i ansible/inventory/hosts.y
 [tasks.update]
 description = "Patch pass: pin roll + tier-gated dist-upgrade, never reboots"
 run = """
-bash scripts/roll-pins.sh
+bash tools/roll-pins.sh
 set -a
 for f in local/*.env; do [ -f "$f" ] && . "$f"; done
 set +a
@@ -82,4 +82,4 @@ ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook -i ansible/inventory/hosts.y
 
 [tasks.pins]
 description = "Roll pinned releases to upstream latest (edit role defaults; then commit + converge)"
-run = "bash scripts/roll-pins.sh"
+run = "bash tools/roll-pins.sh"

@@ -3,7 +3,7 @@
 # Framework's USB NIC does a spontaneous bus-level reset: the
 # kernel registers a FRESH netdev, but vmbr0 keeps the stale port
 # and the node sits network-dead with the machine running (see
-# docs/quirks.md, the 2026-11-27 postmortem).
+# docs/operator/quirks.md, the 2026-11-27 postmortem).
 # Fired by the udev rule (72-usb-nic-recover.rules), which is
 # MAC-matched on add|move for a reason: the fresh device's ADD
 # event carries the kernel's initial name (eth0) -- the rename

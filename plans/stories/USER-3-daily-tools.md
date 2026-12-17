@@ -24,7 +24,7 @@ operator verifying freshrss -- 208 feeds, 32k entries, reading fine
       the live cluster -- the old fleet already ran it that way;
       corrected in-flight: first assumed sqlite, the restored
       config.php said pgsql. The DSN uses the LAN IP, not MagicDNS
-      -- guests do not resolve MagicDNS names, docs/quirks.md)
+      -- guests do not resolve MagicDNS names, docs/operator/quirks.md)
 
 ## The curation list (operator decisions 2026-11-27)
 
@@ -53,7 +53,7 @@ Operator decisions: (1) freshrss kept; (2) one guest per service;
 (3) node placement -- built on pve-aspiree15, moved to
 pve-framework, and the same evening relocated to pve-thermaltake
 when framework's USB NIC died (the offline-node recipe in
-docs/quirks.md); framework re-homes them after its fix if it
+docs/operator/quirks.md); framework re-homes them after its fix if it
 proves reliable.
 
 ## The container-guest mechanism (shipped here, ONCE trio inherits)
@@ -67,19 +67,19 @@ stdout to the guest journal (promtail ships it). The digests roll
 via `make update` (`roll-pins.sh` resolves each image's latest
 digest and rewrites the manifest; the next converge re-pulls and
 restarts). Two PVE unlock lines (nesting + apparmor raw) are
-applied by play 2 -- see [../docs/quirks.md](../../docs/quirks.md).
+applied by play 2 -- see [../docs/operator/quirks.md](../../docs/operator/quirks.md).
 
 ## Notes
 
 The deliberately-not-resurrected get a one-line reason each in
 the table above; that list is what makes lazy resurrection cheap
 later -- plus the dump archive
-([../docs/archive.md](../../docs/archive.md)) keeps it cheaper still.
+([../docs/operator/archive.md](../../docs/operator/archive.md)) keeps it cheaper still.
 
 The remaining operator step (freshrss data):
 
 ```sh
-sudo ./scripts/extract-legacy.sh --copy-from-dump 104
+sudo ./tools/extract-legacy.sh --copy-from-dump 104
 sudo chown -R nate:nate legacy-extraction
 make converge
 ```

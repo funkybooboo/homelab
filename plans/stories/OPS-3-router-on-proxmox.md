@@ -24,7 +24,7 @@ and its box joins the fleet.
 
 ACPI-shutdown hang is a known OPNsense-on-PVE failure mode: guest agent
 + stop timeout + never auto-reboot the host. Design record:
-[../design/greenfield-rebuild.md](../design/greenfield-rebuild.md)
+[../design/greenfield-rebuild.md](../spec/greenfield-rebuild.md)
 ("Router on Proxmox").
 
 Hardware (issues item 1): Protectli Vault V1210 -- Intel N5105, 2x

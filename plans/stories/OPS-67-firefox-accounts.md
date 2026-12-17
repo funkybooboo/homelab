@@ -2,7 +2,7 @@
 
 As the operator, I want Firefox Accounts self-hosted alongside syncstorage, so that the sync stack is complete and rides no company's service.
 
-**Status**: planned, gated (per [ADR-0021](../../docs/adr/0021-fxa-gated.md): the self-hosted FxA option must mature first -- the stance, the reading list, and the trigger live in the ADR)
+**Status**: planned, gated (per [ADR-0021](../design/0021-fxa-gated.md): the self-hosted FxA option must mature first -- the stance, the reading list, and the trigger live in the ADR)
 
 ## Acceptance criteria
 

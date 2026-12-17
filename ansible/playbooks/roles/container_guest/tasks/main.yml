@@ -17,7 +17,7 @@
 # Optional manifest `restore:` block (freshrss): content-gated
 # once-only copy from the legacy extraction, marker written only
 # inside the block -- an absent source leaves the window open,
-# the same contract as the media roles (docs/quirks.md).
+# the same contract as the media roles (docs/operator/quirks.md).
 - name: manifest carries a container block (role guard)
   ansible.builtin.fail:
     msg: "container_guest requires a container block in the manifest"

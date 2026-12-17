@@ -7,7 +7,7 @@ As the operator, I want ollama serving models locally with a web UI, so that AI 
 ## Notes
 
 - When this lands it also answers OPS-16's privacy question: diagnosis on-LAN, no OpenRouter round-trip.
-- The k3s hosting stance ([ADR-0022](../../docs/adr/0022-k3s-hosting.md)) named model serving as a trigger class -- build there if k3s has landed by then, as a plain CT otherwise.
+- The k3s hosting stance ([ADR-0022](../design/0022-k3s-hosting.md)) named model serving as a trigger class -- build there if k3s has landed by then, as a plain CT otherwise.
 
 ## Acceptance criteria
 

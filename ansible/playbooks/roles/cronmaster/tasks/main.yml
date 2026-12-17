@@ -62,7 +62,7 @@
         session lands in a plain file under ~/.local/share/ and every
         job wrapper just exports the same env. No keyring machinery.)
   ansible.builtin.copy:
-    dest: /opt/cronmaster/scripts/pd-login.sh
+    dest: /opt/cronmaster/tools/pd-login.sh
     owner: root
     group: root
     mode: "0755"
@@ -86,7 +86,7 @@
         loud -- the app's wrapper log feeds the ntfy failure watch,
         so a dead session or a failed pull pings the phone.)
   ansible.builtin.copy:
-    dest: /opt/cronmaster/scripts/proton-photos-pull.sh
+    dest: /opt/cronmaster/tools/proton-photos-pull.sh
     owner: root
     group: root
     mode: "0755"
@@ -148,7 +148,7 @@
         the generation as the provenance record; pages carry
         their GFDL/CC BY-SA notices inline.)
   ansible.builtin.copy:
-    dest: /opt/cronmaster/scripts/arch-wiki-refresh.sh
+    dest: /opt/cronmaster/tools/arch-wiki-refresh.sh
     owner: root
     group: root
     mode: "0755"
@@ -200,7 +200,7 @@
         CHANGES so a lingering wall stays quiet, and self-flocks
         so a slow pass can never overlap the next hourly run)
   ansible.builtin.copy:
-    dest: /opt/cronmaster/scripts/metube-backfill.sh
+    dest: /opt/cronmaster/tools/metube-backfill.sh
     owner: root
     group: root
     mode: "0755"
@@ -373,7 +373,7 @@
     fail_msg: >-
       Missing {{ cronmaster_extract }} -- the CT 127 vzdump
       extraction (job repos with .env creds, pass-cli session)
-      must exist on the controller. See docs/archive.md.
+      must exist on the controller. See docs/operator/archive.md.
 
 - name: job repos staged (incl. their live .env credentials; CREATE-ONLY --
         the CT copy becomes canonical once deployed, so operator edits
@@ -418,7 +418,7 @@
 - name: job wrapper scripts deployed (paths re-homed from the old
         CT's /root/Projects to /opt/cronmaster/projects)
   ansible.builtin.copy:
-    dest: "{{ cronmaster_root }}/scripts/{{ item.script }}"
+    dest: "{{ cronmaster_root }}/tools/{{ item.script }}"
     owner: root
     group: root
     mode: "0755"
@@ -440,7 +440,7 @@
         failure notifies exactly once, retries the publish if ntfy was
         unreachable -- the marker only advances on success)
   ansible.builtin.copy:
-    dest: "{{ cronmaster_root }}/scripts/ntfy-failure-watch.sh"
+    dest: "{{ cronmaster_root }}/tools/ntfy-failure-watch.sh"
     owner: root
     group: root
     mode: "0755"
@@ -641,7 +641,7 @@
 
 - name: blanket-sentinel watcher script (silent while healthy)
   ansible.builtin.copy:
-    dest: /opt/cronmaster/scripts/blanket-sentinel.sh
+    dest: /opt/cronmaster/tools/blanket-sentinel.sh
     owner: root
     group: root
     mode: "0755"
@@ -716,5 +716,5 @@
     mode: "0644"
     content: |
       # OPS-62: the blanket sentinel -- silent while the blanket is healthy.
-      */5 * * * * root /opt/cronmaster/scripts/blanket-sentinel.sh
+      */5 * * * * root /opt/cronmaster/tools/blanket-sentinel.sh
 

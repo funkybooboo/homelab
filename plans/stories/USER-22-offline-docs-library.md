@@ -11,7 +11,7 @@ Look something up while coding (DevDocs, the Arch wiki, security references) at 
 ## Acceptance criteria
 
 - [x] DevDocs-first (one image covers most languages + tools); the Arch wiki as the first static corpus
-- [x] Stored on truenas: re-fetchable, so no tier-0 backup (docs/data.md media class)
+- [x] Stored on truenas: re-fetchable, so no tier-0 backup (docs/operator/data.md media class)
 - [x] Served via the tailnet front
 
 ## As built (2026-12-04)
@@ -26,4 +26,4 @@ Look something up while coding (DevDocs, the Arch wiki, security references) at 
 - Visibility: nothing to watch beyond the front being up.
 - Scalability: content size is bounded (tens of GB); growth is additive datasets.
 
-Design: [../design/offline-docs-library.md](../design/offline-docs-library.md)
+Design: [../design/offline-docs-library.md](../spec/offline-docs-library.md)

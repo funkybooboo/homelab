@@ -61,7 +61,7 @@ backend container, and the port map appears in the UI.
 ## Standing traps
 
 - The dump's port field is the DSA index, ZERO-BASED (port 0 =
-  panel 1, CPU = 28) -- [quirks.md](../../../docs/quirks.md); the
+  panel 1, CPU = 28) -- [quirks.md](../../../docs/operator/quirks.md); the
   glue translates (+1) and skips CPU entries.
 - `apk upgrade` on this box is forbidden (snapshot drift); only
   ever `apk add` named packages, simulate first.

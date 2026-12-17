@@ -29,13 +29,13 @@ established secrets home; the fleet should use it.
 2. The REPO tracks one template per env file (`local/*.env.example`
    already exist for all 13) carrying pass-cli secret references
    instead of placeholder values.
-3. `scripts/secrets-restore.sh` (the acceptance deliverable):
+3. `tools/secrets-restore.sh` (the acceptance deliverable):
    checks `pass-cli info` (prompts for login if needed), then runs
    `pass-cli inject -i <template> -o local/<file>` for each pair,
    setting mode 600. Run on any machine after dotfiles setup.sh --
    that is the full new-machine restore story.
 4. Re-mint flow unchanged: when a credential rotates (e.g. the
-   tailscale preauth key via scripts/mint-tailscale-key.sh), the
+   tailscale preauth key via tools/mint-tailscale-key.sh), the
    vault item is updated too -- the script prints the reminder.
 
 ## Known constraints
@@ -57,7 +57,7 @@ established secrets home; the fleet should use it.
 - [ ] Templates carry working pass-cli references (syntax verified
       against a live session)
 - [ ] On a clean machine: repo clone + `pass-cli login` +
-      `scripts/secrets-restore.sh` -> `make converge` connects
+      `tools/secrets-restore.sh` -> `make converge` connects
       (proven at least by dry-run of the env sourcing)
 - [ ] local/README.md's restore path updated from "re-mint each"
       to "run the script"

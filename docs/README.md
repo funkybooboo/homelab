@@ -1,13 +1,16 @@
 # Documentation index
 
-Each doc answers one question and appears here exactly once, grouped by what the reader is trying to do.
+Each doc answers one question and appears here exactly once, grouped by the reader it serves.
 
 ## Role homes
+
+Every doc lives in the home of the role it serves; nothing sits at the docs root but this index.
 
 | Home | Serves | Read when |
 |---|---|---|
 | [`user/`](./user/) | the household | you want to reach and use a service |
-| [`dev/`](./dev/) | the operator and the agents acting for them | you are about to change this repo |
+| [`dev/`](./dev/) | the one who writes changes into the repo (the operator's agents included) | you are about to change this repo |
+| [`operator/`](./operator/) | the one who runs the homelab with this repo | you are operating the fleet |
 
 The developer home, by when you would read it:
 
@@ -23,27 +26,21 @@ The developer home, by when you would read it:
 | [`dev/standards/documentation.md`](./dev/standards/documentation.md) | before adding or editing a doc |
 | [`dev/reference/tooling.md`](./dev/reference/tooling.md) | before adding a check, a tool, or wondering what just fired |
 
+The operator home, by when you would read it:
+
+| Read | When |
+|---|---|
+| [`operator/maintenance.md`](./operator/maintenance.md) | it is maintenance day, or you are planning one |
+| [`operator/switch.md`](./operator/switch.md) | the managed switch needs anything (runbook + recovery) |
+| [`operator/verify.md`](./operator/verify.md) | is everything working? The endpoint checklist |
+| [`operator/debugging.md`](./operator/debugging.md) | something is broken: where to look and what to query |
+| [`operator/quirks.md`](./operator/quirks.md) | before live work on any box -- the trap register |
+| [`operator/data.md`](./operator/data.md) | wondering where a service's data lives |
+| [`operator/backups.md`](./operator/backups.md) | what is backed up, to where, and the known gaps |
+| [`operator/archive.md`](./operator/archive.md) | what old-fleet data remains and how to pull it |
+| [`operator/diagrams.md`](./operator/diagrams.md) | the network and the fleet as pictures, plus the narrative behind them |
+
+The household home: [`user/access.md`](./user/access.md) -- every guest's URL, sign-in, and first-use notes.
+
 Everything the repo enforces is registered in [`RULEBOOK.md`](../RULEBOOK.md).
-
-## Decisions
-
-- [`adr/`](./adr/) -- every standing decision, one numbered record each; supersessions named in place.
-
-## Operating the fleet
-
-- [`maintenance.md`](./maintenance.md) -- how updates, the fleet loop, and node reboots work.
-- [`switch.md`](./switch.md) -- the managed switch (gs1900): how it is run, upgraded, and recovered; the VLAN project's runbook.
-- [`verify.md`](./verify.md) -- is everything working? The endpoint checklist.
-- [`debugging.md`](./debugging.md) -- something is broken: where to look and what to query.
-- [`quirks.md`](./quirks.md) -- the fleet's known gotchas and their fixes.
-
-## Signing in
-
-- [`access.md`](./user/access.md) -- every guest's URL, sign-in, and first-use notes.
-- [`diagrams.md`](./diagrams.md) -- the network and the fleet as pictures (physical layout, the packet path with the Proton blanket + Quad9, service placement, the tailnet, the backup flow), plus the narrative behind them: boot order and directives.
-
-## Where things live
-
-- [`data.md`](./data.md) -- where each service's data lives and why.
-- [`backups.md`](./backups.md) -- what is backed up, to where, and the known gaps.
-- [`archive.md`](./archive.md) -- the legacy dump archive: what old-fleet data remains and how to pull it.
+Standing decisions are ADRs in [plans/design/](../plans/design/); decisions not yet made are [plans/open-questions.md](../plans/open-questions.md).

@@ -4,11 +4,11 @@ As the operator, I want one high-level dashboard that answers "is my homelab hea
 
 **Status**: doing (the network topology board -- OPS-68's live LAN view -- shipped 2026-12-10 and the operator signed it off. The board renders at converge: a Jinja template joins the guests manifests, the inventory, and a role-default identity map into SQL over netdisco's database, so the repo stays the LAN's name source. It draws the hookups as a tree -- wifi clients under the AP, the AP and every host on their switch ports, CT guests under their PVE nodes, the switch uplinked to the router -- and its six-stat row doubles as the legend plus two live signals: an unknown-device counter that turns red when an unnamed node joins, and the census-age clock that shows netdisco's freshness. OPS-29a/b/c -- the collectors, the main dashboard, the low-level set -- remain)
 
-(design: [observability-dashboards.md](../design/observability-dashboards.md))
+(design: [observability-dashboards.md](../spec/observability-dashboards.md))
 
 ## The plan, in phases (the design doc has the full detail)
 
-- [ ] **OPS-29a -- close the data gaps**: pve-exporter (CT/vzdump/pools via the homelab-ops token), SNMP exporters for truenas + opnsense (network speed panels), DCGM for the GPU, blackbox for front/port probes, and the textfile-collector scripts (updates pending, reboot flags, tailscale key ages, library counts, watt/cost model) as systemd timers owned by cronmaster once it is live (see [cronmaster-scheduled-jobs.md](../design/cronmaster-scheduled-jobs.md); systemd timers only as a temporary measure).
+- [ ] **OPS-29a -- close the data gaps**: pve-exporter (CT/vzdump/pools via the homelab-ops token), SNMP exporters for truenas + opnsense (network speed panels), DCGM for the GPU, blackbox for front/port probes, and the textfile-collector scripts (updates pending, reboot flags, tailscale key ages, library counts, watt/cost model) as systemd timers owned by cronmaster once it is live (see [cronmaster-scheduled-jobs.md](../spec/cronmaster-scheduled-jobs.md); systemd timers only as a temporary measure).
 - [ ] **OPS-29b -- the main dashboard**: "Homelab at a glance" -- fleet health strip, per-host board, resource heatmaps, storage + backup ages, network, event feed; recording rules so it renders in one pass; provisioned from the grafana role (JSON in git, never hand-built UI state).
 - [ ] **OPS-29c -- the low-level set**: node detail (click-through from the top), PVE cluster, truenas, router/network, postgres, forgejo hub, logs/loki (ssh auth + restarts live here today -- dashboards, not new collection), storage/backups, media, power+cost, tailnet, security.
 

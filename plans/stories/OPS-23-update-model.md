@@ -9,7 +9,7 @@ ntfy digests, scheduled drift -- stays unscheduled)
 
 ## Acceptance criteria
 
-- [x] docs/maintenance.md: the tier model (A guests security-only
+- [x] docs/operator/maintenance.md: the tier model (A guests security-only
       auto + needrestart live restarts; B nodes security-only auto +
       never self-reboot; C truenas/router notify-only), the
       converge/update/verify loop, the backup baseline, the pre-HA

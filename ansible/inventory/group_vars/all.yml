@@ -1,6 +1,6 @@
 # group_vars/all.yml -- fleet-wide settings. THE address registry lives
 # in host_vars/*.yml (one ansible_host per machine); this file holds
-# the LAN-level plan. Consumers: scripts/bootstrap.sh,
+# the LAN-level plan. Consumers: tools/bootstrap.sh,
 # deploy-node-glue.sh, setup-qdevice.sh (bash parsers -- keep the
 # top-level key format stable) + the ansible skeleton (OPS-7).
 #
@@ -39,7 +39,7 @@ spare_range: [192.168.1.250, 192.168.1.254]   # printers, bench gear, debug
 #      another class's.
 #   3. A new fleet member's address is ARP-silence-checked against
 #      the LIVE LAN before the manifest lands (the manifests only
-#      know the manifests -- scripts/ip-audit.sh is the check).
+#      know the manifests -- tools/ip-audit.sh is the check).
 #   .1-.11    network + storage infra (router .1, switch .2, nodes
 #             .3-.7, truenas .10, the pi arbiter .11)
 #   .12-.13   reserved infra (pbs .12, the subnet router .13)

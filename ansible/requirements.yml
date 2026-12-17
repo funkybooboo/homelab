@@ -20,4 +20,4 @@ collections:
     # of the collection on purpose). The 26.1.11 notes flag
     # nat_source / routes / haproxy_action as not backward
     # compatible -- consumers must re-verify SNAT when written.
-    # docs/quirks.md
+    # docs/operator/quirks.md

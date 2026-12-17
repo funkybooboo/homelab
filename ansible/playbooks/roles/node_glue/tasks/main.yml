@@ -98,7 +98,7 @@
 
 - name: Root-owned promtail leftovers absent (only the root-owned
         ones; the live positions.yaml belongs to promtail and must
-        survive -- see docs/quirks.md)
+        survive -- see docs/operator/quirks.md)
   ansible.builtin.shell: |
     found=$(find /var/lib/promtail -maxdepth 1 \( -name 'positions.yaml*' -o -name '.positions.yaml*' \) -user root 2>/dev/null)
     if [ -n "$found" ]; then
@@ -167,7 +167,7 @@
     dest: /usr/local/sbin/usb-nic-recover.sh
     mode: "0755"
 
-# The 2026-11-27 postmortem (docs/quirks.md): the fresh device's
+# The 2026-11-27 postmortem (docs/operator/quirks.md): the fresh device's
 # ADD event carries the kernel's initial name (eth0); the rename
 # to nic0 arrives later as a MOVE event. A rule matching
 # KERNEL=="nic0" + ACTION=="add" fires on NOTHING -- the outage
@@ -294,7 +294,7 @@
     label: "{{ item.name }}"
 
 # --- GPU (thermaltake; USER-2). The GTX 1060 has no apt-managed
-# --- driver: the full situation is in docs/quirks.md. The .run
+# --- driver: the full situation is in docs/operator/quirks.md. The .run
 # --- 580.142 series is pinned in group_vars and marker-gated here,
 # --- with --dkms so future kernels rebuild it.
 - name: headers for the running kernel (PVE renamed its kernel

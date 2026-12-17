@@ -32,7 +32,7 @@
     validate: "/usr/sbin/visudo -cf %s"
 
 - name: sshd hardening drop-in (the good-ssh contract; see
-        docs/quirks.md for why the handler restarts instead of
+        docs/operator/quirks.md for why the handler restarts instead of
         reloading)
   ansible.builtin.copy:
     dest: /etc/ssh/sshd_config.d/50-homelab.conf
@@ -220,7 +220,7 @@
 
 - name: tailscaled never rate-limits (apt's auto-start crashes before
         the env file exists, and the default start limit would block
-        this role's own start task; see docs/quirks.md)
+        this role's own start task; see docs/operator/quirks.md)
   ansible.builtin.copy:
     dest: /etc/systemd/system/tailscaled.service.d/50-homelab-nolimit.conf
     content: |

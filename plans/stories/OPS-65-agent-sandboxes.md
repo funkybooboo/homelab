@@ -4,8 +4,8 @@ As the operator, I want agents that read untrusted content, or run
 unattended, to work inside a sandbox boundary without fleet
 credentials, so that a steered or failing agent cannot reach the fleet
 or its secrets
-([ADR-0028](../../docs/adr/0028-agent-isolation.md); the research:
-[agent sandboxing](../design/agent-sandboxing.md)).
+([ADR-0028](../design/0028-agent-isolation.md); the research:
+[agent sandboxing](../spec/agent-sandboxing.md)).
 
 **Status**: planned (filed 2026-12-04 from the sandboxing research
 session)

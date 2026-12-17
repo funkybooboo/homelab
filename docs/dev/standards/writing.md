@@ -11,6 +11,6 @@ Every file is written for a human reading it cold. The reader has this page and 
 4. **One sentence per line.** A paragraph is consecutive lines -- it renders as flowing text, and diffs stay readable. Lists, tables, and code blocks keep their natural shape.
 5. **Calm and factual.** No drama words, no hedging, no reassurance, no capitalization for emphasis. Caps mark identifiers.
 6. **Write for the reader's question, not the writer's process.** A reader wants to know what is true and what to do; how you got there belongs in the dated history record, not the doc.
-7. **ASCII only.** No Unicode arrows, emoji, curly quotes, em dashes, or decorative symbols. `->` not the arrow, `--` not the em dash. The lint gate enforces this; vendored content that legitimately needs non-ASCII carries a path exemption in [scripts/lint.sh](../../../scripts/lint.sh).
+7. **ASCII only.** No Unicode arrows, emoji, curly quotes, em dashes, or decorative symbols. `->` not the arrow, `--` not the em dash. The lint gate enforces this; vendored content that legitimately needs non-ASCII carries a path exemption in [tools/lint.sh](../../../tools/lint.sh).
 
 Two extra rules for any new file: name it after what it answers, and open it with the two lines -- who it is for, when you would read it ([documentation.md](./documentation.md)).

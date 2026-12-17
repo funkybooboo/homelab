@@ -1,6 +1,6 @@
 # maintenance.yml -- the patch pass (`mise run update`): tier-gated apt
 # dist-upgrade everywhere, NEVER reboots, surfaces reboot-required
-# flags loudly (the weekly operator habit, docs/maintenance.md).
+# flags loudly (the weekly operator habit, docs/operator/maintenance.md).
 # Also checks the tailscale auth key expiry (model B enrollment
 # depends on it).
 - name: Load + register guest manifests (slim; no node work needed)
@@ -52,7 +52,7 @@
       ansible.builtin.debug:
         msg: >-
           WARNING: tailscale preauth key expires {{ _key.json.expires }} --
-          re-mint via scripts/mint-tailscale-key.sh so new guests can enroll
+          re-mint via tools/mint-tailscale-key.sh so new guests can enroll
 
 - name: Patch pass -- guests (tier A)
   hosts: homelab_guests
@@ -102,6 +102,6 @@
       ansible.builtin.debug:
         msg: >-
           {{ inventory_hostname }}: *** REBOOT REQUIRED *** --
-          run the node reboot runbook (docs/maintenance.md): one node
+          run the node reboot runbook (docs/operator/maintenance.md): one node
           at a time, guests recover via onboot
       when: _rr.stat.exists

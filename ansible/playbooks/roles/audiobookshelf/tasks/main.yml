@@ -55,7 +55,7 @@
 
 - name: which era does the 133 dump carry, with real content?
         (files, not bare dirs; restore gates check content --
-        docs/quirks.md)
+        docs/operator/quirks.md)
   when: not _abs_restored.stat.exists
   become: false
   ansible.builtin.command:

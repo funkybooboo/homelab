@@ -8,8 +8,8 @@ an Obsidian vault on my laptop.
 **Status**: CLOSED 2026-12-02 -- DONE DONE: the migration COMPLETE
 + the refinement pass landed (every kept note a book, every
 book read and refined: 119 books, 247 pages, all titled;
-[the worksheet](../design/kb-reorganization.md) +
-[ADR-0025](../../docs/adr/0025-writebook-knowledge-base.md)).
+[the worksheet](../spec/kb-reorganization.md) +
+[ADR-0025](../design/0025-writebook-knowledge-base.md)).
 No remainders -- the operator's 2026-12-02 call: the story
 is done done, hang nothing on it.
 **Corpus**: the vault is RETIRED -- cold archive at
@@ -20,7 +20,7 @@ is done done, hang nothing on it.
 ## The plan (operator-led, deliberately)
 
 1. **Survey + the full worksheet** (done 2026-12-02:
-   [design/kb-reorganization.md](../design/kb-reorganization.md)
+   [design/kb-reorganization.md](../spec/kb-reorganization.md)
    -- the complete granular library map, the prune/dedupe/
    collapse verdicts, five migration waves, and the eight
    open calls):
@@ -36,7 +36,7 @@ is done done, hang nothing on it.
    - Personal/: 2 md. Loose: numical_bases.md (16K),
      regex.md (12K), thoughts.md (empty).
 2. **The book model, operator-specified 2026-12-02** (amended
-   [ADR-0025](../../docs/adr/0025-writebook-knowledge-base.md)):
+   [ADR-0025](../design/0025-writebook-knowledge-base.md)):
    GRANULAR topic books -- one topic per book (SSH, not Linux;
    routers, not networking), chapters = sub-topics. LIVE books:
    the library is a working reference, edited anytime. PRUNING

@@ -1,6 +1,6 @@
 #!/bin/bash
 # usb-nic-watchdog -- the node detects its own dead uplink and
-# heals it (framework's RTL8156; docs/quirks.md). The udev
+# heals it (framework's RTL8156; docs/operator/quirks.md). The udev
 # self-heal covers the re-enumerate-and-return case; THIS covers
 # everything else, including "vanished and stayed gone".
 # Runs every minute from nic-watchdog.timer. Ladder, one rung per

@@ -24,7 +24,7 @@ The upgrade broke the WireGuard receive path **on the instance carried from the 
 
 Alongside the rebuild, the DNS was found riding a silent plain-53 pileup (the system DNS settings + `dnsallowoverride` had been generating a plain forward-zone to the ISP modem, CenturyLink, Quad9, and Cloudflare -- the DoT entries existed but the plain zone won; verified by wire capture, not config). The ladder as shipped and wire-verified: **Quad9 DoT (both servers, certificate-verified) inside the tunnel -> Quad9 DoT direct over the WAN -> unbound root recursion** (forward-first; DNSSEC stays on). The ISP's resolvers are out of the design entirely.
 
-Two failed write attempts are on the record honestly: a config.xml hand-edit that the model layer never saw (reverted), and a first API rebuild whose reconfigure put an unproven tunnel into the routing path (the operator restored the pre-upgrade config; the house rode the WAN throughout). The lessons are in [quirks.md](../../docs/quirks.md): UI/API only, nothing hand-installed into routing, the failover as the safety net, and verify on the wire -- config truth is not path truth.
+Two failed write attempts are on the record honestly: a config.xml hand-edit that the model layer never saw (reverted), and a first API rebuild whose reconfigure put an unproven tunnel into the routing path (the operator restored the pre-upgrade config; the house rode the WAN throughout). The lessons are in [quirks.md](../../docs/operator/quirks.md): UI/API only, nothing hand-installed into routing, the failover as the safety net, and verify on the wire -- config truth is not path truth.
 
 ## Acceptance criteria
 

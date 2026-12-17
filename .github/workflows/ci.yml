@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Check the rulebook
-        run: bash scripts/rulebook.sh check
+        run: bash tools/rulebook.sh check
 
   # ----------------------------------------------------------------------------
   # Secrets

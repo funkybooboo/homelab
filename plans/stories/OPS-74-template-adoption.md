@@ -18,22 +18,22 @@ The enforced rule is therefore the one AGENTS.md already states -- the header op
 - `^(OPS|USER)-[0-9]+: .+` -- a story-serving commit, or
 - `^(issues|quirks|roadmap|plans|docs|repo|adr|history|make|ci|rulebook): .+` -- a record-serving commit.
 
-The record-word list lives in one place (`scripts/commitlint.sh`) and grows by editing that list.
+The record-word list lives in one place (`tools/commitlint.sh`) and grows by editing that list.
 This is new teeth, not a restatement: the AGENTS.md rule was never enforced before.
 
 ## Package 1: the guards
 
-- `scripts/commitlint.sh` -- enforces the header rule (port of the template's commitlint, adapted: house header form, not Conventional Commits plus footer).
-- `scripts/rulebook.sh` -- add, list, check; ported from the template, self-contained (no lib.sh dependency, matching this repo's scripts/ conventions).
-- `.githooks/commit-msg` and `.githooks/pre-commit` -- commit-msg runs commitlint; pre-commit runs gitleaks on staged changes, then `scripts/lint.sh`.
+- `tools/commitlint.sh` -- enforces the header rule (port of the template's commitlint, adapted: house header form, not Conventional Commits plus footer).
+- `tools/rulebook.sh` -- add, list, check; ported from the template, self-contained (no lib.sh dependency, matching this repo's tools/ conventions).
+- `.githooks/commit-msg` and `.githooks/pre-commit` -- commit-msg runs commitlint; pre-commit runs gitleaks on staged changes, then `tools/lint.sh`.
 - `.gitleaks.toml` -- ported from the template (default rules, allowlist for `.example` files).
 - `mise.toml` -- pins gitleaks, `setup` (wires `core.hooksPath`, installs tools), `lint`, `rulebook-check`, `secrets:scan`, `secrets:scan:staged`; the make targets stay the implementation, mise becomes the front door (this lands the skeleton of OPS-27; OPS-27 keeps its remaining scope).
-- `scripts/lint.sh` grows two checks: the grep-c trap scan and the rulebook check.
+- `tools/lint.sh` grows two checks: the grep-c trap scan and the rulebook check.
 - `RULEBOOK.md` at the root, seeded with the rules this repo actually enforces, each row carrying its enforcer and a proof commit -- historical watched-fire proofs where they exist (the YAML in-plain-scalar trap, the duplicate-IP manifest rule), and the OPS-74 probe commits where the proof is a deliberate break-and-watch.
 
 ## Package 2: docs role homes
 
-- `docs/dev/workflows/` -- plan.md (proposing work as a story), converge.md (the build loop: manifest -> make lint -> make converge), ship.md (flip status, history record, docs pass), fix.md (the class-not-instance reflex, tied into docs/quirks.md and the rulebook).
+- `docs/dev/workflows/` -- plan.md (proposing work as a story), converge.md (the build loop: manifest -> make lint -> make converge), ship.md (flip status, history record, docs pass), fix.md (the class-not-instance reflex, tied into docs/operator/quirks.md and the rulebook).
 - `docs/dev/standards/` -- writing.md absorbs the AGENTS.md writing standard (the 7-point form); code.md adapted to this repo's languages (YAML manifests, ansible roles, shell); verify.md replaces the template's testing.md (this repo's proof floor is make verify, live drills, and watched-fire checks); documentation.md (the two-line header rule and doc homes).
 - `docs/dev/reference/tooling.md` -- the toolbelt: make and mise targets, the guards, how to add a check.
 - `docs/user/` -- the household's home; access.md moves there unchanged (every guest's URL, sign-in, and first-use notes is exactly the household's question).
@@ -59,8 +59,8 @@ This is new teeth, not a restatement: the AGENTS.md rule was never enforced befo
 
 - [x] A commit with a bad header is rejected by .githooks/commit-msg, watched live.
 - [x] A staged fake secret is rejected by the pre-commit gitleaks scan, watched live.
-- [x] scripts/lint.sh catches a deliberate ASCII, YAML, grep-c, and rulebook break, watched live.
-- [x] RULEBOOK.md is seeded with real rows; every row carries an enforcer and a proof sha; `scripts/rulebook.sh check` passes and fails on an empty-table and expired-exemption probe.
+- [x] tools/lint.sh catches a deliberate ASCII, YAML, grep-c, and rulebook break, watched live.
+- [x] RULEBOOK.md is seeded with real rows; every row carries an enforcer and a proof sha; `tools/rulebook.sh check` passes and fails on an empty-table and expired-exemption probe.
 - [x] `mise run setup` wires the hooks on a clean clone.
 - [x] docs/dev/ and docs/user/ exist with the adapted content; AGENTS.md points instead of restating; no link anywhere targets the moved files's old paths.
 - [x] plans/history/ holds the dated records; plans/open-questions.md replaces issues.md; the roadmap and every referencing doc agree.

@@ -12,7 +12,7 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 - `mise run verify` is read-only and safe any time. `mise run converge` changes the live fleet; cluster-level, storage, and destructive operations stay human-gated.
 - Every commit: the guards run themselves (secret scan, lint gate, message form -- `mise run setup` wires the hooks); the message references the story it serves.
 - Secrets live in `local/*.env` (gitignored, each documented by a `.example` sibling). Never echo a value into output, a file, or a commit; derive variable names from manifests and consumers, never from live secret files.
-- Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/open-questions.md](plans/open-questions.md); standing decisions in [docs/adr/](docs/adr/).
+- Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/open-questions.md](plans/open-questions.md); standing decisions in [plans/spec/](plans/spec/).
 
 ## Process
 
@@ -20,7 +20,7 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 - Propose work as a story file in [plans/stories/](plans/stories/): USER-nn for a household story, OPS-nn for an operator story. The proposal workflow is [docs/dev/workflows/plan.md](docs/dev/workflows/plan.md).
 - The loop, start to ship: [plan](docs/dev/workflows/plan.md) -> [converge](docs/dev/workflows/converge.md) -> [ship](docs/dev/workflows/ship.md); when anything goes wrong, [fix.md](docs/dev/workflows/fix.md) is what runs.
 - When a story ships: flip its status to done, its dated record lands in [plans/history/](plans/history/) (the [era narrative](plans/history/README.md) carries the flow), and the live docs update. Shipped stories stay as records.
-- A dead idea is removed completely: the story file, the roadmap line, any design records -- git history is the archive. The repo records no dead ideas.
+- A dead idea is removed completely: the story file, the roadmap line, any spec records -- git history is the archive. The repo records no dead ideas.
 
 ## Writing standard
 
@@ -55,10 +55,10 @@ Every guest is declared in [guests/](guests/) (that, not the PVE UI, is the list
 - Storage work: one heavy operation per window, vzdump-gated.
 - Extract before wipe; the B2 offsite backup never stops.
 - Boot order is fixed: truenas, then the nodes, then the guests.
-- No Ceph; no closed-loop push of cluster operations (the original no-Kubernetes and no-VLANs stances were superseded by [ADR-0022](docs/adr/0022-k3s-hosting.md) / [ADR-0019](docs/adr/0019-vlan-split.md)).
+- No Ceph; no closed-loop push of cluster operations (the original no-Kubernetes and no-VLANs stances were superseded by [ADR-0022](plans/design/0022-k3s-hosting.md) / [ADR-0019](plans/design/0019-vlan-split.md)).
 - Every single point of failure is documented, not denied (truenas NFS, the router).
 - Services earn resurrection: the service list is curated; what goes unused stays archived and cheap to bring back.
-- The IP plan lives in one file ([ansible/inventory/group_vars/all.yml](ansible/inventory/group_vars/all.yml)): the LAN runs flat today; the VLAN split is [ADR-0019](docs/adr/0019-vlan-split.md).
+- The IP plan lives in one file ([ansible/inventory/group_vars/all.yml](ansible/inventory/group_vars/all.yml)): the LAN runs flat today; the VLAN split is [ADR-0019](plans/design/0019-vlan-split.md).
 
 ## Session traps
 
@@ -67,7 +67,7 @@ Every guest is declared in [guests/](guests/) (that, not the PVE UI, is the list
 - Ansible skips command/shell tasks in check mode: read-only probes need `check_mode: false`, or `mise run verify` misreads reality (commit faf0d2e is the worked example).
 - `pct exec` corrupts long lines through the pty -- fold payloads to <=76-char lines, or talk to services over TCP.
 - pi tooling: the bash tool denies long heredoc blocks (stage commit messages in a /tmp file); resumed or forked sessions never pick up newly installed packages -- start a fresh session instead.
-- The full trap register -- per-box gotchas, each with its condition, fix, and where the fix lives -- is [docs/quirks.md](docs/quirks.md). Read the relevant section before live work on any box.
+- The full trap register -- per-box gotchas, each with its condition, fix, and where the fix lives -- is [docs/operator/quirks.md](docs/operator/quirks.md). Read the relevant section before live work on any box.
 
 ## Where things live
 
@@ -75,9 +75,9 @@ Every guest is declared in [guests/](guests/) (that, not the PVE UI, is the list
 |------|----------|
 | [guests/](guests/) | one YAML per guest: the fleet declaration |
 | [ansible/](ansible/) | inventory + facts, playbooks, one role per guest |
-| [scripts/](scripts/) | the operator toolbelt; each script's header documents usage |
+| [tools/](tools/) | the toolbelt; each script's header documents usage, [tools/lib.sh](tools/lib.sh) is the shared helper |
 | [docs/](docs/) | human documentation, indexed in [docs/README.md](docs/README.md) |
-| [docs/quirks.md](docs/quirks.md) | the trap register |
+| [docs/operator/quirks.md](docs/operator/quirks.md) | the trap register |
 | [configs/gs1900/](configs/gs1900/) | the switch: config archive, recovery procedure, install record |
-| [plans/](plans/) | principles, roadmap, stories, design records, history, issues |
+| [plans/](plans/) | roadmap, stories, spec records, ADRs ([plans/design/](plans/design/)), dated history, open questions |
 | [local/](local/) | gitignored secrets, documented by `.example` siblings |

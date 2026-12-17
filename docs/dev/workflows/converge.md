@@ -22,6 +22,6 @@ A red gate is never an inconvenience to route around -- it is the system doing i
 ## When the window matters
 
 Anything heavy on truenas or the storage path rides the vzdump-gated, one-heavy-operation-per-window rule.
-The converge that carries a storage change is scheduled, not improvised -- the traps and their conditions are in [quirks.md](../../quirks.md), the standing rules in [AGENTS.md](../../../AGENTS.md).
+The converge that carries a storage change is scheduled, not improvised -- the traps and their conditions are in [quirks.md](../../operator/quirks.md), the standing rules in [AGENTS.md](../../../AGENTS.md).
 
 When the criteria pass, read [ship.md](./ship.md).

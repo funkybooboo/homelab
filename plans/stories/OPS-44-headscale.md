@@ -1,6 +1,6 @@
 # OPS-44: the tailnet's control plane comes home (headscale)
 
-As the operator, I want the tailnet's coordination self-hosted on headscale, so that the fleet stops depending on a company's service and the tailnet is ours ([ADR-0027](../../docs/adr/0027-self-hosted-tailnet.md)).
+As the operator, I want the tailnet's coordination self-hosted on headscale, so that the fleet stops depending on a company's service and the tailnet is ours ([ADR-0027](../design/0027-self-hosted-tailnet.md)).
 
 **Status**: planned (the operator's call 2026-12-04; runs after OPS-43 so each reference sweep happens once per base)
 
