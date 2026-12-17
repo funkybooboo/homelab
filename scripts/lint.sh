@@ -28,28 +28,27 @@ FAIL=0
 fail() { echo "LINT FAIL: $*"; FAIL=1; }
 
 # The interpreter for every python check below. The jinja compile
-# needs ansible's own python. Resolution order: /usr/bin/python when
-# it can import ansible (the controller's system ansible lives
-# under it); otherwise the interpreter of the ansible-playbook that
-# PATH resolves -- `mise which` sees past the shim to the pinned
-# pipx venv's entry point, and its shebang names the venv python
-# (the CI runner's layout).
+# needs ansible's own python. Resolution order: /usr/bin/python
+# when it can import ansible (the controller's system ansible lives
+# under it); otherwise the interpreter that the ansible-playbook on
+# PATH actually runs on -- it names its python in --version's
+# parentheses, and inside a mise env that is the pinned venv's own
+# interpreter, whatever the venv layout.
 pick_python() {
   if /usr/bin/python -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then
     printf '/usr/bin/python\n'
     return 0
   fi
-  _ap=$(mise which ansible-playbook 2>/dev/null) || _ap=""
-  if [ -n "$_ap" ] && [ -x "$_ap" ]; then
-    _py=$(sed -n '1s/^#!//p' "$_ap" | tr -d ' ')
-    if [ -n "$_py" ] && "$_py" -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then
-      printf '%s\n' "$_py"
-      return 0
-    fi
+  _py=$(ansible-playbook --version 2>/dev/null | sed -n 's/.*(\([^)]*\)).*/\1/p' | head -n1)
+  if [ -n "$_py" ] && [ -x "$_py" ] \
+      && "$_py" -c "import ansible.parsing.dataloader" >/dev/null 2>&1; then
+    printf '%s\n' "$_py"
+    return 0
   fi
   printf 'python3\n'
 }
 PY=$(pick_python)
+echo "   python checks run on: $PY"
 
 echo "== ASCII (pure 0x00-0x7F in all tracked text)"
 mapfile -t TEXTFILES < <(repo_files \
