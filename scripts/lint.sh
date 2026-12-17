@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lint.sh -- correctness checks for every file type the repo carries.
 # Zero new dependencies: python3 + bash + the ansible the repo already
-# needs. Every check fails loud with file:line. Run via `make lint`.
+# needs. Every check fails loud with file:line. Run via `mise run lint`.
 #
 # Checks:
 #   1. ASCII          -- repo convention: pure ASCII everywhere
@@ -30,7 +30,7 @@ fail() { echo "LINT FAIL: $*"; FAIL=1; }
 echo "== ASCII (pure 0x00-0x7F in all tracked text)"
 mapfile -t TEXTFILES < <(repo_files \
   '*.md' '*.yaml' '*.yml' '*.sh' '*.py' '*.service' '*.env.example' '*.j2' \
-  'Makefile' '*.cfg' '*.example' '*.txt' 2>/dev/null | grep -v '^local/')
+  '*.cfg' '*.example' '*.txt' 2>/dev/null | grep -v '^local/')
 while IFS= read -r line; do
   if grep -nP '[^\x00-\x7F]' "$line" >/dev/null 2>&1; then
     fail "non-ASCII in $line: $(grep -cP '[^\x00-\x7F]' "$line" || true) line(s)"

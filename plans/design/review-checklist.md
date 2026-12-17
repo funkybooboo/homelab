@@ -36,7 +36,7 @@ A story that cannot answer its check questions does not start; the answers land 
 | Audit review: sshd VERBOSE logs + sudo use are collected but nobody reads them; the security dashboard (OPS-29c) is the answer | OPS-29c |
 | Backup encryption password + salt: single location (truenas middleware); a copy belongs in the Proton Pass vault | issues (to file) |
 | truenas root ssh: enabled for appliance ops; consider API-only over time | issues (to file) |
-| CVE/patch visibility: make update is weekly; no view of what is pending between passes | OPS-29a textfile collector |
+| CVE/patch visibility: mise run update is weekly; no view of what is pending between passes | OPS-29a textfile collector |
 
 ### Visibility -- covered and gaps
 

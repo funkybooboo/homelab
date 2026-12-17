@@ -5,7 +5,7 @@ Real env files are mode 600. The `.gitignore` rule is `local/*` with `!local/*.e
 
 ## The env files
 
-Each `*.env` is sourced by `make converge/update/verify` (the Makefile exports every one it finds).
+Each `*.env` is sourced by `mise run converge/update/verify` (each task's script exports every one it finds).
 An `.example` sibling documents the variable names, where each credential is minted, and how to regenerate it.
 
 | file | variables | minted where |

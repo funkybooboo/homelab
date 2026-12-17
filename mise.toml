@@ -1,10 +1,16 @@
-# The front door for development commands. The Makefile stays the
-# implementation; these tasks wrap it (OPS-74). OPS-27 owns the full
-# port: the doc sweep, the ansible pin, and the Makefile's deletion.
-# CI (.github/workflows/ci.yml) runs the same commands.
+# The front door for development commands (OPS-27): one mise.toml,
+# self-documenting tasks, `mise run <name>` -- the convention the
+# operator's other repos (dotfiles, 8bit-computer) already use.
+#
+# Every fleet-loop task (deps/converge/verify/update) sources every
+# local/*.env before running; the preamble lives in each task's
+# script so the semantics never depend on the caller.
+#
+# CI (.github/workflows/ci.yml) runs the same commands via mise.
 
 [tools]
 gitleaks = "8.30.1"
+"pipx:ansible-core" = "2.22.1"
 
 # ---------------------------------------------------------------------------
 # Setup and the guards
@@ -39,21 +45,41 @@ description = "Scan staged changes for secrets (used by the pre-commit hook)"
 run = "gitleaks protect --staged --no-banner --redact -v"
 
 # ---------------------------------------------------------------------------
-# The fleet loop -- Makefile wrappers (OPS-27 finishes this port)
+# The fleet loop
 # ---------------------------------------------------------------------------
 
 [tasks.deps]
 description = "Install the ansible collections (user-level, per-project)"
-run = "make deps"
+run = "ansible-galaxy collection install -r ansible/requirements.yml"
 
 [tasks.converge]
-description = "Idempotent fleet converge (guest manifests -> running)"
-run = "make converge"
+description = "Idempotent fleet converge: guests/*.yaml + roles -> the live fleet; cluster-level, storage, and destructive operations stay human-gated"
+run = """
+set -a
+for f in local/*.env; do [ -f "$f" ] && . "$f"; done
+set +a
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook -i ansible/inventory/hosts.yml ansible/playbooks/site.yml
+"""
 
 [tasks.verify]
-description = "Drift check: converge in check mode with diffs (read-only)"
-run = "make verify"
+description = "Drift check: converge in check mode with diffs -- read-only, safe any time"
+run = """
+set -a
+for f in local/*.env; do [ -f "$f" ] && . "$f"; done
+set +a
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook -i ansible/inventory/hosts.yml ansible/playbooks/site.yml --check --diff
+"""
 
 [tasks.update]
 description = "Patch pass: pin roll + tier-gated dist-upgrade, never reboots"
-run = "make update"
+run = """
+bash scripts/roll-pins.sh
+set -a
+for f in local/*.env; do [ -f "$f" ] && . "$f"; done
+set +a
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook -i ansible/inventory/hosts.yml ansible/playbooks/maintenance.yml
+"""
+
+[tasks.pins]
+description = "Roll pinned releases to upstream latest (edit role defaults; then commit + converge)"
+run = "bash scripts/roll-pins.sh"

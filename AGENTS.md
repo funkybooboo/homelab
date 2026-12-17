@@ -9,7 +9,7 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 - The homelab serves the household, the operator, and the craft -- development is a legitimate output and rides on top of a story, never instead of one.
 - The repo is the source of truth: hand edits on boxes don't survive; change the repo, not the box.
 - One identity: everything runs as nate from debbie over ssh, one audit trail. Never sudo -- hand the operator the exact command instead.
-- `make verify` is read-only and safe any time. `make converge` changes the live fleet; cluster-level, storage, and destructive operations stay human-gated.
+- `mise run verify` is read-only and safe any time. `mise run converge` changes the live fleet; cluster-level, storage, and destructive operations stay human-gated.
 - Every commit: the guards run themselves (secret scan, lint gate, message form -- `mise run setup` wires the hooks); the message references the story it serves.
 - Secrets live in `local/*.env` (gitignored, each documented by a `.example` sibling). Never echo a value into output, a file, or a commit; derive variable names from manifests and consumers, never from live secret files.
 - Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/open-questions.md](plans/open-questions.md); standing decisions in [docs/adr/](docs/adr/).
@@ -30,15 +30,15 @@ The full standard, with the new-file rules, is [docs/dev/standards/writing.md](d
 ## Commands
 
 ```
-mise run setup  # one-time: wire git hooks, install tools
-make deps       # ansible collections (pinned)
-make lint       # repo self-checks: ASCII, YAML, manifests, links, rulebook
-make converge   # apply guests/*.yaml + roles (idempotent)
-make verify     # drift check, read-only (--check --diff)
-make update     # pin roll + tier-gated patch pass; never reboots
+mise run setup   # one-time: wire git hooks, install tools (gitleaks, ansible pinned)
+mise run deps    # ansible collections (pinned)
+mise run lint    # repo self-checks: ASCII, YAML, manifests, links, rulebook
+mise run converge # apply guests/*.yaml + roles (idempotent)
+mise run verify   # drift check, read-only (--check --diff)
+mise run update  # pin roll + tier-gated patch pass; never reboots
 ```
 
-`mise` is the front door for all of them (`mise tasks ls`); make stays the implementation.
+`mise tasks ls` lists every task with its description; mise.toml is the one front door.
 The guards and how they are wired: [docs/dev/reference/tooling.md](docs/dev/reference/tooling.md).
 Every enforced rule pairs with its enforcer and proof in [RULEBOOK.md](RULEBOOK.md).
 
@@ -64,7 +64,7 @@ Every guest is declared in [guests/](guests/) (that, not the PVE UI, is the list
 
 - debbie's tailscale route beats the main table for 192.168.1.0/24: unbound ssh to LAN IPs rides the tailnet. Bind the interface (`ssh -I wifi`) when the tailnet path must not carry a session; keep tailscale down for any bench work on the LAN's address space.
 - Fleet-wide BatchMode ssh dies when the agent loses the identity (a session restart can drop it). `ssh-add -l` is the first check on any fleet-wide auth failure.
-- Ansible skips command/shell tasks in check mode: read-only probes need `check_mode: false`, or `make verify` misreads reality (commit faf0d2e is the worked example).
+- Ansible skips command/shell tasks in check mode: read-only probes need `check_mode: false`, or `mise run verify` misreads reality (commit faf0d2e is the worked example).
 - `pct exec` corrupts long lines through the pty -- fold payloads to <=76-char lines, or talk to services over TCP.
 - pi tooling: the bash tool denies long heredoc blocks (stage commit messages in a /tmp file); resumed or forked sessions never pick up newly installed packages -- start a fresh session instead.
 - The full trap register -- per-box gotchas, each with its condition, fix, and where the fix lives -- is [docs/quirks.md](docs/quirks.md). Read the relevant section before live work on any box.

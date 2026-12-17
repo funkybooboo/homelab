@@ -13,26 +13,26 @@ When you would read this: before calling a tool, before adding a check, or when 
 | [scripts/rulebook.sh](../../../scripts/rulebook.sh) | inside the lint gate, and CI | every enforced rule has an enforcer and a live proof; the table is never empty; exemptions expire |
 | CI (`.github/workflows/ci.yml`) | every push and PR | the lint gate, the rulebook check, a full-history secret scan -- the same commands, so local green means CI green |
 
-Hooks are wired once per clone by `mise run setup` (`git config core.hooksPath .githooks`); a clean clone also needs `make deps` for the ansible checks.
+Hooks are wired once per clone by `mise run setup` (`git config core.hooksPath .githooks`) -- it installs the tools too (gitleaks, ansible pinned), so a clean clone needs nothing else but the collections (`mise run deps`).
 The pre-commit gate is not fast (it carries ansible syntax checks) -- that cost is accepted: a commit that skips the gate is worth more than the seconds it saves.
 `--no-verify` is an escape hatch whose use is a recorded exemption in the rulebook, not a convenience.
 
 The one gitleaks allowlist entry is historical and carries its reason in [.gitleaks.toml](../../../.gitleaks.toml): the searxng secret_key committed at 3ccee99 and rotated out the next day; the value is dead, the commit keeps it forever, the scan reads history.
 
-## The two front doors
+## The front door
 
-`make` is the implementation; `mise` is the front door ([mise.toml](../../../mise.toml)).
-Both list their tasks: `make help` and `mise tasks ls`.
+`mise` is the one front door ([mise.toml](../../../mise.toml)): `mise tasks ls` lists every task with its description.
+Every fleet-loop task sources every `local/*.env` before running -- the preamble lives in each task's script.
 
 | Command | What it does |
 |---|---|
-| `mise run setup` | wire git hooks, install tools (gitleaks pinned) |
-| `make deps` / `mise run deps` | install the pinned ansible collections |
-| `make lint` / `mise run lint` | the lint gate |
+| `mise run setup` | wire git hooks, install tools (gitleaks + ansible pinned) |
+| `mise run deps` | install the pinned ansible collections |
+| `mise run lint` | the lint gate |
 | `mise run rulebook-check` | the rulebook check alone |
-| `make converge` / `mise run converge` | idempotent fleet pass (changes the live fleet) |
-| `make verify` / `mise run verify` | read-only drift check with diffs |
-| `make update` / `mise run update` | pin roll + tier-gated patch pass, never reboots |
+| `mise run converge` | idempotent fleet pass (changes the live fleet) |
+| `mise run verify` | read-only drift check with diffs |
+| `mise run update` | pin roll + tier-gated patch pass, never reboots |
 | `mise run secrets:scan` | gitleaks over all history |
 
 CI never runs converge or verify: it has no fleet access, by design -- lint, rulebook, and secrets only.

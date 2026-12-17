@@ -32,7 +32,7 @@ The order is the safety: new channels land and are tested before any old channel
 - [ ] Every box answers ssh as a named account; root ssh answers from the node band only (PVE) and nowhere else
 - [ ] The break-glass register is written and linked from docs/access.md before the first root channel closes
 - [ ] A live migration between two nodes succeeds after the sshd flip (the band exception proven, not assumed)
-- [ ] `make converge` and `make verify` run green as nate with become, with no root ssh anywhere in the run
+- [ ] `mise run converge` and `mise run verify` run green as nate with become, with no root ssh anywhere in the run
 - [ ] The OPS-62 sentinel key is gone from the router's authorized keys
 - [ ] TrueNAS root password is disabled and nate completes a midclt write
 - [ ] The switch's dropbear state is pinned, deployed, and archived

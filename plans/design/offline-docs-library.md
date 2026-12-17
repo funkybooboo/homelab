@@ -60,7 +60,7 @@ occasional disk prune.
 - DevDocs-first is the right call; it obsoletes most per-project
   doc hosting in one move.
 - The refresh job belongs in the OPS-23 world: a systemd timer +
-  `make update` awareness, two-generation retention, no
+  `mise run update` awareness, two-generation retention, no
   auto-reboot nonsense.
 
 ## Queued as

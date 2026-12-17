@@ -26,4 +26,4 @@ Debbie carries the identical layer from the dotfiles side (shipped 2026-12-16: u
 - [ ] rkhunter timers run nightly on all five nodes
 - [ ] AIDE baselines exist and check clean after the identity flip
 - [ ] The loki rule fires on a deliberate ssh authentication failure
-- [ ] `make verify` stays green with all of it converge-managed
+- [ ] `mise run verify` stays green with all of it converge-managed

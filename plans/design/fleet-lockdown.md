@@ -9,7 +9,7 @@ The laptop (debbie) is governed by the dotfiles migrations on debbie itself; thi
 - Every ssh endpoint on the LAN is key-only (nodes, truenas, opnsense, the switch, the guests, debbie): password and keyboard-interactive auth are dead everywhere.
 - The 35 guests run the good-ssh contract (guest_common): nate + key, PermitRootLogin no, unattended-upgrades security-only, node_exporter + promtail to loki.
 - The perimeter: WAN default-deny behind the ISP NAT, no port forwards, every UI front tailnet-only with LE certs; config backups flow (router SFTP to truenas, truenas to B2 offsite).
-- Detection plumbing exists end to end: journald from every host ships to loki, prometheus scrapes everything, alertmanager reaches the phone through ntfy, `make verify` checks drift.
+- Detection plumbing exists end to end: journald from every host ships to loki, prometheus scrapes everything, alertmanager reaches the phone through ntfy, `mise run verify` checks drift.
 - Vaultwarden runs closed (signups off, admin panel off).
 
 ## The gaps the probes found

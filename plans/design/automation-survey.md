@@ -5,7 +5,7 @@ before they build. Companion stories: OPS-14/16/25/27
 + OPS-29 (pulled forward by operator request: "all things
 grafana" first) + USER-20. (OPS-12 push-to-apply and OPS-13 the
 auto-update port died 2026-12-04 -- the operator runs converge,
-`make update`, and `make verify` on demand; OPS-15's drift
+`mise run update`, and `mise run verify` on demand; OPS-15's drift
 reporting lives on as the OPS-59 workflow; the offsite alerting
 story was retired the same day as overkill -- the lean tier plus
 the OPS-35 watchdog carry alerting.)

@@ -16,7 +16,7 @@ permissions:
 jobs:
   # ----------------------------------------------------------------------------
   # Lint
-  # The repo's own gate, the same command as local `make lint`:
+  # The repo's own gate, the same command as local `mise run lint`:
   # ASCII, YAML, manifests, inventory, playbook syntax, shell,
   # markdown structure and links, jinja, the grep-c trap, and the
   # rulebook. Needs the pinned ansible collections.
@@ -31,17 +31,22 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install ansible-core + the pinned collections
+      - name: Install mise + the pinned tools, wire the interpreter
         run: |
           # lint.sh pins /usr/bin/python (the controller's ansible
           # lives under that interpreter); the runner has only
           # /usr/bin/python3
           sudo ln -sf /usr/bin/python3 /usr/bin/python
-          python3 -m pip install --user "ansible-core==2.22.1"
-          ansible-galaxy collection install -r ansible/requirements.yml
+          curl https://mise.run | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install tools + the pinned collections
+        run: |
+          mise install
+          mise run deps
 
       - name: Run the repo lint gate
-        run: make lint
+        run: mise run lint
 
   # ----------------------------------------------------------------------------
   # Rulebook

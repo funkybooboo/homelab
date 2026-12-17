@@ -21,7 +21,7 @@ The older walk modes still need the read-only NFS mount of the truenas backup ex
 Two facts about the output:
 
 - The extracted tree is root-owned with restrictive modes. Ansible runs as nate and cannot read it until you `sudo chown -R nate:nate legacy-extraction`.
-- Service roles pick the extraction up on the next `make converge`: each restore is gated on files being present, runs once, and never overwrites live data.
+- Service roles pick the extraction up on the next `mise run converge`: each restore is gated on files being present, runs once, and never overwrites live data.
 
 ## What remains in the archive
 

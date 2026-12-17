@@ -141,11 +141,11 @@ Pass 4 touches comments only.
   No dates, no incident narrative, no drama words.
 - extract-legacy.sh: the heaviest file; its comments describe
   behavior and constraints only.
-- No code changes beyond comments. make verify proves it.
+- No code changes beyond comments. mise run verify proves it.
 
 ### Pass 4: verification
 
-- make verify green (comment-only changes to live-managed files
+- mise run verify green (comment-only changes to live-managed files
   still converge).
 - grep audit: zero hits for honest|honestly as a hedge, TRAP,
   TRUTH, found live, graveyard, ghosts, recorded-not-lost, and

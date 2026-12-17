@@ -15,7 +15,7 @@ The doctrine in one line: **if you want to go fast, go deep first** -- get the m
 ## Roles and playbooks
 
 - **Idempotent always.** Converge runs the same play twice on purpose; a role that changes state on the second run is broken.
-- **Check-mode honest.** `make verify` runs in check mode, and command/shell tasks are skipped there -- read-only probes carry `check_mode: false` or verify misreads reality (the worked example is in [quirks.md](../../quirks.md)).
+- **Check-mode honest.** `mise run verify` runs in check mode, and command/shell tasks are skipped there -- read-only probes carry `check_mode: false` or verify misreads reality (the worked example is in [quirks.md](../../quirks.md)).
 - **Fail loud, fail located.** A task that cannot do its job says so, with the file and line. A swallowed error is a scheduled outage.
 - **Small, named, single-purpose.** One role per guest; a task does one thing; the name says what it does.
 

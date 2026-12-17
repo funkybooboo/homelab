@@ -1,16 +1,19 @@
 # Homelab
 
 Ansible infrastructure for my homelab: five Proxmox nodes, a TrueNAS NAS, an OPNsense router, a managed switch, and ~35 services, all declared in this repo.
-`make converge` applies it to the cluster; `make verify` checks for drift.
+`mise run converge` applies it to the cluster; `mise run verify` checks for drift.
 Services never face the public internet -- everything is reached over the tailnet.
+
+Licensed under [AGPL-3.0](./LICENSE).
 
 ## Quick start
 
 ```sh
-make deps        # install the pinned ansible collections
-make lint        # repo checks (ASCII, YAML, links)
-make converge    # apply guests/*.yaml + roles to the cluster
-make verify      # drift check (read-only)
+mise run setup    # one-time: wire git hooks, install tools (gitleaks, ansible pinned)
+mise run deps     # install the pinned ansible collections
+mise run lint     # repo checks (ASCII, YAML, links, rulebook)
+mise run converge # apply guests/*.yaml + roles to the cluster
+mise run verify   # drift check (read-only)
 ```
 
 Run from debbie, the ops workstation.

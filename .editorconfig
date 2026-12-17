@@ -16,13 +16,6 @@ indent_size = 2
 [*.py]
 indent_size = 4
 
-# Makefiles require tabs
-[Makefile]
-indent_style = tab
-
-[*.{mk,make}]
-indent_style = tab
-
 # Markdown keeps its line-wrapped prose; trailing spaces can be
 # meaningful in hard-wrapped text
 [*.md]

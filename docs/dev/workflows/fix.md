@@ -15,7 +15,7 @@ Every defect is a **class**, not an event. Fix the class, and the instance dies 
    1. **Impossible to express** -- the manifest cannot carry the wrong shape; the structure teaches
    2. **Can't be written** -- lint parses it before ansible ever sees it
    3. **Fires without being asked** -- the lint gate, the manifest checks, the probes
-   4. **Fails a rerunnable command** -- `make verify` red on the drift the defect caused
+   4. **Fails a rerunnable command** -- `mise run verify` red on the drift the defect caused
    5. **Can't be bypassed locally** -- the hooks and CI running the same commands you ran
    6. **Nothing fails when skipped** -- prose, docs, comments. Judgment calls only, and always last.
 
@@ -32,5 +32,5 @@ A rule that must be temporarily broken carries an exemption in the rulebook's en
 
 ## After the fix
 
-Run `make lint` and fix every failure before moving on. Do not advance on a red check.
+Run `mise run lint` and fix every failure before moving on. Do not advance on a red check.
 Do not report success from a check you did not watch pass.

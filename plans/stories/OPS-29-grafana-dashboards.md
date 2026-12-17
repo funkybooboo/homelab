@@ -16,7 +16,7 @@ As the operator, I want one high-level dashboard that answers "is my homelab hea
 
 - [ ] One URL shows fleet health without scrolling
 - [ ] Every panel on the high-level dashboard is a recording rule
-- [ ] Dashboards + rules + collectors all converge-managed (provisioning files in git; make verify green; idempotent)
+- [ ] Dashboards + rules + collectors all converge-managed (provisioning files in git; mise run verify green; idempotent)
 - [ ] The gap table in the design doc is either closed or explicitly deferred per item (menu, not mandate)
 - [ ] ssh auth events, restarts, and journal errors visible from data the fleet already collects (loki) -- zero new collectors for those panels
 

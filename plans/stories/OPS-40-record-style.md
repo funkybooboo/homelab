@@ -13,4 +13,4 @@ Facts, decisions, and vocabulary are verified intact (the loss audits of 2026-12
 
 - [ ] Every design record and restored story reads in the current writing standard (one sentence per line, complete sentences)
 - [ ] Zero fact changes: a spot-audit against git history confirms content preservation
-- [ ] `make lint` green
+- [ ] `mise run lint` green

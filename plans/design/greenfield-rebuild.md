@@ -30,7 +30,7 @@ than rebuild-as-code. The plan:
    cluster on 192.168.1.x, OPNsense re-platformed as a VM on its own new PVE node.
 4. **Everything declarative from this repo**: Ansible via the
    `community.proxmox` collection, one YAML manifest per guest, router config
-   via `oxlorg.opnsense`, `make converge` from the workstation, git push as the
+   via `oxlorg.opnsense`, `mise run converge` from the workstation, git push as the
    deployment path -- with cluster-level ops human-gated forever.
 
 ## Keep vs rebuild
@@ -99,7 +99,7 @@ than rebuild-as-code. The plan:
 | Secrets | SOPS + age | carried over from `proxmox-iac.md`; no secrets in state, least-privilege PVE API token |
 | Terraform | **Not initially** | If ever wanted: `bpg/proxmox` (PVE 9.x-tested) only; Telmate is dead on PVE 9 |
 | Git flow | GitHub canonical (`funkybooboo/homelab`) + optional on-cluster forgejo mirror | Never self-hosted-only: the repo must survive the cluster it controls |
-| Apply | `make converge` from the workstation; optional self-hosted runner later, guest config only | Cluster/storage/destructive ops are human-gated forever |
+| Apply | `mise run converge` from the workstation; optional self-hosted runner later, guest config only | Cluster/storage/destructive ops are human-gated forever |
 
 ### Repo layout (proposal)
 
@@ -114,7 +114,7 @@ homelab/
   guests/          one YAML per CT/VM: name, vmid, template, resources, IP, mounts
   ansible/         roles + playbooks (data-driven from guests/)
   scripts/         bootstrap, enroll, extract-legacy
-  Makefile         bootstrap | converge | verify | extract-legacy
+  mise.toml         bootstrap | converge | verify | extract-legacy
 ```
 
 Adding a service = one YAML in `guests/` + (usually) one role in `ansible/roles/`.
@@ -152,7 +152,7 @@ Adding a service = one YAML in `guests/` + (usually) one role in `ansible/roles/
 
 ### Phase 2 -- IaC skeleton
 
-- [ ] Debian CT template role; guest manifest format; `make converge`.
+- [ ] Debian CT template role; guest manifest format; `mise run converge`.
 - [ ] Core batch, dependency order: **vaultwarden (restore data from legacy
       FIRST -- it is the passwords)**, ntfy (alerting for everything after),
       forgejo (git mirror), postgresql, prometheus + grafana (watch the rebuild).
@@ -213,7 +213,7 @@ Adding a service = one YAML in `guests/` + (usually) one role in `ansible/roles/
 - No Ceph on this hardware ("gets complex fast" at 3 mixed nodes).
 - No VLANs initially; no multi-env split; no Vault/cost-tagging/blue-green theater.
 - No closed-loop push apply of cluster-level ops.
-- No gold-plating beyond what a re-run of `make converge` can prove.
+- No gold-plating beyond what a re-run of `mise run converge` can prove.
 
 ## Traps the research surfaced (do not relearn these)
 

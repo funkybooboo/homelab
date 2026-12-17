@@ -28,4 +28,4 @@ for ex in local/*.env.example; do
 done
 
 echo "restored ${count} env files to local/ (mode 600)"
-echo "next: make verify   # read-only drift check against the fleet"
+echo "next: mise run verify   # read-only drift check against the fleet"

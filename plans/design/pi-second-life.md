@@ -91,7 +91,7 @@ systemd units -- **no docker needed**. The sources + units live
 in this repo (`scripts/pi-jobs/`, the same pattern as
 node-glue/) and a `setup-pi-jobs.sh` deploys them over ssh as
 the nate operator account. The Pi joins the maintenance tier:
-`make update` does not touch it; the setup script is re-run
+`mise run update` does not touch it; the setup script is re-run
 after Pi OS upgrades, by hand, on demand.
 
 ## Recorded costs (on the record, like ADR-0025)
