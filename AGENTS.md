@@ -32,7 +32,7 @@ The full standard, with the new-file rules, is [docs/dev/standards/writing.md](d
 ```
 devenv shell    # one-time setup: build the nix-locked env + wire the git hooks
 devenv tasks run fleet:deps     # ansible collections (pinned)
-devenv tasks run guard:lint     # repo self-checks: ASCII, YAML, manifests, links, rulebook
+devenv tasks run guard:lint     # repo self-checks: ASCII, YAML, manifests, links, rulebook, ansible-lint
 devenv tasks run fleet:converge # apply guests/*.yaml + roles (idempotent)
 devenv tasks run fleet:verify   # drift check, read-only (--check --diff)
 devenv tasks run fleet:update   # pin roll + tier-gated patch pass; never reboots

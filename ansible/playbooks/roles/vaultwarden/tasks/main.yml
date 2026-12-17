@@ -67,6 +67,7 @@
   ansible.builtin.file:
     path: /usr/local/src/vaultwarden-build
     state: directory
+    mode: "0755"
   when: vw_installed != vaultwarden_version
 
 - name: source extracted
@@ -95,6 +96,8 @@
       - sqlite
     chdir: /usr/local/src/vaultwarden-build
   when: vw_installed != vaultwarden_version
+  # one-shot, version-guarded: when it runs it genuinely changes
+  changed_when: true
 
 - name: binary installed
   ansible.builtin.copy:
@@ -160,6 +163,8 @@
       - /usr/local/share/vaultwarden/web-vault
       - --strip-components=1
   when: vwwv_installed != vaultwarden_web_vault
+  # one-shot, version-guarded: when it runs it genuinely changes
+  changed_when: true
 
 - name: web-vault marker written
   ansible.builtin.copy:

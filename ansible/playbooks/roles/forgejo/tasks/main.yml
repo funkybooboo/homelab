@@ -48,7 +48,9 @@
   ansible.builtin.set_fact:
     forgejo_db_password: "{{ lookup('ansible.builtin.file', forgejo_db_password_file) | regex_findall('FORGEJO_DB_PASSWORD=(\\S+)') | first }}"
     # in-app /metrics bearer token (prometheus scrapes :3000/metrics)
-    forgejo_metrics_token: "{{ lookup('ansible.builtin.file', forgejo_db_password_file | dirname ~ '/forgejo-metrics.env') | regex_findall('FORGEJO_METRICS_TOKEN=(\\S+)') | first }}"
+    forgejo_metrics_token: >-
+      {{ lookup('ansible.builtin.file', forgejo_db_password_file | dirname ~ '/forgejo-metrics.env')
+      | regex_findall('FORGEJO_METRICS_TOKEN=(\S+)') | first }}
   become: false
 
 - name: controller env carries the db password (the sidecar compose
@@ -100,6 +102,8 @@
       - -C
       - /
   when: not fj_data.stat.exists
+  # once-only restore, stat-gated; when it runs it genuinely changes
+  changed_when: true
 
 - name: restore tarball swept after extraction (frees 8.3G on the CT)
   ansible.builtin.file:
@@ -201,7 +205,10 @@
 # ---- + the postgres sidecar; updates roll via roll-pins.sh like
 # ---- every other container guest)
 - name: docker install (the shared container_guest tasks file)
-  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/container_guest/tasks/docker.yml"
+  # relative (not playbook_dir): resolves against this role's tasks
+  # dir at runtime -- the same mechanism container_guest's own
+  # main.yml uses -- and ansible-lint can resolve it too
+  ansible.builtin.include_tasks: ../../container_guest/tasks/docker.yml
 
 - name: app dir present (the compose project dir)
   ansible.builtin.file:

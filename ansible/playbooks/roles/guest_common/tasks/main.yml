@@ -258,6 +258,9 @@
       - --hostname={{ inventory_hostname }}
   when: _ts_state.rc != 0
   no_log: true
+  # one-shot enrollment; the when-guard is the idempotence, and
+  # when it runs it genuinely changes
+  changed_when: true
 
 - name: tailscaled never manages resolv.conf (OPS-43 -- the repo owns
         the file; without this, accept-dns can rewrite it back to the

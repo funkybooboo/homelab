@@ -57,6 +57,8 @@
       - unzip
       - -q
       - /usr/local/src/bun-{{ gitea_mirror_bun_version }}.zip
+  # one-shot, version-guarded: when it runs it genuinely changes
+  changed_when: true
       - -d
       - /usr/local/src/bun-extract
   # dir pre-created above: unzip (like tar -C) will not mkdir
@@ -126,18 +128,24 @@
   # data/ (the sqlite db + secrets) lives under the tree; the sweep
   # above only runs on version moves, where a data restore is a
   # controller-side copy -- same contract as vaultwarden's db.
+  # one-shot, version-guarded: when it runs it genuinely changes
+  changed_when: true
 
 - name: dependencies + database initialized (bun run setup)
   when: gm_app_installed != gitea_mirror_version
   ansible.builtin.command:
     argv: [/usr/local/bin/bun, run, setup]
     chdir: /opt/gitea-mirror
+  # one-shot, version-guarded: when it runs it genuinely changes
+  changed_when: true
 
 - name: production bundle built (bun run build)
   when: gm_app_installed != gitea_mirror_version
   ansible.builtin.command:
     argv: [/usr/local/bin/bun, run, build]
     chdir: /opt/gitea-mirror
+  # one-shot, version-guarded: when it runs it genuinely changes
+  changed_when: true
 
 - name: app tree owned by the service user (it writes data/ at runtime)
   when: gm_app_installed != gitea_mirror_version

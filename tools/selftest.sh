@@ -11,8 +11,9 @@
 # CLOSED, merge); the rulebook check fails on an empty table, a
 # broken row, an expired exemption, and passes on the real one;
 # the lint gate fails on a real shell syntax error, a real non-ASCII
-# file, a real YAML in-plain-scalar trap, a real dangling link, and
-# a real unguarded grep -c. Then the unmodified gate passes green.
+# file, a real YAML in-plain-scalar trap, a real dangling link, a
+# real unguarded grep -c, and a real mode-less copy (the
+# ansible-lint leg, OPS-79). Then the unmodified gate passes green.
 #
 # The lint section stages temporary bad files so the gate's
 # tracked-file scans see them; a trap removes them even when a step
@@ -81,12 +82,14 @@ cleanup() {
         tools/selftest-tmp-bad.sh \
         tools/selftest-tmp-trap.sh \
         selftest-tmp-bad.md \
-        selftest-tmp-bad.yaml >/dev/null 2>&1 || true
+        selftest-tmp-bad.yaml \
+        ansible/playbooks/roles/selftest-tmp/tasks/main.yml >/dev/null 2>&1 || true
     rm -f "$REPO_ROOT/tools/selftest-tmp-bad.sh" \
         "$REPO_ROOT/tools/selftest-tmp-trap.sh" \
         "$REPO_ROOT/selftest-tmp-bad.md" \
         "$REPO_ROOT/selftest-tmp-bad.yaml"
-    rm -rf "$TMP"
+    rm -rf "$REPO_ROOT/ansible/playbooks/roles/selftest-tmp" \
+        "$TMP"
 }
 trap cleanup EXIT
 
@@ -141,8 +144,17 @@ printf 'x=$(grep -c foo README.md)\n' >tools/selftest-tmp-trap.sh || true
     printf 'caf\xc3\xa9\n'
 } >selftest-tmp-bad.md
 printf 'name: a: b\n' >selftest-tmp-bad.yaml
+# the ansible-lint violation: a copy with no mode (risky-file-permissions)
+mkdir -p ansible/playbooks/roles/selftest-tmp/tasks
+printf '%s\n' \
+    '- name: selftest staged violation (the trap removes it)' \
+    '  ansible.builtin.copy:' \
+    '    src: files/nothing-here' \
+    '    dest: /tmp/selftest-nothing' \
+    >ansible/playbooks/roles/selftest-tmp/tasks/main.yml
 git add tools/selftest-tmp-bad.sh tools/selftest-tmp-trap.sh \
-    selftest-tmp-bad.md selftest-tmp-bad.yaml
+    selftest-tmp-bad.md selftest-tmp-bad.yaml \
+    ansible/playbooks/roles/selftest-tmp/tasks/main.yml
 GATE_OUTPUT=$(tools/lint.sh 2>&1)
 if [ $? -eq 0 ]; then
     bad "lint gate: expected failure with staged violations, got green"
@@ -154,12 +166,14 @@ expect_line "grep-c trap" "grep -c without or-true: tools/selftest-tmp-trap.sh"
 expect_line "ascii" "non-ASCII in selftest-tmp-bad.md"
 expect_line "link" "selftest-tmp-bad.md: link target missing: ./selftest-nothing-here.md"
 expect_line "yaml" "selftest-tmp-bad.yaml: mapping values"
+expect_line "ansible-lint" "ansible-lint findings under ansible/"
 cleanup
 git -C "$REPO_ROOT" restore --staged \
     tools/selftest-tmp-bad.sh \
     tools/selftest-tmp-trap.sh \
     selftest-tmp-bad.md \
-    selftest-tmp-bad.yaml >/dev/null 2>&1 || true
+    selftest-tmp-bad.yaml \
+    ansible/playbooks/roles/selftest-tmp/tasks/main.yml >/dev/null 2>&1 || true
 
 # 4. The unmodified gate passes clean and leaves no trace.
 step "clean pass"

@@ -26,7 +26,7 @@
       Architectures: amd64
   notify: restart ntfy
 
-- name: ntfy (current release from the upstream repo)
+- name: ntfy (current release from the upstream repo)  # noqa: package-latest -- the comment below is the reason
   ansible.builtin.apt:
     name: ntfy
     state: latest

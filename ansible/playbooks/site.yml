@@ -1,6 +1,9 @@
 # site.yml -- the converge entrypoint (`mise run converge`).
 # Cluster-level template ensure, then the guest fleet from
 # guests/*.yaml. Node-level plays join here as the skeleton grows.
-- import_playbook: nodes.yml
-- import_playbook: templates.yml
-- import_playbook: guests.yml
+- name: node glue (nodes.yml)
+  import_playbook: nodes.yml
+- name: CT template ensure (templates.yml)
+  import_playbook: templates.yml
+- name: the guest fleet (guests.yml)
+  import_playbook: guests.yml

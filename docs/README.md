@@ -26,7 +26,7 @@ The developer home, by when you would read it:
 | [`dev/standards/documentation.md`](./dev/standards/documentation.md) | before adding or editing a doc |
 | [`dev/workflows/README.md`](./dev/workflows/README.md) | meeting the repo's way of working for the first time |
 | [`dev/workflows/operate.md`](./dev/workflows/operate.md) | before a maintenance window, during an incident, or on drift |
-| [`dev/guides/`](./dev/guides/) | changing a part whose moving pieces are not obvious; the [tooling guide](./dev/guides/tooling.md) owns the guards and the locked runtime |
+| [`dev/guides/`](./dev/guides/) | changing a part whose moving pieces are not obvious; the [tooling guide](./dev/guides/tooling.md) owns the guards and the locked runtime, the [Ansible guide](./dev/guides/ansible-content.md) owns the 2.22 engine rules |
 
 The operator home, by when you would read it:
 

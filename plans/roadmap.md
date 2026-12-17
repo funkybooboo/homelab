@@ -6,6 +6,7 @@ The order changes whenever it should; this list is the plan.
 The network block leads (the operator's 2026-12-09 directive: all networking first, informed by [the network review](specs/network-hardening.md)); within it, each story either enables the next or rides what the last one built.
 The lockdown block follows the cutover (the operator's 2026-12-16 directive: identities, 2FA, integrity, key split, and the restore drill -- informed by [the fleet lockdown review](specs/fleet-lockdown.md)).
 
+1. [OPS-79](stories/OPS-79-ansible-lint-gate.md) -- the ansible-lint gate + the 2.22 content rules (style enforced by the gate instead of remembered; ~500 findings burned to zero; every acceptance probe green 2026-12-18, awaiting the operator's review flip)
 1. [OPS-78](stories/OPS-78-template-v2.1.md) -- the template's v2.1 line lands: the guards' self-test (18 checks, CI job), the loop overview, operate's slot, the guides home, and the v2.1.1 doctrine lines -- operator-directed 2026-12-17, all repo-side
 2. [OPS-77](stories/OPS-77-template-round-two.md) -- SHIPPED 2026-12-17 (template round two: plans/specs + plans/adrs named per the template's v2; the runtime closure locked -- bash, the text utilities, git, systemd-analyze; the pinned-bash re-exec)
 3. [OPS-75](stories/OPS-75-template-alignment.md) -- the repo's shape matches the template (three docs role homes; plans/design = the ADRs, plans/spec = the reasoning; tools/ -> tools/ with lib.sh; operator-approved 2026-12-17)

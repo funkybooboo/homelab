@@ -1,0 +1,23 @@
+---
+# .ansible-lint -- the config behind the ansible-lint leg of the
+# lint gate (tools/lint.sh, OPS-79). For anyone about to add a skip:
+# a skip here is an adjudicated exception, not a convenience -- state
+# the reason next to it, the same contract RULEBOOK.md asks of any
+# other exemption. Prefer fixing the finding or a line-local
+# `# noqa:` over growing this list.
+#
+# The collections must be installed first
+# (`devenv tasks run fleet:deps`) -- offline keeps the gate from
+# reaching for the network at commit time.
+offline: true
+
+skip_list:
+  # house style since OPS-7: task names are lowercase verb-first
+  # sentences ("restart ntfy", "the copy"). The casing rule wants
+  # capitalized names; flipping ~380 names across every role is
+  # churn with no behavior change behind it.
+  - name[casing]
+  # house style: register names are short with a leading underscore
+  # (_mp_apply, _grow), not role-prefixed. The prefix rule would
+  # rename ~79 live references for no behavior change.
+  - var-naming[no-role-prefix]

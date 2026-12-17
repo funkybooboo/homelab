@@ -9,7 +9,7 @@ When you would read this: before calling a tool, before adding a check, or when 
 |---|---|---|
 | `.githooks/pre-commit` | every commit | gitleaks on staged changes, then the full lint gate |
 | `.githooks/commit-msg` | every commit | the message header, via [tools/commitlint.sh](../../../tools/commitlint.sh) |
-| [tools/lint.sh](../../../tools/lint.sh) | pre-commit, and CI on every push | ASCII, YAML, manifests, inventory, playbook syntax, shell, markdown structure and links, jinja, JSON, python, systemd, the grep-c trap, the rulebook |
+| [tools/lint.sh](../../../tools/lint.sh) | pre-commit, and CI on every push | ASCII, YAML, manifests, inventory, playbook syntax, ansible-lint, shell, markdown structure and links, jinja, JSON, python, systemd, the grep-c trap, the rulebook |
 | [tools/rulebook.sh](../../../tools/rulebook.sh) | inside the lint gate, and CI | every enforced rule has an enforcer and a live proof; the table is never empty; exemptions expire |
 | CI (`.github/workflows/ci.yml`) | every push and PR | the lint gate, the rulebook check, a full-history secret scan -- the same commands, so local green means CI green |
 

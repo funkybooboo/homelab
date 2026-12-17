@@ -100,6 +100,7 @@
         ones; the live positions.yaml belongs to promtail and must
         survive -- see docs/operator/quirks.md)
   ansible.builtin.shell: |
+    set -euo pipefail
     found=$(find /var/lib/promtail -maxdepth 1 \( -name 'positions.yaml*' -o -name '.positions.yaml*' \) -user root 2>/dev/null)
     if [ -n "$found" ]; then
       echo "$found" | xargs rm -f

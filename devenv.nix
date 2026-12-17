@@ -32,6 +32,14 @@
     # full systemd carries it (262.2 on the pin)
     pkgs.systemd
     pkgs.gitleaks
+    # ansible-lint 26.11.1, same nixpkgs pin as ansible-core: the
+    # lint gate runs it over ansible/ (OPS-79), so the style rules
+    # (FQCN, risky permissions, loops) have an enforcer, not a
+    # convention. Profile: shared -- the production bar fights
+    # adjudicated exceptions (ntfy rides state: latest on purpose;
+    # cronmaster chains .changed by design); .ansible-lint records
+    # the skips and the reasons.
+    pkgs.ansible-lint
     # ansible-core 2.22.1 (the rolling pin carries the exact version
     # the galaxy pins were built against; rolls only via
     # `devenv tasks run pins`). withPackages, NOT the bare package:

@@ -85,9 +85,17 @@
     - _abs_era != 'none'
   block:
     - name: the copy
+      vars:
+        # folded so the lookup stays one expression without a
+        # 175-char line; >- renders to exactly the old string
+        _abs_src: >-
+          {{ audiobookshelf_restore_dir }}/from-dump-133/{{ {'deb': 'usr/share/audiobookshelf',
+          'varlib': 'var/lib/audiobookshelf', 'root': 'audiobookshelf'}[_abs_era] }}
       ansible.builtin.copy:
-        src: "{{ audiobookshelf_restore_dir }}/from-dump-133/{{ {'deb': 'usr/share/audiobookshelf', 'varlib': 'var/lib/audiobookshelf', 'root': 'audiobookshelf'}[_abs_era] }}"
+        src: "{{ _abs_src }}"
         dest: "{{ {'deb': '/usr/share/', 'varlib': '/var/lib/', 'root': '/'}[_abs_era] }}"
+        # the dump's own modes ride through; ownership is the task below
+        mode: preserve
       notify: restart audiobookshelf
 
     - name: ownership (the dump preserves the old CT's owners)

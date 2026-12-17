@@ -12,6 +12,8 @@
       - /opt/omnivore/docker-compose.yml
       - build
       - web
+  # a notified rebuild genuinely changes; the notify is the gate
+  changed_when: true
 
 - name: restart omnivore compose
   ansible.builtin.systemd:

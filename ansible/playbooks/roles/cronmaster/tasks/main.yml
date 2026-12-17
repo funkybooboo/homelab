@@ -484,13 +484,16 @@
     crontab -l > "$CRON" 2>/dev/null || : > "$CRON"
     CHANGED=0
     {% for j in cronmaster_jobs %}
-    grep -qF '"{{ j.id }}"' "$CRON" || { printf '%s\n' '{{ j.comment }}' >> "$CRON"; printf '%s\n' '{{ j.schedule }} {{ cronmaster_root }}/data/cron-log-wrapper.sh "{{ j.id }}" sh -c '\''{{ j.command }}'\''' >> "$CRON"; CHANGED=1; }
+    grep -qF '"{{ j.id }}"' "$CRON" || {
+    printf '%s\n' '{{ j.comment }}' >> "$CRON"
+    printf '%s\n' '{{ j.schedule }} {{ cronmaster_root }}/data/cron-log-wrapper.sh "{{ j.id }}" sh -c '\''{{ j.command }}'\''' >> "$CRON"
+    CHANGED=1
+    }
     {% endfor %}
     test $CHANGED -eq 1 && crontab "$CRON" && echo ENSURED
     rm -f "$CRON"
   register: _cron_ensure
   changed_when: "'ENSURED' in _cron_ensure.stdout"
-
 
 # ---- bare-run pivot: the app runs BARE in the CT (systemd + node),
 # ---- exactly like the old CT 127 did for months. docker inside an
@@ -717,4 +720,3 @@
     content: |
       # OPS-62: the blanket sentinel -- silent while the blanket is healthy.
       */5 * * * * root /opt/cronmaster/tools/blanket-sentinel.sh
-

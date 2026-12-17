@@ -22,7 +22,10 @@
     - RUSTFS_SECRET_KEY
 
 - name: docker install (the shared container_guest tasks file)
-  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/container_guest/tasks/docker.yml"
+  # relative (not playbook_dir): resolves against this role's tasks
+  # dir at runtime -- the same mechanism container_guest's own
+  # main.yml uses -- and ansible-lint can resolve it too
+  ansible.builtin.include_tasks: ../../container_guest/tasks/docker.yml
 
 - name: compose dir present
   ansible.builtin.file:
@@ -74,6 +77,8 @@
           - mv
           - /tmp/omnivore-{{ omnivore_src_commit }}
           - /opt/omnivore/src
+      # pin-marker-gated one-shot; when it runs it genuinely changes
+      changed_when: true
 
     - name: write the pin marker
       ansible.builtin.copy:

@@ -14,7 +14,7 @@
         template never generates it -- without it the restored PGDATA
         refuses to serve with 'database locale is incompatible')
   ansible.builtin.shell: |
-    set -eu
+    set -euo pipefail
     if ! locale -a | grep -qi '^en_US.utf8'; then
       sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
       /usr/sbin/locale-gen
@@ -53,10 +53,14 @@
     - name: move the fresh cluster aside
       ansible.builtin.command:
         argv: [/usr/bin/mv, /var/lib/postgresql/17/main, /var/lib/postgresql/17/main.fresh]
+      # once-only restore block, marker-gated; when it runs it changes
+      changed_when: true
 
     - name: extract the staged PGDATA (tarball holds 17/main)
       ansible.builtin.command:
         argv: [/usr/bin/tar, -xzf, /tmp/pgdata-108.tar.gz, -C, /var/lib/postgresql/]
+      # once-only restore block, marker-gated; when it runs it changes
+      changed_when: true
 
     - name: ownership + permissions
       ansible.builtin.command:

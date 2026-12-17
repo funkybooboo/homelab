@@ -114,7 +114,7 @@
             a human-gated decision this task never makes
       when: item.state | default('present') == 'present'
       ansible.builtin.shell: |
-        set -eu
+        set -euo pipefail
         C={{ item.vmid }}
         WANT=$(printf '%s\n' '{{ item.disk }}' | tr -dc '0-9')
         HAVE=$(pct config $C | sed -n 's/^rootfs:.*size=\([0-9]*\)G.*/\1/p')
@@ -151,7 +151,7 @@
         - item.state | default('present') == 'present'
         - item.mounts | default([]) | length > 0
       ansible.builtin.shell: |
-        set -eu
+        set -euo pipefail
         C={{ item.vmid }}
         CHANGED=0
         {% for m in item.mounts %}
@@ -177,10 +177,12 @@
         - item.state | default('present') == 'present'
         - item.gpu | default(false)
       ansible.builtin.shell: |
-        set -eu
+        set -euo pipefail
         CONF=/etc/pve/lxc/{{ item.vmid }}.conf
         CHANGED=0
-        UVM=$(grep -w nvidia-uvm /proc/devices | awk '{print $1}')
+        # the || true keeps the grep no-match exit (handled by the
+        # -z test below) from tripping pipefail before the diagnostic prints
+        UVM=$(grep -w nvidia-uvm /proc/devices | awk '{print $1}' || true)
         if [ -z "$UVM" ]; then
           echo "nvidia-uvm missing from /proc/devices (driver not loaded)"
           exit 1
@@ -260,7 +262,7 @@
         - item.features is defined
         - item.features | length > 0
       ansible.builtin.shell: |
-        set -eu
+        set -euo pipefail
         C={{ item.vmid }}
         WANT="features: {{ item.features | join('=1,') }}=1"
         if pct config $C | grep -q "^$WANT"; then
@@ -282,7 +284,7 @@
         - item.state | default('present') == 'present'
         - item.cores is defined
       ansible.builtin.shell: |
-        set -eu
+        set -euo pipefail
         C={{ item.vmid }}
         CHANGED=0
         check() { pct config $C | grep -q "^$1: $2$" || { pct set $C --$1 "$2"; CHANGED=1; } }
@@ -311,7 +313,7 @@
             never touches anything)
       when: item.state | default('present') == 'present'
       ansible.builtin.shell: |
-        set -eu
+        set -euo pipefail
         C={{ item.vmid }}
         WANT_FIELDS="name=eth0 bridge=vmbr0 ip={{ item.ip }}/24 gw={{ lan.gateway }}"
         LIVE=$(pct config $C | grep '^net0: ' || true)

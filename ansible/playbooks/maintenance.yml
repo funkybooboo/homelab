@@ -60,6 +60,7 @@
   gather_facts: true
   tasks:
     - name: apt cache clean (frees archive space on small CTs)
+      # noqa: command-instead-of-module -- no module wraps `apt-get clean`
       ansible.builtin.command: apt-get clean
       changed_when: false
 

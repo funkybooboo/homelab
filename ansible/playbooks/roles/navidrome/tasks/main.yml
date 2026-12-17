@@ -111,6 +111,8 @@
         dest: /var/lib/
         owner: navidrome
         group: navidrome
+        # the dump's own modes ride through; ownership is the task below
+        mode: preserve
       notify: restart navidrome
 
     - name: restore marker written (INSIDE the block -- only when the

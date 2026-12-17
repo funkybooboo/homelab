@@ -82,6 +82,12 @@
         slow or down at CT start, wait 60s for
         the binds, then start ANYWAY -- a degraded jellyfin beats a
         dead one, and the CT restarts on the next node converge)
+  # folded so the sh one-liner stays readable; >- joins back to
+  # exactly the old single line, so the unit is byte-identical
+  vars:
+    _jf_mount_wait: >-
+      i=0; until mountpoint -q /mnt/media/media/movies && mountpoint -q /mnt/media/media/tvshows;
+      do i=$$((i+1)); [ $$i -ge 12 ] && exit 0; sleep 5; done; exit 0
   ansible.builtin.copy:
     dest: /etc/systemd/system/jellyfin.service.d/50-homelab-media-wait.conf
     owner: root
@@ -90,7 +96,7 @@
     content: |
       # managed by mise run converge (jellyfin role, USER-2)
       [Service]
-      ExecStartPre=/bin/sh -c 'i=0; until mountpoint -q /mnt/media/media/movies && mountpoint -q /mnt/media/media/tvshows; do i=$$((i+1)); [ $$i -ge 12 ] && exit 0; sleep 5; done; exit 0'
+      ExecStartPre=/bin/sh -c '{{ _jf_mount_wait }}'
   notify: restart jellyfin
 
 # ---- the metadata restore (the 715-movie library DB + watched
@@ -133,6 +139,9 @@
         src: "{{ jellyfin_restore_dir }}/from-dump-102/etc/jellyfin"
         dest: /etc/
         owner: jellyfin
+        # the dump's own modes ride through; the unit drop-in is
+        # written by the task above, not this copy
+        mode: preserve
         group: jellyfin
 
     - name: legacy /var/lib/jellyfin restored (rsync; the copy

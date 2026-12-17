@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # lint.sh -- correctness checks for every file type the repo carries.
-# Zero new dependencies: python3 + bash + the ansible the repo already
-# needs. Every check fails loud with file:line. Run via
+# Every tool rides the nix lock (OPS-76): python3 + bash + the pinned
+# ansible-core, plus ansible-lint for the style leg (OPS-79). Every
+# check fails loud with file:line. Run via
 # `devenv tasks run guard:lint` (or pre-commit, which runs it for you).
 #
 # Checks:
@@ -16,8 +17,10 @@
 #   4. inventory      -- ansible-inventory --list parses every
 #                        group_vars/host_vars scalar the way the plays do
 #   5. playbooks      -- ansible-playbook --syntax-check per playbook
-#   6. shell          -- bash -n every tracked .sh
-#   7. markdown       -- every relative link target resolves on disk
+#   6. ansible-lint   -- the style gate over ansible/; the adjudicated
+#                        skips live in .ansible-lint with their reasons
+#   7. shell          -- bash -n every tracked .sh
+#   8. markdown       -- every relative link target resolves on disk
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$REPO_ROOT"
@@ -114,6 +117,15 @@ for pb in $(repo_files ansible/playbooks/*.yml); do
     || fail "ansible-playbook --syntax-check $pb"
 done
 echo "   playbooks: $(ls ansible/playbooks/*.yml | wc -l)"
+
+echo "== ansible-lint (style gate; skips adjudicated in .ansible-lint)"
+AL_OUT=$(ANSIBLE_CONFIG=ansible/ansible.cfg ansible-lint --offline --nocolor -q ansible/ 2>&1)
+if [ $? -ne 0 ]; then
+  fail "ansible-lint findings under ansible/ (rerun for the list: ANSIBLE_CONFIG=ansible/ansible.cfg ansible-lint ansible/)"
+  printf '%s\n' "$AL_OUT" | tail -10
+else
+  echo "   ansible/ clean under .ansible-lint"
+fi
 
 echo "== shell syntax"
 while IFS= read -r f; do

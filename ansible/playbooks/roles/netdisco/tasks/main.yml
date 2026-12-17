@@ -111,7 +111,10 @@
     mode: "0755"
 
 - name: docker install (the shared container_guest tasks file)
-  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/container_guest/tasks/docker.yml"
+  # relative (not playbook_dir): resolves against this role's tasks
+  # dir at runtime -- the same mechanism container_guest's own
+  # main.yml uses -- and ansible-lint can resolve it too
+  ansible.builtin.include_tasks: ../../container_guest/tasks/docker.yml
 
 - name: compose file deployed (the container_guest template,
         app_container-driven -- incl. the one_shot init services)
