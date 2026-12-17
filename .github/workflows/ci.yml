@@ -31,18 +31,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install mise + the pinned tools, wire the interpreter
+      - name: Install mise
         run: |
-          # lint.sh pins /usr/bin/python (the controller's ansible
-          # lives under that interpreter); the runner has only
-          # /usr/bin/python3
-          sudo ln -sf /usr/bin/python3 /usr/bin/python
           curl https://mise.run | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Install tools + the pinned collections
+      - name: Install tools + wire the interpreter the lint gate pins
         run: |
+          # lint.sh hardcodes /usr/bin/python for the yaml/jinja
+          # compile checks; on the controller that interpreter is
+          # the system ansible's python. Here the pinned pipx venv
+          # is the only ansible, so the symlink points at its
+          # python (PyYAML ships with ansible-core).
           mise install
+          sudo ln -sf "$(mise where pipx-ansible-core)/ansible-core/bin/python" /usr/bin/python
           mise run deps
 
       - name: Run the repo lint gate
