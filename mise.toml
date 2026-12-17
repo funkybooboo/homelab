@@ -1,0 +1,59 @@
+# The front door for development commands. The Makefile stays the
+# implementation; these tasks wrap it (OPS-74). OPS-27 owns the full
+# port: the doc sweep, the ansible pin, and the Makefile's deletion.
+# CI (.github/workflows/ci.yml) runs the same commands.
+
+[tools]
+gitleaks = "8.30.1"
+
+# ---------------------------------------------------------------------------
+# Setup and the guards
+# ---------------------------------------------------------------------------
+
+[tasks.setup]
+description = "One-time setup: wire git hooks, install tools"
+run = """
+git config core.hooksPath .githooks
+mise install
+echo "[OK] git hooks wired (.githooks) and tools installed"
+"""
+
+[tasks.lint]
+description = "The repo lint gate (scripts/lint.sh)"
+run = "bash scripts/lint.sh"
+
+[tasks."rulebook-check"]
+description = "Validate the rule->enforcer rulebook (RULEBOOK.md)"
+run = "bash scripts/rulebook.sh check"
+
+[tasks.rulebook]
+description = "Add a rule row: rulebook <rule> <enforcer> <proof sha>"
+run = "bash scripts/rulebook.sh"
+
+[tasks."secrets:scan"]
+description = "Scan the entire repository, all history, for secrets"
+run = "gitleaks detect --no-banner --redact -v"
+
+[tasks."secrets:scan:staged"]
+description = "Scan staged changes for secrets (used by the pre-commit hook)"
+run = "gitleaks protect --staged --no-banner --redact -v"
+
+# ---------------------------------------------------------------------------
+# The fleet loop -- Makefile wrappers (OPS-27 finishes this port)
+# ---------------------------------------------------------------------------
+
+[tasks.deps]
+description = "Install the ansible collections (user-level, per-project)"
+run = "make deps"
+
+[tasks.converge]
+description = "Idempotent fleet converge (guest manifests -> running)"
+run = "make converge"
+
+[tasks.verify]
+description = "Drift check: converge in check mode with diffs (read-only)"
+run = "make verify"
+
+[tasks.update]
+description = "Patch pass: pin roll + tier-gated dist-upgrade, never reboots"
+run = "make update"

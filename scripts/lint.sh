@@ -33,7 +33,7 @@ mapfile -t TEXTFILES < <(repo_files \
   'Makefile' '*.cfg' '*.example' '*.txt' 2>/dev/null | grep -v '^local/')
 while IFS= read -r line; do
   if grep -nP '[^\x00-\x7F]' "$line" >/dev/null 2>&1; then
-    fail "non-ASCII in $line: $(grep -cP '[^\x00-\x7F]' "$line") line(s)"
+    fail "non-ASCII in $line: $(grep -cP '[^\x00-\x7F]' "$line" || true) line(s)"
   fi
 done < <(printf '%s\n' "${TEXTFILES[@]}")
 echo "   ${#TEXTFILES[@]} files checked"
@@ -118,6 +118,26 @@ print(f"    links checked across {len(files)} tracked md files")
 sys.exit(1 if bad else 0)
 PY
 
+
+echo "== grep-c trap (counts in error-exit contexts carry or-true)"
+# grep exits 1 on zero matches; any `grep -c` inside a command
+# substitution or an assignment must carry `|| true` or the
+# enclosing script dies on the empty case (OPS-74; the enforcer for
+# the RULEBOOK row of the same name)
+while IFS= read -r line; do
+  f=$(printf '%s' "$line" | cut -d: -f1)
+  n=$(printf '%s' "$line" | cut -d: -f2)
+  content=$(sed -n "${n}p" "$f")
+  case "$content" in
+  *'|| true'*|*'|| {'*) continue ;;
+  *)
+    fail "grep -c without or-true: $f:$n -- $content"
+    ;;
+  esac
+done < <(grep -rn 'grep -c' scripts/ .githooks/ 2>/dev/null | grep -E '\$\(|=[^=]' | grep -v '|| true')
+
+echo "== rulebook (every enforced rule has an enforcer and a live proof)"
+bash scripts/rulebook.sh check || FAIL=1
 
 echo "== compile: markdown structure (fences, tables, heading order)"
 /usr/bin/python - <<'PY' || FAIL=1

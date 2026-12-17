@@ -1,0 +1,38 @@
+# Rulebook
+
+The registry of enforced rules: each recurring rule this repo holds,
+paired with what enforces it now and the commit that proves the
+enforcer fires on a real defect.
+
+The contract:
+
+- A rule with no enforcer is a bug in this file.
+- An enforcer never watched fire on a real defect is a guess.
+- A check that finds nothing fails: an empty table is a red, not a
+  green.
+
+Managed by `scripts/rulebook.sh` (`add`, `list`, `check`); checked by
+`scripts/lint.sh` on every commit and by CI on every push. Exemptions
+live in the enforcer cell and carry three things: the reason, an
+expiry date, and the approval -- `exempt until 2027-06-01 (reason:
+...; operator-approved)`.
+
+Ported from the template repo (v1.0.0) by OPS-74. The seed rows
+below are this repo's real rules with their real proofs -- the
+historical watched-fire commits where they exist, and the OPS-74
+guards where the proof is the probe that watched the enforcer fire.
+The full fix method (fix the class, escalate the mechanism, prove it
+fires, record the row) lives in docs/dev/workflows/fix.md.
+
+| rule | enforcer | proof |
+|---|---|---|
+| commit header opens with the story or record it serves (OPS/USER-nn, or a record word in scripts/commitlint.sh) | scripts/commitlint.sh via .githooks/commit-msg | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |
+| no secrets in commits (one historical exception: the rotated-out searxng key at 3ccee99, allowlisted in .gitleaks.toml with its reason) | gitleaks (.githooks/pre-commit + CI) | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |
+| every tracked text file is pure ASCII | scripts/lint.sh (ascii check) | b0b4f32 (enforcer introduced; probed live in the OPS-74 proof pass) |
+| every YAML file parses -- the ": " in-plain-scalar trap that once killed every play touching the pve group | scripts/lint.sh (yaml parse) | 9e6e427 (watched fire: a colon inside a plain name scalar) |
+| guest manifests carry the required keys, with unique vmids and unique LAN IPs | scripts/lint.sh (manifest check) | 6bce941 (the defect that taught it: linkwarden/meilisearch collided with excalidraw/drawio); enforcer since b0b4f32 |
+| every relative markdown link resolves on disk | scripts/lint.sh (markdown links) | b0b4f32 (watched fire: the dead doc links it found the day it landed) |
+| every shell file parses before it can land | scripts/lint.sh (bash -n) | b0b4f32 (enforcer introduced; probed live in the OPS-74 proof pass) |
+| jinja2 templates compile; embedded manifest JSON parses; python compiles; systemd units verify | scripts/lint.sh (compile checks) | c5fcc1f (enforcer introduced) |
+| grep -c counts in error-exit contexts carry or-true (grep exits 1 on zero matches) | scripts/lint.sh (grep-c trap scan) | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |
+| every enforced rule has an enforcer and a live proof, and this table is never empty | scripts/rulebook.sh check | OPS-74 guards commit (probed live 2026-12-17; sha lands in the follow-up commit) |

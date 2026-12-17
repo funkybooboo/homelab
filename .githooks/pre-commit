@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Pre-commit hook: secrets first, then the repo lint gate.
+#
+# The house rule (AGENTS.md): make lint green before every commit.
+# This hook is that rule, enforced -- the same gate, run for you.
+# It is not fast (the gate carries ansible syntax checks; a clean
+# clone needs `make deps` first); that cost is accepted: a commit
+# that skips the gate is worth more than the seconds it saves.
+#
+# Wired by `mise run setup` (git config core.hooksPath .githooks).
+# The escape hatch is --no-verify -- using it is a recorded defect,
+# not a convenience.
+
+set -uo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+die_secrets() {
+    printf 'ERROR: secret detected in staged changes\n' >&2
+    printf 'Move the secret to a template (.example) file or an untracked env file under local/.\n' >&2
+    exit 1
+}
+
+# 1. Secret scan on staged changes. gitleaks is installed by mise
+#    (pinned in mise.toml).
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --no-banner --redact ||
+        die_secrets
+else
+    printf '    [WARN]  gitleaks not installed; skipping secret scan (mise run setup installs it)\n'
+fi
+
+# 2. The repo lint gate.
+"$REPO_ROOT/scripts/lint.sh" || exit 1

@@ -1,0 +1,27 @@
+# Gitleaks configuration
+# Docs: https://github.com/gitleaks/gitleaks
+#
+# Ported from the template repo (v1.0.0) by OPS-74.
+
+title = "Gitleaks Secret Scan"
+
+[extend]
+# Use the default built-in rules as a base
+useDefault = true
+
+[allowlist]
+description = "Known, resolved findings -- each entry carries its reason"
+
+paths = [
+    # every env/template file is documentation, never a live value
+    '''\.example$''',
+    '''\.env\.example$''',
+]
+
+# The 2026-11-27 secrets incident: a searxng secret_key landed in
+# guests/searxng.yaml at 3ccee99 and was rotated out (d25e718, the
+# closing commit). The value is dead -- the live key lives in the
+# Proton Pass vault and materializes via scripts/secrets-restore.sh
+# -- but the historical commit keeps it forever, and this scan reads
+# history.
+commits = ["3ccee99030ac2bfd36d13504c3f058260ac7daa0"]
