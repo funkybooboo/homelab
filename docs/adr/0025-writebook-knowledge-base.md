@@ -16,7 +16,7 @@
 
 - Status: accepted 2026-11-30 (operator directive, after the fit analysis)
 - Supersedes: the "notes-application class" direction in the USER-17 story re-scope
-- Stories: USER-16 (built the service), USER-17 (migrated the corpus) -- both closed 2026-12-02; the shipped record is [history.md](../../plans/history/)
+- Stories: USER-16 (built the service), USER-17 (migrated the corpus) -- both closed 2026-12-02; the shipped record is [the history records](../../plans/history/)
 
 ## Context
 

@@ -25,7 +25,7 @@ Two facts about the output:
 
 ## What remains in the archive
 
-- **Already consumed** (jellyfin, navidrome, audiobookshelf, forgejo, postgres, vaultwarden, n8n): the dated ledger is in [plans/history.md](../plans/history/) (the extraction ledger). Re-extraction stays possible for all of them.
+- **Already consumed** (jellyfin, navidrome, audiobookshelf, forgejo, postgres, vaultwarden, n8n): the dated ledger is in [plans/history/](../plans/history/) (the extraction ledger). Re-extraction stays possible for all of them.
 - **firefox sync (CT 131)**: no dump exists; USER-5 opens with a B2 check and expects a fresh start.
 - **linkwarden, omnivore**: restored 2026-11-29 (linkwarden clean-slate then the operator's bookmark import; omnivore fresh + the 152-book library).
 - **opengist, jupyter**: shipped 2026-11-30 as fresh starts (operator: nothing important in the old CTs; the dumps remain on truenas, unconsumed).

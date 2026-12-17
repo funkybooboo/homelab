@@ -21,4 +21,4 @@ The grant is standing but not open-ended. Anything else on the router -- config,
 
 - A slow modem boot self-heals within one five-minute cycle instead of darkening the house for hours.
 - The wrapper file is router filesystem state outside config.xml: a router reinstall requires one re-scp from the repo ([backups.md](../backups.md) names it). The authorized_keys line itself rides the SFTP config backup with everything else.
-- The fence's remaining surface is unchanged; [access.md](../access.md) records the gate.
+- The fence's remaining surface is unchanged; [access.md](../user/access.md) records the gate.

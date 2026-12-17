@@ -15,7 +15,7 @@ As the operator, I want every management channel to run through a named account 
 
 ## The shape
 
-The order is the safety: new channels land and are tested before any old channel closes, and the break-glass register exists in [docs/access.md](../../docs/access.md) before the first root channel actually dies.
+The order is the safety: new channels land and are tested before any old channel closes, and the break-glass register exists in [docs/access.md](../../docs/user/access.md) before the first root channel actually dies.
 
 - PVE nodes: node_glue gains the guest contract -- the nate account, the operator key, passwordless sudo -- and the ansible runs flip to `ansible_user: nate` with become.
   Root then survives as a scoped channel: sshd gains `AllowUsers nate` plus a Match block that permits root only from the node band (.3-.7), so cluster migrations keep working while everything else loses root ssh.

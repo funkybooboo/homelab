@@ -10,38 +10,37 @@ Humans: [README.md](README.md) is the front door, [docs/](docs/) is the document
 - The repo is the source of truth: hand edits on boxes don't survive; change the repo, not the box.
 - One identity: everything runs as nate from debbie over ssh, one audit trail. Never sudo -- hand the operator the exact command instead.
 - `make verify` is read-only and safe any time. `make converge` changes the live fleet; cluster-level, storage, and destructive operations stay human-gated.
-- Every commit: `make lint` green first; the message references the story it serves.
+- Every commit: the guards run themselves (secret scan, lint gate, message form -- `mise run setup` wires the hooks); the message references the story it serves.
 - Secrets live in `local/*.env` (gitignored, each documented by a `.example` sibling). Never echo a value into output, a file, or a commit; derive variable names from manifests and consumers, never from live secret files.
-- Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/issues.md](plans/open-questions.md); standing decisions in [docs/adr/](docs/adr/).
+- Planning: read [plans/roadmap.md](plans/roadmap.md) first. Stories carry the work ([plans/stories/](plans/stories/)); open questions in [plans/open-questions.md](plans/open-questions.md); standing decisions in [docs/adr/](docs/adr/).
 
 ## Process
 
 - Work runs in the roadmap's order; the list is the plan -- edit the order whenever it should change.
-- Propose work as a story file in [plans/stories/](plans/stories/): USER-nn for a household story, OPS-nn for an operator story. The file carries the story ("as a ..., I want ..., so that ..."), acceptance criteria, a status (planned, doing, done), and links to the design records behind it.
-- When a story ships: flip its status to done, add its beat to the story in [plans/history.md](plans/history/), and update the live docs. Shipped stories stay as records.
+- Propose work as a story file in [plans/stories/](plans/stories/): USER-nn for a household story, OPS-nn for an operator story. The proposal workflow is [docs/dev/workflows/plan.md](docs/dev/workflows/plan.md).
+- The loop, start to ship: [plan](docs/dev/workflows/plan.md) -> [converge](docs/dev/workflows/converge.md) -> [ship](docs/dev/workflows/ship.md); when anything goes wrong, [fix.md](docs/dev/workflows/fix.md) is what runs.
+- When a story ships: flip its status to done, its dated record lands in [plans/history/](plans/history/) (the [era narrative](plans/history/README.md) carries the flow), and the live docs update. Shipped stories stay as records.
 - A dead idea is removed completely: the story file, the roadmap line, any design records -- git history is the archive. The repo records no dead ideas.
 
 ## Writing standard
 
 Every file except this one is written for a human reading it cold.
-
-1. One file answers one question. Each kind of truth has one home, and every other file links there instead of repeating it.
-2. Files state what is true now. Git history owns the timing; [plans/history.md](plans/history/) owns the shipped narrative.
-3. Plain documentation English: complete sentences, ordinary words, no clipped shorthand.
-4. One sentence per line. A paragraph is consecutive lines -- it renders as flowing text, and diffs stay readable. Lists, tables, and code blocks keep their natural shape.
-5. Use the words the wider community already uses (converge, drift, vzdump, ADR, user story, tier-0); keep a house word only when no plain word exists.
-6. Calm and factual: no drama words, no hedging, no reassurance, no capitalization for emphasis. Caps mark identifiers.
-7. Decisions change by superseding -- a new record or a status header -- never by quietly rewriting what was decided. Wording can be cleaned up anywhere; the decision itself cannot.
+The full standard, with the new-file rules, is [docs/dev/standards/writing.md](docs/dev/standards/writing.md); the docs standard is [docs/dev/standards/documentation.md](docs/dev/standards/documentation.md).
 
 ## Commands
 
 ```
-make deps        # ansible collections (pinned)
-make lint        # repo self-checks: ASCII, YAML, manifests, links
-make converge    # apply guests/*.yaml + roles (idempotent)
-make verify      # drift check, read-only (--check --diff)
-make update      # pin roll + tier-gated patch pass; never reboots
+mise run setup  # one-time: wire git hooks, install tools
+make deps       # ansible collections (pinned)
+make lint       # repo self-checks: ASCII, YAML, manifests, links, rulebook
+make converge   # apply guests/*.yaml + roles (idempotent)
+make verify     # drift check, read-only (--check --diff)
+make update     # pin roll + tier-gated patch pass; never reboots
 ```
+
+`mise` is the front door for all of them (`mise tasks ls`); make stays the implementation.
+The guards and how they are wired: [docs/dev/reference/tooling.md](docs/dev/reference/tooling.md).
+Every enforced rule pairs with its enforcer and proof in [RULEBOOK.md](RULEBOOK.md).
 
 ## The fleet at a glance
 

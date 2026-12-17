@@ -21,8 +21,8 @@ Read the rest as "here is how each of the three maps onto *these* boxes, with
 the tradeoffs that actually matter for a 1GbE tailnet-only Proxmox homelab."
 
 > Status: PROPOSAL. Nothing here is deployed.
-> Grounded in [`docs/access.md`](../../docs/access.md) (the service fronts),
-> [`docs/access.md`](../../docs/access.md) (tailnet-only HTTPS + LE via
+> Grounded in [`docs/access.md`](../../docs/user/access.md) (the service fronts),
+> [`docs/access.md`](../../docs/user/access.md) (tailnet-only HTTPS + LE via
 > `tailscale serve`), [`docs/verify.md`](../../docs/verify.md) (the HA posture + the
 > "Pi rule"), and [`docs/backups.md`](../../docs/backups.md) (the
 > `pve-shared` NFS + random-IO-abhors-NFS lesson already learned on the
@@ -59,7 +59,7 @@ whole thesis of this doc:
 
 - 5-node PVE cluster, 23 running CTs, all web surfaces tailnet-only HTTPS over
   `tailscale serve --https 443` with auto-renewed LE certs
-  ([`docs/access.md`](../../docs/access.md)). A Monero node fits this pattern
+  ([`docs/access.md`](../../docs/user/access.md)). A Monero node fits this pattern
   exactly: no public port needed for *your* privacy, RPC stays inside the
   tailnet, certs are free.
 - `local-lvm` vs `pve-shared` NFS storage tradeoff -- already learned the
@@ -75,7 +75,7 @@ whole thesis of this doc:
   "rollback a bad upgrade" path for the node CT for free, same as every
   other CT.
 - The `accept-dns=false` + MagicDNS renewal gotcha
-  ([`docs/access.md`](../../docs/access.md)) -- already solved cluster-wide, the
+  ([`docs/access.md`](../../docs/user/access.md)) -- already solved cluster-wide, the
   new CT just joins the tailnet the same way CT 122/123/130 did.
 
 ---
@@ -365,7 +365,7 @@ alternative and we note them so the tradeoff is explicit, not implicit.
    Pruned node, no `18080/tcp` forwarded through the GL-MT2500, the node is
    NOT a public Monero peer. This matches the homelab's existing posture
    (every other service is tailnet-only HTTPS/MagicDNS, nothing is exposed
-   to the public internet -- see [`docs/access.md`](../../docs/access.md)).
+   to the public internet -- see [`docs/access.md`](../../docs/user/access.md)).
    It is the correct choice for "I don't want to expose my IP." Tradeoff
    accepted: the node does not give back to the P2P network; it only protects
    *your* privacy. If you ever want to be a useful public peer cheaply later,
@@ -422,7 +422,7 @@ alternative and we note them so the tradeoff is explicit, not implicit.
 - Monero node privacy model (why your own node matters for broadcast):
   https://monero-docs.lza.dev/running-node/
 - Existing homelab related docs:
-  [`docs/access.md`](../../docs/access.md), [`docs/verify.md`](../../docs/verify.md),
+  [`docs/access.md`](../../docs/user/access.md), [`docs/verify.md`](../../docs/verify.md),
   [`docs/backups.md`](../../docs/backups.md), the old observability build plan (git history; the
   Loki CT 130 local-lvm precedent), [`./proxmox-iac.md`](./proxmox-iac.md).
 

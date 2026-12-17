@@ -4,7 +4,7 @@ Every check you can run yourself; the counts move as the fleet moves.
 
 ## The https fronts
 
-Spot-check a few fronts from [access.md](./access.md) -- any of them should answer 200 or a login redirect, with a real LE cert (padlock in the browser).
+Spot-check a few fronts from [access.md](./user/access.md) -- any of them should answer 200 or a login redirect, with a real LE cert (padlock in the browser).
 A front that 502s means that guest's service is down ([debugging.md](./debugging.md)); a name that does not resolve means tailscale is off on your device (fronts are tailnet-only).
 
 ## The log pipeline (loki)
