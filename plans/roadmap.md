@@ -40,28 +40,32 @@ Everything after the two blocks, in its previous relative order:
 29. [OPS-27](stories/OPS-27-mise-fleet-loop.md) -- SHIPPED 2026-12-17 (mise is the one front door: the fleet loop, the guards, the ansible pin; the Makefile is gone; the port found and fixed three live defects on the way -- the driver gate, the disk desync, the ssh handshake storm)
 30. [OPS-40](stories/OPS-40-record-style.md) -- the historical records in the writing standard (style only; any quiet session)
 31. [OPS-29](stories/OPS-29-grafana-dashboards.md) -- the Grafana dashboard layer
-32. [USER-20](stories/USER-20-personal-data-superset.md) -- personal-data BI (superset)
-33. [USER-4](stories/USER-4-monero-node.md) -- the monero node
-34. [OPS-16](stories/OPS-16-homelab-auto-repair.md) -- auto-repair via n8n (the self-minding engine; OPS-59 is its sensing feed)
-35. [USER-24](stories/USER-24-stalwart-mail.md) -- the own-mail experiment
-36. [OPS-58](stories/OPS-58-feed-digest.md) -- the feed digest with the taste-learning loop
-37. [OPS-59](stories/OPS-59-drift-report.md) -- the weekly drift report (silent when clean)
-38. [OPS-73](stories/OPS-73-maintenance-output-hygiene.md) -- maintenance output hygiene (every warning/error fixed or surfaced in a recap; the ansible DSA disposition carried; the recurring form is OPS-59)
-39. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
-40. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
-41. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
-42. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
-43. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
-44. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
-45. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
-46. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
-47. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
-48. [OPS-66](stories/OPS-66-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising; renumbered from OPS-62 on 2026-12-09 -- the number belonged to the blanket sentinel)
-49. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
-50. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
-51. [OPS-67](stories/OPS-67-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](adrs/0021-fxa-gated.md); renumbered from OPS-63 on 2026-12-09 -- the number belongs to the network UPS)
-52. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](adrs/0022-k3s-hosting.md))
-53. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
+
+32. [OPS-81](stories/OPS-81-flow-layer.md) -- the flow layer (OPNsense kernel netflow -> ntopng + ClickHouse -> Grafana: every device, phones and TVs included, in and out; the one layer no agent can replace)
+33. [OPS-82](stories/OPS-82-dns-firewall-logs.md) -- names + denials (unbound query logs + the firewall filterlog into loki: domains for what leaves, a record of what knocks)
+34. [OPS-83](stories/OPS-83-egress-process-pilot.md) -- the opensnitch log-only pilot (process attribution where a full kernel runs; the spike answers node-sight, CT fidelity, and volume before anything graduates)
+35. [USER-20](stories/USER-20-personal-data-superset.md) -- personal-data BI (superset)
+36. [USER-4](stories/USER-4-monero-node.md) -- the monero node
+37. [OPS-16](stories/OPS-16-homelab-auto-repair.md) -- auto-repair via n8n (the self-minding engine; OPS-59 is its sensing feed)
+38. [USER-24](stories/USER-24-stalwart-mail.md) -- the own-mail experiment
+39. [OPS-58](stories/OPS-58-feed-digest.md) -- the feed digest with the taste-learning loop
+40. [OPS-59](stories/OPS-59-drift-report.md) -- the weekly drift report (silent when clean)
+41. [OPS-73](stories/OPS-73-maintenance-output-hygiene.md) -- maintenance output hygiene (every warning/error fixed or surfaced in a recap; the ansible DSA disposition carried; the recurring form is OPS-59)
+42. [OPS-61](stories/OPS-61-media-digest.md) -- the media arrival digest
+43. [OPS-49](stories/OPS-49-rustdesk.md) -- the remote-desktop relay on our hardware
+44. [OPS-50](stories/OPS-50-shlink.md) -- the URL shortener
+45. [OPS-51](stories/OPS-51-languagetool.md) -- self-hosted grammar checking
+46. [OPS-52](stories/OPS-52-home-assistant.md) -- home assistant as the first VM service
+47. [OPS-53](stories/OPS-53-homepage.md) -- the services dashboard (low: grafana serves today)
+48. [OPS-54](stories/OPS-54-forgejo-runner.md) -- the forgejo runner (CI on the hub)
+49. [OPS-56](stories/OPS-56-small-utilities.md) -- the small-utilities curation pass
+50. [OPS-55](stories/OPS-55-arr-layer.md) -- the arr layer (gated: when curation demands)
+51. [OPS-66](stories/OPS-66-codeberg-finisher.md) -- the codeberg migration finisher (gated: the repo cap rising; renumbered from OPS-62 on 2026-12-09 -- the number belonged to the blanket sentinel)
+52. [OPS-47](stories/OPS-47-frigate.md) -- frigate (blocked: the cameras; GPU passthrough first)
+53. [OPS-48](stories/OPS-48-ollama.md) -- ollama + openwebui (blocked: AI-capable hardware)
+54. [OPS-67](stories/OPS-67-firefox-accounts.md) -- self-hosted Firefox Accounts (gated: [ADR-0021](adrs/0021-fxa-gated.md); renumbered from OPS-63 on 2026-12-09 -- the number belongs to the network UPS)
+55. [OPS-64](stories/OPS-64-k3s-hosting.md) -- k3s as the hosting platform (gated: [ADR-0022](adrs/0022-k3s-hosting.md))
+56. [OPS-19](stories/OPS-19-nas-replatform.md) -- the NAS re-platform (someday)
 
 ## Not scheduled yet
 

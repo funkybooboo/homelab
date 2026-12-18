@@ -36,6 +36,9 @@ a periodic puller also lands a row in postgres for superset.
 | Proxmox-level metrics (CT usage, vzdump jobs, storage pools) | prometheus-pve-exporter against the homelab-ops API token | one process on the monitoring CT; also gets vzdump task states |
 | Truenas (datasets, ARC, scrub, B2 sync lag, pool health) | SNMP exporter (native to TrueNAS) or truenas API exporter | SNMP is the appliance-native read-only channel |
 | OPNsense (per-interface traffic, states, CPU) | SNMP exporter (OPNsense ships SNMP) | also unblocks a "network speed" panel |
+| Every flow, every device (ingress/egress, phones and TVs included) | OPNsense kernel netflow -> ntopng CT + ClickHouse -> Grafana | the one layer that sees the unmanageable majority; routed traffic only (same-VLAN switch-direct is invisible, the GS1900 exports no sflow) -- [OPS-81](../stories/OPS-81-flow-layer.md), design in [traffic-observability.md](traffic-observability.md) |
+| Domain-level egress + ingress denials | unbound log-queries + firewall filterlog -> OPNsense remote syslog -> promtail receiver -> loki | names to pair with the flow IPs, denials for what knocks; rides the existing loki pipeline -- [OPS-82](../stories/OPS-82-dns-firewall-logs.md) |
+| Process-level egress (which program talks where) | opensnitch log-only pilot -> loki | full-kernel hosts only (nodes, debbie); unprivileged CTs force the proc fallback -- [OPS-83](../stories/OPS-83-egress-process-pilot.md) decides the fleet-wide call |
 | GPU (temp, VRAM, transcode sessions) | DCGM exporter (NVIDIA's own) or dcgm-lite | host-level; devnodes already passthrough-adjacent |
 | UPS load / power draw | nut-exporter (pairs with OPS-25) | power panels wait for the UPS story's hardware step |
 | Packages + updates per host | node_exporter TEXTFILE collector scripts (updates-available, reboot-required, last-converge) | the canonical trick for "no exporter exists" cases |
@@ -78,7 +81,7 @@ the front page renders in one pass.
 | Node detail (per host) | cores, mem, disk IO, net, temps, uptime, updates pending, GPU (thermaltake only) | node_exporter + textfiles + DCGM |
 | PVE cluster | CT cpu/mem per guest, vzdump job history, storage pools, task errors | pve-exporter |
 | Truenas | pool health, ARC hit, dataset usage, B2 sync age, scrub | SNMP/API exporter |
-| Router / network | per-interface traffic, states, DHCP pool usage, top flows | SNMP |
+| Router / network | per-interface traffic, states, DHCP pool usage, top flows | SNMP (counters) + ClickHouse (flows, via [OPS-81](../stories/OPS-81-flow-layer.md)) |
 | Postgres | connections, db sizes, slow queries (when enabled), per-db row counts | postgres-exporter + textfiles |
 | Forgejo hub | in-app metrics (users, repos, sync queues) + push-mirror lag | forgejo metrics + textfile |
 | Logs (loki) | error rate by unit, ssh auth events, restarts, journal volume | loki |
@@ -86,7 +89,7 @@ the front page renders in one pass.
 | Media | library counts (movies/music/books), transcode sessions, GPU state | textfile + DCGM |
 | Power + cost | watts estimate per host, monthly cost estimate, UPS load (post-OPS-25) | textfile + nut-exporter |
 | Tailnet | device count, key expiry ages, front status | textfile + blackbox |
-| Security | ssh failures by host, sudo use, password-access attempts, alert history | loki + alertmanager |
+| Security | ssh failures by host, sudo use, password-access attempts, alert history, domain egress, denied knocks, process talkers | loki + alertmanager + ClickHouse (new panels via [OPS-82](../stories/OPS-82-dns-firewall-logs.md) + [OPS-83](../stories/OPS-83-egress-process-pilot.md)) |
 
 ## Dashboards-as-code
 
