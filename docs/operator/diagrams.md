@@ -69,7 +69,7 @@ flowchart TB
         TT45["mysql .20<br/>(shared, retiring per ADR-0023)"]
         TT5["vaultwarden .51"]
         TT6["loki .19"]
-        TT7["n8n-sandbox .21<br/>(local-lvm by design)"]
+        TT7["n8n-sandbox .21<br/>(pve-shared; DinD rides the CMR pool)"]
     end
     subgraph FW["pve-framework .4 -- the heavy tier<br/>(RAM-pressing services, 8 CTs)"]
         FW8["linkwarden .66 + meili in-CT (OPS-33)"]
@@ -92,9 +92,8 @@ flowchart TB
     PD["pve-prodesk .7 -- the light tier<br/>(it-tools .61, searxng .62, excalidraw .63, drawio .64,<br/>freshrss .65, sync .58, cronmaster .59, n8n .60,<br/>opengist .69, speedtest .73, apprise .74, writebook .77<br/>-- 12 CTs, ~8.5G committed)"]
 ```
 
-Interim storage note: volume1's disks are SMR BarraCudas; under the fleet's live random writes they stall at 500ms+ per write, which once took pve-shared down with them.
-Guest rootfs therefore lives on node local-lvm (reversible) until the CMR swap lands.
-The NAS keeps what SMR handles fine: vzdump archives, media files, templates, B2 sync.
+Storage note, current since 2026-12-17: volume1 rides CMR WD Purples and every guest rootfs lives on pve-shared (hard mounts, ADR-0024's preconditions met; the 2026-11-30 SMR exile of rootfs to node local-lvm is closed history -- OPS-32/OPS-39).
+The NAS also carries the vzdump archives, media files, templates, and B2 sync.
 
 ## 4. The tailnet overlay
 

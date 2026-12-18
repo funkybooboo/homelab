@@ -40,7 +40,7 @@ Fleet control-plane services (ntfy, monitoring, cronmaster, the tailnet) are exe
 | metube | queue + subscription state at youtube/.metube on the NAS share; the video files are the data | the acquisition leg (USER-19); the share rides B2 task 9, jellyfin's YouTube library picks the files up; subscriptions are forward-only -- every video on the channel at subscribe time is marked seen and never downloaded -- so the cronmaster watcher (USER-26, hourly) backfills every new subscription's channel automatically, re-fires held-back or wall-blocked channels on `force`, and auto-retries failed downloads every 6 hours (yt-dlp skips existing files, so re-fires are safe) |
 | immich | originals on NAS media/photos (B2 task 10); ML + postgres + valkey in-CT | the photo library (USER-21); the proton mirror is a read-only external library on the share |
 | devdocs | the corpus is NAS volume1/docs; the CT only serves it | re-fetchable by design, no B2 leg (USER-22) |
-| paperless | postgres 18 + search index + thumbnails in-CT (local-lvm); originals + OCR'd archive copies on NAS volume1/documents (B2 task 11) | the document archive (USER-23); the consume dir on the share is the intake contract |
+| paperless | postgres 18 + search index + thumbnails in-CT (pve-shared rootfs); originals + OCR'd archive copies on NAS volume1/documents (B2 task 11) | the document archive (USER-23); the consume dir on the share is the intake contract |
 | searxng | settings in the git manifest (the secret token replaced at deploy); nothing else | stateless metasearch |
 | superset (when queued) | own pg + valkey, in-CT | reaches per-service databases as read-only analytics sources |
 
