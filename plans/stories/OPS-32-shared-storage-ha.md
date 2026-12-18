@@ -2,7 +2,7 @@
 
 As the operator, I want every guest's storage on pve-shared with Proxmox HA and native Dynamic Load Balancing -- the classic, non-hacky architecture -- so that any node can die and the fleet keeps running, and so maintenance evenings cost nothing.
 
-**Status**: planned (operator directive 2026-11-29, [ADR-0024](../adrs/0024-shared-storage-ha.md); amended 2026-11-30)
+**Status**: doing (P0-P2 done 2026-12-17 -- every guest home on the CMR pool, mounts hard; P3-P5 -- HA, DLB, acceptance -- remain planned. Operator directive 2026-11-29, [ADR-0024](../adrs/0024-shared-storage-ha.md); amended 2026-11-30)
 
 ## Decision context (on record)
 
@@ -19,10 +19,10 @@ The phased DB migration (per-app databases, OPS-33 + later phases) still proceed
 
 ## Phases (one storage-heavy window each, backup-gated)
 
-- [ ] P0: measured decision per [nas-replacement.md](../specs/nas-replacement.md): mitigation shipped 2026-11-29 (EEE off, backlog sysctls, POSTINIT persistence, max_workers=2, bwlimit 100MiB/s); controlled 12-guest burst test passed (zero drops every tick); Saturday's scheduled run = confirmation night (now with the vzdump tmpdir fixed on all nodes). Then mount hardening + a burst test (apt storm on a fresh CT; no D-pile, write+sync under 1s)
-- [ ] P0.5: [OPS-33](./OPS-33-meili-into-linkwarden.md) -- meili folds into linkwarden's CT (isolation retirement phase 1; runs before P1 so linkwarden moves once, not twice)
-- [ ] P1: move the local-lvm guests to pve-shared: linkwarden 219 (with meili inside), omnivore 221, n8n-sandbox 108 (pct move-volume per guest, vzdump-gated)
-- [ ] P2: move thermaltake's local-lvm row: vaultwarden -- note: vaultwarden's local-lvm was an intentional tier-0 truenas-independence choice (the "vaultwarden pattern"); moving it onto truenas-backed storage re-couples the fleet's secrets vault to the storage backend -- flag: operator confirmed "every guest" includes this one
+- [x] P0: measured decision per [nas-replacement.md](../specs/nas-replacement.md): mitigation shipped 2026-11-29 (EEE off, backlog sysctls, POSTINIT persistence, max_workers=2, bwlimit 100MiB/s); controlled 12-guest burst test passed (zero drops every tick); Saturday's scheduled run = confirmation night (now with the vzdump tmpdir fixed on all nodes). Then mount hardening + a burst test (apt storm on a fresh CT; no D-pile, write+sync under 1s) -- DONE 2026-12-17: the cluster_storage role owns storage.cfg, both NFS storages hard,timeo=600 on every node; the burst test was superseded by operator directive (the CT homecoming is the real test)
+- [x] P0.5: [OPS-33](./OPS-33-meili-into-linkwarden.md) -- meili folds into linkwarden's CT (done 2026-12-04; linkwarden therefore moved once, not twice)
+- [x] P1: move the local-lvm guests to pve-shared: linkwarden 219 (with meili inside), omnivore 221, n8n-sandbox 108 (pct move-volume per guest, vzdump-gated) -- done 2026-12-17, all healthy from the NFS rootfs (the DinD runner booted clean; its stance reversal is on its manifest)
+- [x] P2: move thermaltake's local-lvm row: vaultwarden -- note: vaultwarden's local-lvm was an intentional tier-0 truenas-independence choice (the "vaultwarden pattern"); moving it onto truenas-backed storage re-couples the fleet's secrets vault to the storage backend -- flag: operator confirmed "every guest" includes this one -- done 2026-12-17, last of all 37 CTs; the trade lives on its manifest line
 - [ ] P3: enable ha-manager (watchdog fencing -- no BMCs on this hardware, on record), add every guest as an HA resource
 - [ ] P4: enable native DLB (PVE 9.3.1 has it), conservative defaults
 - [ ] P5: acceptance -- maintenance mode: evacuate a node (all guests migrate), do a real reboot, watch them return; then a simulated node death (power-off), HA restarts guests on the survivor
