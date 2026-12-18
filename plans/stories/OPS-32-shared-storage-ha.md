@@ -33,3 +33,9 @@ The phased DB migration (per-app databases, OPS-33 + later phases) still proceed
 - truenas becomes a fleet-wide single point of failure by design here; mitigated by: the new NAS, its B2 offsite sync, weekly vzdump, and the operator's replace-on-failure stance.
 - Watchdog fencing on consumer hardware (no iLO/IPMI) is the documented compromise of this project.
 - The omnivore/linkwarden chrome classes (preservation storms) will now write to NFS; the new NAS + hard mounts are the mitigations; revisit if storms recur after the new NAS lands.
+- winbox1 (VM 300, the running Windows box, 100G) moved to pve-shared on
+  2026-12-17 by operator call after the 37 CTs -- the last guest data off
+  any host disk. It is an UNDECLARED VM: no manifest exists for it (the
+  address plan's comments and the .84 board entry are its only paper
+  trail). A vm-shaped manifest (or its retirement) is a story of its
+  own; until then the guests/ loop does not know it.
