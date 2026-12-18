@@ -11,7 +11,7 @@ template: debian-13-standard_13.6-1_amd64.tar.zst
 # local-lvm = node-local: the vault stays up through a truenas outage.
 # lvmthin cannot host vztmpl, so the template comes from pve-shared
 # (read once at creation; the running CT never touches it).
-storage: local-lvm
+storage: pve-shared    # 2026-12-17: home on the CMR pool (OPS-32 P2; the operator-confirmed re-coupling of the secrets vault to the storage backend -- truenas outage now takes the vault with it, B2 + vzdump the mitigations)
 ostemplate: pve-shared:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst
 cores: 2
 memory: 2048      # the rust link step peaks ~1.5G
