@@ -22,7 +22,7 @@ vmid: 217
 state: present
 node: pve-prodesk
 template: debian-13-standard_13.6-1_amd64.tar.zst
-storage: local-lvm
+storage: pve-shared    # 2026-12-17: the live-NAS the 2026-11-30 interim waited for (ADR-0024/OPS-32 W6)
 cores: 4
 memory: 1024
 swap: 512
